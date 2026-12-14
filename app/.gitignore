@@ -1,0 +1,29 @@
+# Dependencies & Build Artifacts
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+coverage/
+**/coverage/
+*.tsbuildinfo
+.vite/
+
+# Secrets & Environment Files (S10, S11)
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Databases & Persistent WhatsApp Sessions (S10)
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+waha_sessions/
+**/waha_sessions/
+
+# Logs & Test Artifacts
+*.log
+.playwright-mcp/
+playwright-report/
+test-results/

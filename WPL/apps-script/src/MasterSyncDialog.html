@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <?!= HtmlService.createHtmlOutputFromFile('Styles').getContent(); ?>
+</head>
+<body>
+<div class="app">
+
+  <header class="app-header">
+    <div>
+      <div class="app-title">📚 Hubungkan &amp; Sync Master Data</div>
+      <div class="app-subtitle">Ambil daftar Gedung, Sub Pekerjaan &amp; Titik Lokasi langsung dari link Google Sheet eksternal</div>
+    </div>
+    <div class="spacer"></div>
+    <button type="button" class="btn btn-ghost btn-sm" onclick="google.script.host.close()">Tutup</button>
+  </header>
+
+  <div class="panel-scroll" style="flex:1 1 auto;">
+
+    <!-- Current status -->
+    <section class="detail-card">
+      <div class="form-section-title">Status Master Saat Ini</div>
+      <div id="statusBox" class="btn-row" style="margin-bottom:8px;"></div>
+      <div id="linkDisplay" class="detail-sub" style="margin-bottom:0;"></div>
+    </section>
+
+    <!-- Link input -->
+    <section class="form-section">
+      <div class="form-section-title">1. Tempel Link Google Sheet Master Data</div>
+      <div class="field">
+        <label class="field-label" for="inpUrl">URL atau ID Spreadsheet Master <span class="req">*</span></label>
+        <input id="inpUrl" class="input" type="text"
+               placeholder="https://docs.google.com/spreadsheets/d/...">
+        <div class="field-hint">Bisa menggunakan spreadsheet pribadi/internal yang dibagikan ke akun Google Anda.</div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="inpTab">Nama Tab (opsional)</label>
+        <input id="inpTab" class="input" type="text"
+               placeholder="Kosongkan untuk membaca tab 'Master' atau tab pertama">
+      </div>
+      <div class="btn-row" style="margin-top:12px;">
+        <button type="button" class="btn btn-primary" onclick="doSync()">🔄 Sync Master Sekarang</button>
+        <button type="button" class="btn btn-ghost" onclick="doTemplate()">📄 Buat Template Sheet Master Baru</button>
+      </div>
+    </section>
+
+    <div id="resultNotice" class="notice hidden"></div>
+
+    <!-- Format specification -->
+    <section class="form-section">
+      <div class="form-section-title">2. Format Kolom yang Diterima (Baris 1 = Header, Baris 2+ = Data)</div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Header Kolom</th>
+            <th>Wajib?</th>
+            <th>Isi / Aturan</th>
+            <th>Contoh</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono"><strong>ID Titik</strong></td>
+            <td>Opsional</td>
+            <td>Kode unik permanen. Jika kosong, sistem membuat otomatis (<code>GSG-ELE-001</code>)</td>
+            <td class="mono">GSG-ELE-001</td>
+          </tr>
+          <tr>
+            <td class="mono"><strong>Gedung</strong></td>
+            <td><strong>Wajib</strong></td>
+            <td>Nama gedung / lantai (sel kosong setelahnya otomatis fill-down)</td>
+            <td>G.GSG</td>
+          </tr>
+          <tr>
+            <td class="mono"><strong>Sub Pekerjaan</strong></td>
+            <td><strong>Wajib</strong></td>
+            <td>Mekanikal / Elektrikal (typo dinormalisasi) atau disiplin lain (mis. Sipil)</td>
+            <td>Elektrikal</td>
+          </tr>
+          <tr>
+            <td class="mono"><strong>Titik Lokasi</strong></td>
+            <td><strong>Wajib</strong></td>
+            <td>Nama ruangan / unit pekerjaan</td>
+            <td>Lighting Lantai 1 (Ruang Direktur)</td>
+          </tr>
+          <tr>
+            <td class="mono">Target</td>
+            <td>Opsional</td>
+            <td>Angka target volume untuk kalkulator % otomatis di form</td>
+            <td class="num">10</td>
+          </tr>
+          <tr>
+            <td class="mono">Satuan</td>
+            <td>Opsional</td>
+            <td>Satuan target (titik, meter, unit, set, m2)</td>
+            <td>titik</td>
+          </tr>
+          <tr>
+            <td class="mono">Aktif</td>
+            <td>Opsional</td>
+            <td><code>Ya</code> atau <code>Tidak</code> (kosong = Ya)</td>
+            <td>Ya</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+  </div>
+</div>
+
+<div id="busy" class="busy-overlay"><div class="spinner spinner-dark"></div><div id="busyText">Menyinkronkan…</div></div>
+
+<script>
+  var INIT = <?!= bootstrapJson ?>;
+  var CFG = INIT.config || {};
+
+  document.addEventListener('DOMContentLoaded', function () {
+    document.getElementById('inpUrl').value = CFG.url || '';
+    document.getElementById('inpTab').value = CFG.tabName || '';
+    renderStatus(CFG);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') google.script.host.close();
+    });
+  });
+
+  function renderStatus(c) {
+    var box = document.getElementById('statusBox');
+    var linkEl = document.getElementById('linkDisplay');
+    if (!c.total) {
+      box.innerHTML = '<span class="chip chip-low">Belum Tersinkron (0 titik)</span>';
+    } else {
+      box.innerHTML =
+        '<span class="chip chip-good">' + c.active + ' titik aktif (' + c.total + ' total)</span>' +
+        '<span class="chip chip-info">' + c.buildings + ' gedung</span>' +
+        '<span class="chip chip-plain">Disiplin: ' + escapeHtml((c.subJobs || []).join(', ')) + '</span>';
+    }
+    if (c.url) {
+      linkEl.innerHTML = 'Link tersambung: <a target="_blank" href="' + escapeHtml(c.url) + '">' + escapeHtml(c.url) + '</a>' +
+        (c.tabName ? ' (Tab: <strong>' + escapeHtml(c.tabName) + '</strong>)' : '') +
+        (c.lastSync ? '<br>Terakhir sync: ' + escapeHtml(c.lastSync) : '');
+    } else {
+      linkEl.textContent = 'Belum ada link Master Data Google Sheet yang tertaut.';
+    }
+  }
+
+  function doSync() {
+    var url = document.getElementById('inpUrl').value.trim();
+    var tab = document.getElementById('inpTab').value.trim();
+    if (!url) { showNotice('warn', 'Tempel link Google Sheet Master Data terlebih dahulu.'); return; }
+
+    setBusy(true, 'Membaca & memvalidasi Master eksternal…');
+    google.script.run
+      .withSuccessHandler(function (res) {
+        setBusy(false);
+        if (!res || !res.ok) {
+          showNotice('danger', (res && res.message) || 'Gagal sync Master.');
+          return;
+        }
+        var d = res.data;
+        renderStatus({
+          url: d.sourceUrl, tabName: d.tabName, lastSync: d.syncedAt,
+          total: d.count, active: d.activeCount, buildings: d.buildingsCount, subJobs: d.subJobs
+        });
+        var msg = 'Berhasil sync ' + d.count + ' titik (' + d.activeCount + ' aktif, ' +
+          d.buildingsCount + ' gedung) dari "' + d.sourceName + '".';
+        if (d.warnings && d.warnings.length) {
+          msg += ' Catatan: ' + d.warnings.slice(0, 3).join(' | ');
+        }
+        showNotice('ok', msg);
+      })
+      .withFailureHandler(function (err) {
+        setBusy(false);
+        showNotice('danger', (err && err.message) || 'Gagal menghubungi server.');
+      })
+      .apiSyncMaster(url, tab);
+  }
+
+  function doTemplate() {
+    setBusy(true, 'Membuat Google Sheet template di Drive…');
+    google.script.run
+      .withSuccessHandler(function (res) {
+        setBusy(false);
+        if (!res || !res.ok) {
+          showNotice('danger', (res && res.message) || 'Gagal membuat template.');
+          return;
+        }
+        var d = res.data;
+        document.getElementById('inpUrl').value = d.url;
+        document.getElementById('inpTab').value = d.tabName;
+        google.script.run.withSuccessHandler(function (cRes) {
+          if (cRes && cRes.ok) renderStatus(cRes.data);
+        }).apiGetMasterConfig();
+        showNotice('ok', 'Template "' + d.name + '" dibuat & langsung tersinkron (' + d.syncedCount + ' baris contoh). URL sudah diisi otomatis di atas.');
+      })
+      .withFailureHandler(function (err) {
+        setBusy(false);
+        showNotice('danger', (err && err.message) || 'Gagal menghubungi server.');
+      })
+      .apiCreateMasterTemplate();
+  }
+
+  function showNotice(kind, text) {
+    var el = document.getElementById('resultNotice');
+    el.className = 'notice notice-' + kind;
+    el.innerHTML = '<div class="ico">' + (kind === 'ok' ? '✅' : '⚠️') + '</div><div>' + escapeHtml(text) + '</div>';
+    el.classList.remove('hidden');
+  }
+
+  function setBusy(on, text) {
+    document.getElementById('busyText').textContent = text || 'Memproses…';
+    document.getElementById('busy').classList.toggle('visible', !!on);
+  }
+
+  function escapeHtml(text) {
+    if (text === null || text === undefined) return '';
+    return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "scriptId": "1siIruRfNeCskJer3x0AC9Rq6RAaiVSmpXPS7IfUE2bQjh3DcUEtUURIh",
+  "rootDir": "src",
+  "scriptExtensions": [".gs"],
+  "htmlExtensions": [".html"],
+  "jsonExtensions": [".json"],
+  "filePushOrder": [
+    "Config.gs",
+    "Util.gs",
+    "About.gs",
+    "Progress.gs",
+    "Repository.gs",
+    "Photos.gs",
+    "MasterSync.gs",
+    "Search.gs",
+    "Service.gs",
+    "ManualEdit.gs",
+    "DummyData.gs",
+    "Sheet.gs",
+    "Setup.gs",
+    "Dialogs.gs",
+    "Webhook.gs",
+    "Menu.gs",
+    "Tests.gs"
+  ],
+  "skipSubdirectories": false
+}

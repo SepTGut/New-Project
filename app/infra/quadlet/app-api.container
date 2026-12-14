@@ -1,0 +1,23 @@
+[Unit]
+Description=Opname + WPL Unified BFF API (@app/api)
+After=network-online.target app-network.service
+Wants=network-online.target
+
+[Container]
+Image=localhost/opname-api:latest
+ContainerName=opname-api
+Network=app.network:alias=api
+UserNS=keep-id
+EnvironmentFile=%h/.config/opname-app/.env
+Volume=app-data.volume:/data
+HealthCmd=node -e "fetch('http://127.0.0.1:4000/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+HealthInterval=20s
+HealthTimeout=5s
+HealthRetries=5
+
+[Service]
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

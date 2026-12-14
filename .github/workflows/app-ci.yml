@@ -1,0 +1,83 @@
+name: Opname & WPL App CI
+
+on:
+  push:
+    branches: [alpha, main, master]
+    paths:
+      - 'app/**'
+      - '.github/workflows/app-ci.yml'
+  pull_request:
+    paths:
+      - 'app/**'
+      - '.github/workflows/app-ci.yml'
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: app
+
+jobs:
+  build-test-audit:
+    name: Build, Typecheck, Unit Tests & Security Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 26
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: 'pnpm'
+          cache-dependency-path: 'app/pnpm-lock.yaml'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build all workspaces
+        run: pnpm run build
+
+      - name: Typecheck all workspaces
+        run: pnpm run typecheck
+
+      - name: Run unit and integration tests
+        run: pnpm run test
+
+      - name: Run GAS webhook self-test
+        run: pnpm run verify:gas:self
+
+      - name: Run security and isolation audit
+        run: pnpm run audit:security
+
+  e2e-playwright:
+    name: Playwright Real Browser E2E
+    needs: build-test-audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 26
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: 'pnpm'
+          cache-dependency-path: 'app/pnpm-lock.yaml'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build all workspaces
+        run: pnpm run build
+
+      - name: Install Playwright Chromium browser
+        run: pnpm exec playwright install chromium --with-deps
+
+      - name: Run Playwright E2E suite
+        run: pnpm run test:e2e

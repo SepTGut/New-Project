@@ -1,0 +1,30 @@
+{
+  "scriptId": "1Eokj-PrYT1tXshQznLV4Qpc6PMEpnfqkfXG-RFk99ZIvfwENGG0SEkg9",
+  "rootDir": "src",
+  "scriptExtensions": [".gs"],
+  "htmlExtensions": [".html"],
+  "jsonExtensions": [".json"],
+  "filePushOrder": [
+    "Config.gs",
+    "About.gs",
+    "Util.gs",
+    "Schema.gs",
+    "Repository.gs",
+    "Status.gs",
+    "Idempotency.gs",
+    "Log.gs",
+    "Search.gs",
+    "Photo.gs",
+    "Opname.gs",
+    "ManualEdit.gs",
+    "IdSequence.gs",
+    "DummyData.gs",
+    "Format.gs",
+    "Dialogs.gs",
+    "Webhook.gs",
+    "Menu.gs",
+    "Setup.gs",
+    "Tests.gs"
+  ],
+  "skipSubdirectories": false
+}

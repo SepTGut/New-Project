@@ -1,0 +1,5 @@
+[Unit]
+Description=Internal isolated bridge network for Opname + WPL App
+
+[Network]
+Driver=bridge

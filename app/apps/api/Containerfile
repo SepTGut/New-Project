@@ -1,0 +1,47 @@
+# Multi-stage rootless OCI image untuk @app/api (Fastify + Node 26 built-in node:sqlite & argon2)
+FROM docker.io/library/node:26-slim AS base
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME:$PATH"
+RUN npm install -g pnpm@10.34.10
+
+FROM base AS builder
+WORKDIR /app
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml tsconfig.base.json ./
+COPY packages/shared/package.json packages/shared/
+COPY apps/api/package.json apps/api/
+RUN pnpm install --frozen-lockfile --filter @app/api...
+
+COPY packages/shared/ packages/shared/
+COPY apps/api/ apps/api/
+RUN pnpm --filter @app/shared build && pnpm --filter @app/api build
+
+FROM base AS prod-deps
+WORKDIR /app
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+COPY packages/shared/package.json packages/shared/
+COPY apps/api/package.json apps/api/
+RUN pnpm install --frozen-lockfile --prod --filter @app/api...
+
+FROM docker.io/library/node:26-slim AS runtime
+WORKDIR /app
+ENV NODE_ENV=production
+ENV TZ=Asia/Jakarta
+
+COPY --from=prod-deps /app/package.json /app/pnpm-workspace.yaml ./
+COPY --from=prod-deps /app/node_modules ./node_modules
+COPY --from=prod-deps /app/packages/shared/package.json ./packages/shared/
+COPY --from=prod-deps /app/packages/shared/node_modules ./packages/shared/node_modules
+COPY --from=builder /app/packages/shared/dist ./packages/shared/dist
+
+COPY --from=prod-deps /app/apps/api/package.json ./apps/api/
+COPY --from=prod-deps /app/apps/api/node_modules ./apps/api/node_modules
+COPY --from=builder /app/apps/api/dist ./apps/api/dist
+
+RUN mkdir -p /data && chown -R node:node /data /app
+
+USER node
+EXPOSE 4000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:' + (process.env.API_PORT || 4000) + '/health/live').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+
+CMD ["node", "apps/api/dist/server.js"]

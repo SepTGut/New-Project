@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <?!= HtmlService.createHtmlOutputFromFile('Styles').getContent(); ?>
+</head>
+<body>
+
+<div class="app">
+  <header class="app-header">
+    <div>
+      <div class="app-title">📜 Log Opname</div>
+      <div class="app-subtitle" id="logSub">Memuat…</div>
+    </div>
+    <div class="spacer"></div>
+    <div class="search-wrap" style="max-width:460px;">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="search-input" id="logSearch"
+             placeholder="Saring log…" autocomplete="off" spellcheck="false"
+             style="height:38px;font-size:14px;">
+    </div>
+  </header>
+
+  <div class="app-body">
+    <div class="panel" style="flex:1 1 auto;">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width:44px;">No</th>
+              <th style="width:60px;">Id</th>
+              <th>Spesification</th>
+              <th style="width:80px;">Lokasi</th>
+              <th style="width:110px;">Kode</th>
+              <th style="width:64px;">Status</th>
+              <th style="width:64px;" class="num">Qty</th>
+              <th style="width:52px;">UoM</th>
+              <th style="width:150px;">Perubahan</th>
+              <th style="width:140px;">Waktu</th>
+              <th style="width:110px;">By</th>
+              <th style="width:52px;" class="center">Foto</th>
+            </tr>
+          </thead>
+          <tbody id="logBody"></tbody>
+        </table>
+        <div class="empty-state hidden" id="logEmpty">
+          <span class="big">📜</span>
+          Belum ada riwayat pergerakan stok.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <span id="logFooter"></span>
+    <div class="spacer"></div>
+    <span style="color:var(--text-faint);">Log tidak pernah diurutkan ulang — urutan = urutan kejadian.</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var ENTRIES = <?!= entriesJson ?>;
+  var TOTAL = <?!= totalJson ?>;
+  var SHOWN = <?!= shownJson ?>;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var el = {
+    body: $('logBody'),
+    empty: $('logEmpty'),
+    sub: $('logSub'),
+    footer: $('logFooter'),
+    search: $('logSearch')
+  };
+
+  function escapeHtml(text) {
+    return String(text === null || text === undefined ? '' : text)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function formatQty(value) {
+    var n = Number(value);
+    if (!isFinite(n)) return '0';
+    return Math.abs(n - Math.round(n)) < 1e-9 ? String(Math.round(n)) : String(n);
+  }
+
+  function statusChip(status) {
+    var s = String(status || '').toLowerCase();
+    var cls = s === 'good' ? 'chip-good'
+            : s === 'low' ? 'chip-low'
+            : s === 'empty' ? 'chip-empty'
+            : s === 'bad' ? 'chip-bad'
+            : 'chip-plain';
+    var label = s === 'good' ? 'Good'
+              : s === 'low' ? 'Low'
+              : s === 'empty' ? 'Empty'
+              : s === 'bad' ? 'Bad'
+              : (status || '-');
+    return '<span class="chip ' + cls + '">' + escapeHtml(label) + '</span>';
+  }
+
+  function changeClass(change) {
+    var text = String(change || '').toLowerCase();
+    if (text.indexOf('add') === 0) return 'change-add';
+    if (text.indexOf('remove') === 0) return 'change-remove';
+    return 'change-set';
+  }
+
+  function render(list) {
+    if (!list || list.length === 0) {
+      el.body.innerHTML = '';
+      el.empty.classList.remove('hidden');
+      el.empty.innerHTML = '<span class="big">🔍</span>Tidak ada baris log yang cocok.';
+      return;
+    }
+
+    el.empty.classList.add('hidden');
+
+    var html = '';
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i];
+      html +=
+        '<tr>' +
+          '<td class="mono">' + escapeHtml(e.no) + '</td>' +
+          '<td class="mono">' + escapeHtml(e.id || '-') + '</td>' +
+          '<td>' + escapeHtml(e.spesification) + '</td>' +
+          '<td class="mono">' + escapeHtml(e.lokasi) + '</td>' +
+          '<td class="mono">' + escapeHtml(e.kodeMaterial) + '</td>' +
+          '<td>' + statusChip(e.status) + '</td>' +
+          '<td class="num">' + formatQty(e.qty) + '</td>' +
+          '<td>' + escapeHtml(e.uom) + '</td>' +
+          '<td class="' + changeClass(e.change) + '">' + escapeHtml(e.change) + '</td>' +
+          '<td class="mono">' + escapeHtml(e.changeUpdate) + '</td>' +
+          '<td>' + escapeHtml(e.by) + '</td>' +
+          '<td class="center">' +
+            (e.foto
+              ? '<a href="' + escapeHtml(e.foto) + '" target="_blank" rel="noopener" title="Buka foto">📷</a>'
+              : '<span style="color:var(--text-faint);">—</span>') +
+          '</td>' +
+        '</tr>';
+    }
+    el.body.innerHTML = html;
+  }
+
+  function filter() {
+    var q = el.search.value.trim().toLowerCase();
+    if (!q) { render(ENTRIES); updateFooter(ENTRIES.length); return; }
+
+    var tokens = q.split(/\s+/).filter(function (t) { return t; });
+    var matches = ENTRIES.filter(function (e) {
+      var haystack = [
+        e.no, e.id, e.spesification, e.lokasi, e.kodeMaterial,
+        e.status, e.change, e.changeUpdate, e.by
+      ].join(' ').toLowerCase();
+
+      for (var i = 0; i < tokens.length; i++) {
+        if (haystack.indexOf(tokens[i]) === -1) return false;
+      }
+      return true;
+    });
+
+    render(matches);
+    updateFooter(matches.length);
+  }
+
+  function updateFooter(count) {
+    el.footer.textContent = 'Menampilkan ' + count + ' dari ' + TOTAL + ' baris log' +
+      (SHOWN < TOTAL ? ' (maksimal ' + SHOWN + ' terbaru dimuat)' : '');
+    el.sub.textContent = TOTAL + ' transaksi tercatat';
+  }
+
+  el.search.addEventListener('input', filter);
+
+  render(ENTRIES);
+  updateFooter(ENTRIES.length);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') google.script.host.close();
+  });
+})();
+</script>
+</body>
+</html>
+

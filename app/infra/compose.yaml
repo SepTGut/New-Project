@@ -1,0 +1,89 @@
+services:
+  waha:
+    image: docker.io/devlikeapro/waha:latest
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ:-Asia/Jakarta}
+      - WHATSAPP_DEFAULT_ENGINE=GOWS
+      - WAHA_API_KEY=${WAHA_API_KEY}
+      - WHATSAPP_HOOK_URL=http://bot:4100/webhook/waha
+      - WHATSAPP_HOOK_EVENTS=message,session.status
+      - WHATSAPP_HOOK_HMAC_KEY=${WHATSAPP_HOOK_HMAC_KEY}
+      - WAHA_DASHBOARD_ENABLED=false
+      - WAHA_SWAGGER_ENABLED=false
+    volumes:
+      - waha_sessions:/app/.sessions
+    networks: [app_net]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- --header=\"X-Api-Key: $${WAHA_API_KEY}\" http://127.0.0.1:3000/api/server/status >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+  api:
+    image: localhost/opname-api:latest
+    build:
+      context: ..
+      dockerfile: apps/api/Containerfile
+    restart: unless-stopped
+    env_file:
+      - path: ${APP_ENV_FILE:-.env}
+        required: true
+    volumes:
+      - app_data:/data
+    networks: [app_net]
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:4000/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+  bot:
+    image: localhost/opname-bot:latest
+    build:
+      context: ..
+      dockerfile: apps/bot/Containerfile
+    restart: unless-stopped
+    depends_on:
+      - api
+      - waha
+    env_file:
+      - path: ${APP_ENV_FILE:-.env}
+        required: true
+    networks: [app_net]
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:4100/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+  web:
+    image: localhost/opname-web:latest
+    build:
+      context: ..
+      dockerfile: apps/web/Containerfile
+    restart: unless-stopped
+    depends_on:
+      - api
+    networks: [app_net]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  cloudflared:
+    image: docker.io/cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARED_TOKEN}
+    depends_on:
+      - web
+    networks: [app_net]
+
+volumes:
+  app_data:
+  waha_sessions:
+
+networks:
+  app_net:
+    driver: bridge

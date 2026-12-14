@@ -1,0 +1,32 @@
+:root {
+  /* Warm Stone & Ivory — High Sunlight Contrast Palette */
+  --bg-canvas: #F6F3EC;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #EDE8DD;
+  --brand-primary: #1B3A4B;
+  --brand-primary-hover: #142D3B;
+  --brand-accent: #B45F06;
+  --brand-accent-soft: #FFF2CC;
+
+  --text-primary: #000000;
+  --text-muted: #4A4A45;
+  --text-inverse: #FFFFFF;
+
+  --status-good: #166534;
+  --status-good-bg: #DCFCE7;
+  --status-low: #92400E;
+  --status-low-bg: #FEF3C7;
+  --status-bad: #991B1B;
+  --status-bad-bg: #FEE2E2;
+
+  --border-hairline: #D6D1C7;
+  --border-strong: #9C9689;
+
+  --touch-min: 44px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}

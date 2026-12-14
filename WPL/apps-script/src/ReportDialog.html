@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <?!= HtmlService.createHtmlOutputFromFile('Styles').getContent(); ?>
+</head>
+<body>
+<div class="app">
+
+  <header class="app-header">
+    <div>
+      <div class="app-title">📝 Work Progress Log (WPL)</div>
+      <div class="app-subtitle">Input laporan progres pekerjaan langsung ke sheet &amp; Drive</div>
+    </div>
+    <div class="spacer"></div>
+    <button type="button" class="chip chip-btn chip-info" id="btnMasterStatus" onclick="openMasterModal()">
+      Master: memuat…
+    </button>
+    <button type="button" class="btn btn-ghost btn-sm" onclick="openRekapModal()">📊 Rekap</button>
+    <button type="button" class="btn btn-ghost btn-sm" onclick="google.script.host.close()">Tutup</button>
+  </header>
+
+  <div class="app-body">
+
+    <!-- ================= LEFT PANEL: LOCATION OR RUNNING JOB ================= -->
+    <aside class="panel panel-left">
+      <div class="panel-head">
+        <div class="mode-toggle">
+          <button type="button" class="mode-btn active" id="btnModeNew" onclick="setMode('NEW')">
+            🆕 Pekerjaan Baru
+          </button>
+          <button type="button" class="mode-btn" id="btnModeCont" onclick="setMode('CONTINUE')">
+            🔄 Lanjutkan Pekerjaan
+          </button>
+        </div>
+
+        <div id="leftFilterNew">
+          <div class="two-col" style="margin-bottom:8px;">
+            <select id="selGedung" class="select" onchange="onGedungChange()">
+              <option value="">Semua Gedung</option>
+            </select>
+            <select id="selSub" class="select" onchange="onSubChange()">
+              <option value="">Semua Sub Pekerjaan</option>
+            </select>
+          </div>
+          <div class="search-wrap">
+            <span class="search-icon">🔎</span>
+            <input id="inpPointSearch" class="search-input" type="text"
+                   placeholder="Cari ID Titik atau nama lokasi…" oninput="renderLeftList()">
+            <button type="button" class="search-clear" id="btnClearPoint" onclick="clearPointSearch()">✕</button>
+          </div>
+        </div>
+
+        <div id="leftFilterCont" class="hidden">
+          <div class="search-wrap">
+            <span class="search-icon">🔎</span>
+            <input id="inpJobSearch" class="search-input" type="text"
+                   placeholder="Cari WI-xxxx, gedung, atau deskripsi…" oninput="renderLeftList()">
+          </div>
+        </div>
+
+        <div class="result-meta" id="leftMeta">-</div>
+      </div>
+
+      <div class="panel-scroll">
+        <div id="masterEmptyNotice" class="notice notice-warn hidden">
+          <div class="ico">⚠️</div>
+          <div>
+            <strong>Master Data masih kosong.</strong><br>
+            Hubungkan link Google Sheet Master atau buat template dulu.
+            <div style="margin-top:6px;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="openMasterModal()">🔗 Hubungkan Master</button>
+            </div>
+          </div>
+        </div>
+        <div id="leftList" class="result-list"></div>
+      </div>
+    </aside>
+
+    <!-- ================= RIGHT PANEL: PROGRESS REPORT FORM ================= -->
+    <main class="panel panel-right">
+      <div class="panel-scroll">
+
+        <div id="selectedCard" class="detail-card">
+          <div class="detail-name" id="selTitle">Pilih titik lokasi atau pekerjaan di sebelah kiri</div>
+          <div class="detail-sub" id="selSubInfo">Klik salah satu titik dari daftar untuk mulai mencatat progres.</div>
+          <div id="selBadges" class="btn-row"></div>
+        </div>
+
+        <!-- 1. Operator -->
+        <section class="form-section">
+          <div class="form-section-title">1. Pelapor / Teknisi</div>
+          <div class="field">
+            <label class="field-label" for="inpUser">Nama Pelapor <span class="req">*</span></label>
+            <input id="inpUser" class="input" type="text" placeholder="Ketik nama Anda…" oninput="updateOperatorBadge()">
+            <div id="opChips" class="btn-row" style="margin-top:6px;"></div>
+            <div class="field-hint" id="opBadge"></div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="inpPekerjaan">Deskripsi Pekerjaan</label>
+            <input id="inpPekerjaan" class="input" type="text" placeholder="Otomatis mengikuti nama titik lokasi jika kosong">
+          </div>
+        </section>
+
+        <!-- 2. Progress 0..100 + Optional Target Calculator -->
+        <section class="form-section">
+          <div class="form-section-title">2. Progres Pekerjaan (Persen 0–100)</div>
+          <div class="slider-wrap">
+            <input id="inpRange" type="range" min="0" max="100" step="1" value="0" oninput="syncPctFromSlider()">
+            <input id="inpPct" class="input" type="number" min="0" max="100" step="0.5" value="0"
+                   style="width:92px;text-align:center;font-family:var(--mono);font-weight:800;font-size:18px;"
+                   oninput="syncPctFromInput()">
+            <div class="slider-value"><span id="lblPct">0</span>%</div>
+          </div>
+          <div class="quick-pct">
+            <button type="button" onclick="setPct(0)">0%</button>
+            <button type="button" onclick="setPct(25)">25%</button>
+            <button type="button" onclick="setPct(50)">50%</button>
+            <button type="button" onclick="setPct(75)">75%</button>
+            <button type="button" onclick="setPct(100)">100%</button>
+          </div>
+
+          <div id="calcBox" class="calc-box hidden">
+            <div class="field-label">Kalkulator Target (<span id="calcTargetLabel">-</span>)</div>
+            <div class="btn-row">
+              <input id="inpDoneVol" class="input" type="number" min="0" step="any"
+                     placeholder="Jumlah selesai" style="width:150px;" oninput="recalcFromVolume()">
+              <span id="calcSatuan" style="font-weight:700;"></span>
+              <span class="chip chip-info" id="calcPreview">0%</span>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="appendVolumeNote()">+ Catat ke Keterangan</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Time, Status & Notes -->
+        <section class="form-section">
+          <div class="form-section-title">3. Waktu, Status &amp; Keterangan</div>
+          <div class="two-col" style="margin-bottom:10px;">
+            <div class="field" style="margin-bottom:0;">
+              <label class="field-label" for="inpMulai">Tanggal &amp; Jam Mulai <span class="req">*</span></label>
+              <input id="inpMulai" class="input" type="datetime-local">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label class="field-label" for="inpSelesai">Tanggal &amp; Jam Selesai</label>
+              <input id="inpSelesai" class="input" type="datetime-local">
+            </div>
+          </div>
+
+          <div class="two-col" style="margin-bottom:10px;">
+            <div class="field" style="margin-bottom:0;">
+              <label class="field-label" for="selStatusPerday">Status Laporan Hari Ini</label>
+              <select id="selStatusPerday" class="select">
+                <option value="Open">Open — masih berlanjut</option>
+                <option value="Closed">Closed — laporan hari ini final</option>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label class="field-label" for="selJobStatus">Job Status (Overall)</label>
+              <select id="selJobStatus" class="select" onchange="APP.jobStatusManual = true">
+                <option value="InProgress">InProgress</option>
+                <option value="Selesai">Selesai</option>
+                <option value="Ditunda">Ditunda</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="inpKeterangan">Keterangan / Kendala</label>
+            <textarea id="inpKeterangan" class="textarea" rows="2"
+                      placeholder="Catatan progres, kuantitas (mis. 15 meter), atau kendala material…"></textarea>
+          </div>
+        </section>
+
+        <!-- 4. Photos -->
+        <section class="form-section">
+          <div class="form-section-title">4. Foto Bukti (Drive + SHA-256 Terverifikasi)</div>
+          <div class="two-col">
+            <div class="photo-row">
+              <div class="photo-thumb" id="prevMulai">📷</div>
+              <div class="photo-info">
+                <div class="photo-name">Foto Mulai</div>
+                <div class="photo-size" id="infoMulai">Belum dipilih (kompres otomatis &lt;500 KB)</div>
+                <input type="file" accept="image/*" capture="environment" onchange="onPhotoPick(event, 'mulai')" style="margin-top:4px;font-size:12px;">
+              </div>
+            </div>
+            <div class="photo-row">
+              <div class="photo-thumb" id="prevSelesai">📷</div>
+              <div class="photo-info">
+                <div class="photo-name">Foto Selesai</div>
+                <div class="photo-size" id="infoSelesai">Belum dipilih (kompres otomatis &lt;500 KB)</div>
+                <input type="file" accept="image/*" capture="environment" onchange="onPhotoPick(event, 'selesai')" style="margin-top:4px;font-size:12px;">
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+  <footer class="app-footer">
+    <span id="footerInfo">Siap mencatat laporan</span>
+    <div class="spacer"></div>
+    <button type="button" class="btn btn-primary" id="btnSubmit" onclick="submitReport()">
+      💾 Simpan Laporan
+    </button>
+  </footer>
+</div>
+
+<div id="busy" class="busy-overlay"><div class="spinner spinner-dark"></div><div id="busyText">Memproses…</div></div>
+<div id="toastHost" class="toast-host"></div>
+
+<script>
+  var INIT = <?!= bootstrapJson ?>;
+  var APP = {
+    mode: INIT.mode || 'NEW',
+    bootstrap: INIT.bootstrap || {},
+    points: INIT.points || [],
+    pekerjaanList: INIT.pekerjaanList || [],
+    selectedPoint: null,
+    selectedJob: null,
+    photos: { mulai: '', selesai: '' },
+    txnId: '',
+    jobStatusManual: false
+  };
+
+  var PHOTO_MAX_BYTES = (APP.bootstrap.photoMaxBytes) || (500 * 1024);
+  var PHOTO_MAX_DIM = 1600;
+
+  document.addEventListener('DOMContentLoaded', function () {
+    newTxnId();
+    initFilters();
+    initOperatorChips();
+    setDefaultTimes();
+    updateMasterBadge();
+    setMode(APP.mode);
+
+    if (INIT.prefillLokasi) {
+      selectPointById(INIT.prefillLokasi);
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') google.script.host.close();
+    });
+  });
+
+  function newTxnId() {
+    APP.txnId = 'txn-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+  }
+
+  function updateMasterBadge() {
+    var st = (APP.bootstrap.masterStats) || {};
+    var el = document.getElementById('btnMasterStatus');
+    var emptyBox = document.getElementById('masterEmptyNotice');
+    if (!st.active) {
+      el.textContent = '⚠️ Belum Sync Master';
+      el.className = 'chip chip-btn chip-low';
+      emptyBox.classList.remove('hidden');
+    } else {
+      el.textContent = 'Master: ' + st.active + ' titik (' + st.buildings + ' gedung)';
+      el.className = 'chip chip-btn chip-good';
+      emptyBox.classList.add('hidden');
+    }
+  }
+
+  function initFilters() {
+    var selG = document.getElementById('selGedung');
+    var gList = APP.bootstrap.gedung || [];
+    for (var i = 0; i < gList.length; i++) {
+      var o = document.createElement('option');
+      o.value = gList[i];
+      o.textContent = gList[i];
+      selG.appendChild(o);
+    }
+
+    var selS = document.getElementById('selSub');
+    var sList = APP.bootstrap.subPekerjaan || [];
+    for (var j = 0; j < sList.length; j++) {
+      var os = document.createElement('option');
+      os.value = sList[j];
+      os.textContent = sList[j];
+      selS.appendChild(os);
+    }
+  }
+
+  function initOperatorChips() {
+    var host = document.getElementById('opChips');
+    var seen = {};
+    var combined = [];
+    var reg = APP.bootstrap.registeredOperators || [];
+    var rec = APP.bootstrap.recentOperators || [];
+    var i;
+    for (i = 0; i < reg.length; i++) {
+      if (!seen[reg[i].toLowerCase()]) { seen[reg[i].toLowerCase()] = true; combined.push({ name: reg[i], reg: true }); }
+    }
+    for (i = 0; i < rec.length; i++) {
+      if (!seen[rec[i].toLowerCase()]) { seen[rec[i].toLowerCase()] = true; combined.push({ name: rec[i], reg: false }); }
+    }
+    host.innerHTML = '';
+    for (i = 0; i < Math.min(combined.length, 8); i++) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip chip-btn ' + (combined[i].reg ? 'chip-good' : 'chip-plain');
+      btn.textContent = (combined[i].reg ? '✅ ' : '') + combined[i].name;
+      btn.setAttribute('data-name', combined[i].name);
+      btn.onclick = function () {
+        document.getElementById('inpUser').value = this.getAttribute('data-name');
+        updateOperatorBadge();
+      };
+      host.appendChild(btn);
+    }
+    var inp = document.getElementById('inpUser');
+    if (!inp.value && rec.length) {
+      inp.value = rec[0];
+      updateOperatorBadge();
+    }
+  }
+
+  function updateOperatorBadge() {
+    var val = document.getElementById('inpUser').value.trim().toLowerCase();
+    var reg = APP.bootstrap.registeredOperators || [];
+    var isReg = false;
+    for (var i = 0; i < reg.length; i++) {
+      if (reg[i].toLowerCase() === val) { isReg = true; break; }
+    }
+    var badge = document.getElementById('opBadge');
+    if (!val) badge.textContent = '';
+    else if (isReg) badge.innerHTML = '<span class="chip chip-good">✅ Terdaftar di tab Operator (Astatus otomatis ✅)</span>';
+    else badge.textContent = 'Nama akan disimpan sebagai riwayat pelapor.';
+  }
+
+  function setMode(mode) {
+    APP.mode = mode === 'CONTINUE' ? 'CONTINUE' : 'NEW';
+    document.getElementById('btnModeNew').classList.toggle('active', APP.mode === 'NEW');
+    document.getElementById('btnModeCont').classList.toggle('active', APP.mode === 'CONTINUE');
+    document.getElementById('leftFilterNew').classList.toggle('hidden', APP.mode !== 'NEW');
+    document.getElementById('leftFilterCont').classList.toggle('hidden', APP.mode !== 'CONTINUE');
+    renderLeftList();
+  }
+
+  function onGedungChange() { renderLeftList(); }
+  function onSubChange() { renderLeftList(); }
+  function clearPointSearch() {
+    document.getElementById('inpPointSearch').value = '';
+    renderLeftList();
+  }
+
+  function renderLeftList() {
+    var listEl = document.getElementById('leftList');
+    var metaEl = document.getElementById('leftMeta');
+
+    if (APP.mode === 'NEW') {
+      var g = document.getElementById('selGedung').value;
+      var s = document.getElementById('selSub').value;
+      var q = document.getElementById('inpPointSearch').value.toLowerCase().trim();
+      document.getElementById('btnClearPoint').classList.toggle('visible', !!q);
+
+      var matches = [];
+      for (var i = 0; i < APP.points.length; i++) {
+        var p = APP.points[i];
+        if (g && p.gedung !== g) continue;
+        if (s && p.sub !== s) continue;
+        if (q) {
+          var hay = (p.id + ' ' + p.gedung + ' ' + p.sub + ' ' + p.titik).toLowerCase();
+          if (hay.indexOf(q) === -1) continue;
+        }
+        matches.push(p);
+      }
+
+      var cap = 150;
+      metaEl.textContent = matches.length + ' titik ditemukan' +
+        (matches.length > cap ? ' (menampilkan ' + cap + ' pertama, persempit filter)' : '');
+
+      if (!matches.length) {
+        listEl.innerHTML = '<div class="empty-state"><span class="big">📍</span>Tidak ada titik lokasi yang cocok.</div>';
+        return;
+      }
+
+      var html = '';
+      for (var m = 0; m < Math.min(matches.length, cap); m++) {
+        var pt = matches[m];
+        var activeCls = (APP.selectedPoint && APP.selectedPoint.id === pt.id && !APP.selectedJob) ? ' active' : '';
+        html += '<button type="button" class="result-item' + activeCls + '" onclick="selectPointById(\'' + escapeAttr(pt.id) + '\')">' +
+          '<div class="result-row1">' +
+            '<span class="result-no">' + escapeHtml(pt.id) + '</span>' +
+            '<span class="result-name">' + escapeHtml(pt.titik) + '</span>' +
+          '</div>' +
+          '<div class="result-row2">' +
+            '<span class="chip chip-plain">' + escapeHtml(pt.gedung) + '</span>' +
+            '<span class="chip chip-info">' + escapeHtml(pt.sub) + '</span>' +
+            (pt.target ? '<span class="chip chip-qty">Target: ' + escapeHtml(pt.target + ' ' + pt.satuan) + '</span>' : '') +
+          '</div>' +
+        '</button>';
+      }
+      listEl.innerHTML = html;
+      return;
+    }
+
+    // CONTINUE mode
+    var jq = document.getElementById('inpJobSearch').value.toLowerCase().trim();
+    var jobs = [];
+    for (var j = 0; j < APP.pekerjaanList.length; j++) {
+      var jb = APP.pekerjaanList[j];
+      if (jq) {
+        var jhay = (jb.idPekerjaan + ' ' + jb.lokasi + ' ' + jb.bangunan + ' ' + jb.job + ' ' + jb.pekerjaan).toLowerCase();
+        if (jhay.indexOf(jq) === -1) continue;
+      }
+      jobs.push(jb);
+    }
+    metaEl.textContent = jobs.length + ' pekerjaan tercatat';
+    if (!jobs.length) {
+      listEl.innerHTML = '<div class="empty-state"><span class="big">🔄</span>Belum ada pekerjaan untuk dilanjutkan.<br>Pilih mode <strong>Pekerjaan Baru</strong> dulu.</div>';
+      return;
+    }
+    var jhtml = '';
+    for (var k = 0; k < jobs.length; k++) {
+      var item = jobs[k];
+      var jActive = (APP.selectedJob && APP.selectedJob.idPekerjaan === item.idPekerjaan) ? ' active' : '';
+      var pctText = (item.progres !== null && item.progres !== undefined) ? item.progres + '%' : '-';
+      var chipCls = item.status === 'Selesai' ? 'chip-good' : (item.status === 'Ditunda' ? 'chip-low' : 'chip-info');
+      jhtml += '<button type="button" class="result-item' + jActive + '" onclick="selectJobById(\'' + escapeAttr(item.idPekerjaan) + '\')">' +
+        '<div class="result-row1">' +
+          '<span class="result-no">' + escapeHtml(item.idPekerjaan) + '</span>' +
+          '<span class="result-name">' + escapeHtml(item.pekerjaan) + '</span>' +
+        '</div>' +
+        '<div class="result-row2">' +
+          '<span class="chip chip-plain">' + escapeHtml(item.lokasi) + '</span>' +
+          '<span class="chip chip-plain">' + escapeHtml(item.bangunan) + '</span>' +
+          '<span class="chip ' + chipCls + '">' + escapeHtml(item.status) + ' · ' + escapeHtml(pctText) + '</span>' +
+          '<span class="chip chip-qty">' + item.totalLaporan + ' laporan</span>' +
+        '</div>' +
+      '</button>';
+    }
+    listEl.innerHTML = jhtml;
+  }
+
+  function findPoint(id) {
+    for (var i = 0; i < APP.points.length; i++) {
+      if (APP.points[i].id === id) return APP.points[i];
+    }
+    return null;
+  }
+
+  function selectPointById(id) {
+    var pt = findPoint(id);
+    if (!pt) return;
+    APP.selectedPoint = pt;
+    APP.selectedJob = null;
+
+    document.getElementById('selTitle').textContent = pt.titik;
+    document.getElementById('selSubInfo').textContent = pt.gedung + ' · ' + pt.sub + ' · Mode: Pekerjaan Baru';
+    document.getElementById('selBadges').innerHTML =
+      '<span class="chip chip-qty">' + escapeHtml(pt.id) + '</span>' +
+      '<span class="chip chip-info">' + escapeHtml(pt.sub) + '</span>' +
+      (pt.target ? '<span class="chip chip-good">Target: ' + escapeHtml(pt.target + ' ' + pt.satuan) + '</span>' : '');
+    document.getElementById('inpPekerjaan').value = pt.titik;
+
+    updateCalcBox(pt);
+    renderLeftList();
+  }
+
+  function selectJobById(idPekerjaan) {
+    var jb = null;
+    for (var i = 0; i < APP.pekerjaanList.length; i++) {
+      if (APP.pekerjaanList[i].idPekerjaan === idPekerjaan) { jb = APP.pekerjaanList[i]; break; }
+    }
+    if (!jb) return;
+    APP.selectedJob = jb;
+    APP.selectedPoint = findPoint(jb.lokasi) || {
+      id: jb.lokasi, gedung: jb.bangunan, sub: jb.job, titik: jb.pekerjaan, target: null, satuan: ''
+    };
+
+    document.getElementById('selTitle').textContent = jb.idPekerjaan + ' — ' + jb.pekerjaan;
+    document.getElementById('selSubInfo').textContent = jb.bangunan + ' · ' + jb.job + ' · Tanggal Assign: ' + jb.tanggalAssign;
+    document.getElementById('selBadges').innerHTML =
+      '<span class="chip chip-qty">' + escapeHtml(jb.lokasi) + '</span>' +
+      '<span class="chip chip-info">Lanjutan (' + jb.totalLaporan + ' laporan)</span>' +
+      (APP.selectedPoint.target ? '<span class="chip chip-good">Target: ' + escapeHtml(APP.selectedPoint.target + ' ' + APP.selectedPoint.satuan) + '</span>' : '');
+    document.getElementById('inpPekerjaan').value = jb.pekerjaan;
+
+    if (jb.progres !== null && jb.progres !== undefined) {
+      setPct(jb.progres);
+    }
+    updateCalcBox(APP.selectedPoint);
+    renderLeftList();
+  }
+
+  function updateCalcBox(pt) {
+    var box = document.getElementById('calcBox');
+    if (pt && pt.target && pt.target > 0) {
+      box.classList.remove('hidden');
+      document.getElementById('calcTargetLabel').textContent = pt.target + ' ' + (pt.satuan || 'unit');
+      document.getElementById('calcSatuan').textContent = '/ ' + pt.target + ' ' + (pt.satuan || 'unit');
+      document.getElementById('inpDoneVol').value = '';
+      document.getElementById('calcPreview').textContent = '0%';
+    } else {
+      box.classList.add('hidden');
+    }
+  }
+
+  function recalcFromVolume() {
+    if (!APP.selectedPoint || !APP.selectedPoint.target) return;
+    var done = Number(document.getElementById('inpDoneVol').value);
+    if (isNaN(done) || done < 0) return;
+    var pct = Math.min(100, Math.round((done / APP.selectedPoint.target) * 10000) / 100);
+    document.getElementById('calcPreview').textContent = pct + '%';
+    setPct(pct);
+  }
+
+  function appendVolumeNote() {
+    if (!APP.selectedPoint || !APP.selectedPoint.target) return;
+    var done = document.getElementById('inpDoneVol').value;
+    if (done === '') return;
+    var txt = done + '/' + APP.selectedPoint.target + ' ' + (APP.selectedPoint.satuan || 'unit');
+    var ta = document.getElementById('inpKeterangan');
+    ta.value = ta.value.trim() ? (ta.value.trim() + '; ' + txt) : txt;
+  }
+
+  function setPct(v) {
+    var n = Math.max(0, Math.min(100, Number(v) || 0));
+    document.getElementById('inpRange').value = n;
+    document.getElementById('inpPct').value = n;
+    document.getElementById('lblPct').textContent = n;
+    if (!APP.jobStatusManual) {
+      document.getElementById('selJobStatus').value = (n >= 100) ? 'Selesai' : 'InProgress';
+    }
+  }
+  function syncPctFromSlider() { setPct(document.getElementById('inpRange').value); }
+  function syncPctFromInput() { setPct(document.getElementById('inpPct').value); }
+
+  function setDefaultTimes() {
+    if (APP.bootstrap.nowLocal) {
+      document.getElementById('inpMulai').value = APP.bootstrap.nowLocal;
+    }
+  }
+
+  // ---- Photos (client JPEG compression <= 500 KB) ----
+  function onPhotoPick(event, which) {
+    var file = event.target.files && event.target.files[0];
+    if (!file) return;
+    var infoEl = document.getElementById(which === 'mulai' ? 'infoMulai' : 'infoSelesai');
+    infoEl.textContent = 'Mengompres…';
+
+    compressImage(file, function (dataUrl, info) {
+      APP.photos[which] = dataUrl;
+      var prev = document.getElementById(which === 'mulai' ? 'prevMulai' : 'prevSelesai');
+      prev.innerHTML = '';
+      var img = document.createElement('img');
+      img.src = dataUrl;
+      prev.appendChild(img);
+      infoEl.textContent = info.width + '×' + info.height + ' · ' + Math.round(info.bytes / 1024) + ' KB (siap)';
+    }, function (msg) {
+      APP.photos[which] = '';
+      infoEl.textContent = msg;
+      toast(msg, 'error');
+    });
+  }
+
+  function compressImage(file, onDone, onError) {
+    if (!/^image\//.test(file.type)) { onError('Berkas harus berupa gambar.'); return; }
+    var reader = new FileReader();
+    reader.onerror = function () { onError('Gagal membaca berkas.'); };
+    reader.onload = function (e) {
+      var img = new Image();
+      img.onerror = function () { onError('Gambar tidak dapat dibuka.'); };
+      img.onload = function () {
+        try {
+          var scale = Math.min(1, PHOTO_MAX_DIM / Math.max(img.width, img.height));
+          var w = Math.round(img.width * scale);
+          var h = Math.round(img.height * scale);
+          var canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          var ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+
+          var q = 0.82;
+          var dataUrl = canvas.toDataURL('image/jpeg', q);
+          var guard = 0;
+          while (approxBytes(dataUrl) > PHOTO_MAX_BYTES && q > 0.3 && guard < 8) {
+            q -= 0.1;
+            dataUrl = canvas.toDataURL('image/jpeg', q);
+            guard++;
+          }
+          guard = 0;
+          while (approxBytes(dataUrl) > PHOTO_MAX_BYTES && guard < 4) {
+            w = Math.round(w * 0.8); h = Math.round(h * 0.8);
+            canvas.width = w; canvas.height = h;
+            ctx.drawImage(img, 0, 0, w, h);
+            dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+            guard++;
+          }
+          if (approxBytes(dataUrl) > PHOTO_MAX_BYTES) {
+            onError('Foto masih >500 KB setelah dikompres.'); return;
+          }
+          onDone(dataUrl, { width: w, height: h, bytes: approxBytes(dataUrl) });
+        } catch (err) {
+          onError('Gagal kompresi: ' + err.message);
+        }
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function approxBytes(dataUrl) {
+    var b64 = String(dataUrl).split(',')[1] || '';
+    return Math.floor(b64.length * 0.75);
+  }
+
+  // ---- Submit ----
+  function submitReport() {
+    if (!APP.selectedPoint) {
+      toast('Pilih titik lokasi atau pekerjaan terlebih dahulu.', 'warn'); return;
+    }
+    var user = document.getElementById('inpUser').value.trim();
+    if (!user) { toast('Isi nama pelapor terlebih dahulu.', 'warn'); return; }
+    var mulai = document.getElementById('inpMulai').value;
+    if (!mulai) { toast('Isi tanggal dan jam mulai.', 'warn'); return; }
+
+    var payload = {
+      txnId: APP.txnId,
+      idPekerjaan: (APP.mode === 'CONTINUE' && APP.selectedJob) ? APP.selectedJob.idPekerjaan : '',
+      user: user,
+      lokasi: APP.selectedPoint.id,
+      pekerjaan: document.getElementById('inpPekerjaan').value.trim(),
+      tanggalMulai: mulai,
+      tanggalSelesai: document.getElementById('inpSelesai').value,
+      progres: Number(document.getElementById('inpPct').value),
+      statusPerday: document.getElementById('selStatusPerday').value,
+      jobStatus: document.getElementById('selJobStatus').value,
+      keterangan: document.getElementById('inpKeterangan').value.trim(),
+      fotoMulai: APP.photos.mulai,
+      fotoSelesai: APP.photos.selesai,
+      source: 'dialog'
+    };
+
+    var btn = document.getElementById('btnSubmit');
+    btn.disabled = true;
+    showBusy('Menyimpan laporan & memverifikasi Drive…');
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        hideBusy();
+        btn.disabled = false;
+        if (!res || !res.ok) {
+          if (res && res.code === 'DUPLICATE_SUBMIT') newTxnId();
+          toast((res && res.message) || 'Gagal menyimpan laporan.', 'error');
+          return;
+        }
+        var d = res.data;
+        toast('Tersimpan: #' + d.idLaporan + ' (' + d.idPekerjaan + ') · ' + d.progres + '%', 'ok');
+        document.getElementById('footerInfo').textContent =
+          'Terakhir disimpan: #' + d.idLaporan + ' · ' + d.idPekerjaan + ' (' + d.progres + '%)';
+        resetFormAfterSubmit();
+        refreshJobs();
+      })
+      .withFailureHandler(function (err) {
+        hideBusy();
+        btn.disabled = false;
+        toast((err && err.message) || 'Gagal menghubungi server.', 'error');
+      })
+      .apiSubmitReport(payload);
+  }
+
+  function resetFormAfterSubmit() {
+    APP.photos = { mulai: '', selesai: '' };
+    APP.jobStatusManual = false;
+    document.getElementById('prevMulai').textContent = '📷';
+    document.getElementById('prevSelesai').textContent = '📷';
+    document.getElementById('infoMulai').textContent = 'Belum dipilih';
+    document.getElementById('infoSelesai').textContent = 'Belum dipilih';
+    document.getElementById('inpKeterangan').value = '';
+    document.getElementById('inpSelesai').value = '';
+    setPct(0);
+    newTxnId();
+  }
+
+  function refreshJobs() {
+    google.script.run.withSuccessHandler(function (res) {
+      if (res && res.ok) {
+        APP.pekerjaanList = res.data || [];
+        if (APP.mode === 'CONTINUE') renderLeftList();
+      }
+    }).apiGetPekerjaanList(false);
+  }
+
+  function openMasterModal() { google.script.run.apiOpenMasterSync(); }
+  function openRekapModal() { google.script.run.apiOpenRekap(); }
+
+  function showBusy(t) {
+    document.getElementById('busyText').textContent = t || 'Memproses…';
+    document.getElementById('busy').classList.add('visible');
+  }
+  function hideBusy() { document.getElementById('busy').classList.remove('visible'); }
+
+  function toast(msg, type) {
+    var host = document.getElementById('toastHost');
+    var el = document.createElement('div');
+    el.className = 'toast toast-' + (type || 'info');
+    el.textContent = msg;
+    host.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 4500);
+  }
+
+  function escapeHtml(text) {
+    if (text === null || text === undefined) return '';
+    return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function escapeAttr(text) { return escapeHtml(text); }
+</script>
+</body>
+</html>

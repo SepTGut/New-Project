@@ -1,0 +1,20 @@
+[Unit]
+Description=Opname + WPL Vue 3 PWA + Nginx Reverse Proxy (@app/web)
+After=network-online.target app-api.service
+Requires=app-api.service
+
+[Container]
+Image=localhost/opname-web:latest
+ContainerName=opname-web
+Network=app.network:alias=web
+HealthCmd=wget -qO- http://127.0.0.1:8080/healthz >/dev/null || exit 1
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+
+[Service]
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,69 @@
+# Environment Variables & Secrets
+.env
+.env.*
+!.env.example
+!*.env.example
+!**/.env.example
+.clasprc.json
+secrets.toml
+*.pem
+*.key
+
+# WhatsApp Auth, Databases & Session Credentials (Critical)
+**/auth_info/
+**/auth_info_baileys*/
+auth_info/
+auth_info_baileys*/
+waha_sessions/
+**/waha_sessions/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+backups/
+**/backups/
+
+# PPO Runtime & Uploaded Media
+data/ppo/foto-laporan/*
+!data/ppo/foto-laporan/.gitkeep
+data/ppo/sesi-aktif.json
+data/ppo/*backup*
+data/ppo/*-backup.xlsx
+*.xlsx.bak
+*.bak
+
+# External / Merged Legacy & Archive Folders
+ServerWAbotPPO/
+old file/
+OLD/
+
+# Node & Build Artifacts
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+dist-ssr/
+build/
+coverage/
+**/coverage/
+*.tsbuildinfo
+.vite/
+*.log
+*.zip
+releases/*.zip
+!releases/.gitkeep
+
+# Testing, Scratch & Tool Artifacts
+.playwright-mcp/
+playwright-report/
+test-results/
+scratch/
+*.traineddata
+
+# Editor & OS Artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo

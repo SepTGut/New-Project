@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <?!= HtmlService.createHtmlOutputFromFile('Styles').getContent(); ?>
+</head>
+<body>
+<div class="app">
+
+  <header class="app-header">
+    <div>
+      <div class="app-title">📊 Rekap &amp; Riwayat Laporan WPL</div>
+      <div class="app-subtitle">Ringkasan progres per gedung, riwayat harian, dan pekerjaan (WI-xxxx)</div>
+    </div>
+    <div class="spacer"></div>
+    <button type="button" class="btn btn-ghost btn-sm" onclick="reloadAll()">🔄 Muat Ulang</button>
+    <button type="button" class="btn btn-ghost btn-sm" onclick="google.script.host.close()">Tutup</button>
+  </header>
+
+  <nav class="tabs">
+    <button type="button" class="tab active" data-tab="rekap" onclick="switchTab('rekap')">📊 Rekap per Gedung</button>
+    <button type="button" class="tab" data-tab="history" onclick="switchTab('history')">📋 Riwayat Laporan</button>
+    <button type="button" class="tab" data-tab="jobs" onclick="switchTab('jobs')">🔧 Pekerjaan (WI)</button>
+  </nav>
+
+  <!-- ---------- TAB 1: REKAP PER GEDUNG ---------- -->
+  <section id="tabRekap" class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Gedung</th>
+          <th class="num">Titik Dilaporkan</th>
+          <th class="num">Total Titik</th>
+          <th class="num">Total Laporan</th>
+          <th class="num">Progres Terkini (Avg)</th>
+          <th class="num">Rata-rata Semua</th>
+        </tr>
+      </thead>
+      <tbody id="rekapBody"></tbody>
+    </table>
+  </section>
+
+  <!-- ---------- TAB 2: RIWAYAT LAPORAN ---------- -->
+  <section id="tabHistory" class="panel-scroll hidden" style="flex:1 1 auto;">
+    <div class="search-wrap" style="margin-bottom:10px;">
+      <span class="search-icon">🔎</span>
+      <input id="inpSearch" class="search-input" type="text"
+             placeholder="Cari IdLaporan, ID Titik, WI-xxxx, gedung, pelapor, atau kendala…"
+             onkeydown="if(event.key==='Enter') runSearch()">
+      <button type="button" class="btn btn-primary btn-sm" onclick="runSearch()">Cari</button>
+    </div>
+    <div id="historyMeta" class="result-meta"></div>
+    <div id="historyList" class="result-list"></div>
+  </section>
+
+  <!-- ---------- TAB 3: PEKERJAAN (WI) ---------- -->
+  <section id="tabJobs" class="table-wrap hidden">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID Pekerjaan</th>
+          <th>Lokasi</th>
+          <th>Gedung / Job</th>
+          <th>Deskripsi</th>
+          <th>Tanggal Assign</th>
+          <th>Status</th>
+          <th class="num">Progres</th>
+          <th class="num">Laporan</th>
+        </tr>
+      </thead>
+      <tbody id="jobsBody"></tbody>
+    </table>
+    <div id="jobDetailBox" class="detail-card hidden" style="margin-top:12px;"></div>
+  </section>
+
+  <footer class="app-footer">
+    <span id="footerSummary">-</span>
+  </footer>
+</div>
+
+<div id="busy" class="busy-overlay"><div class="spinner spinner-dark"></div><div>Memuat data…</div></div>
+
+<script>
+  var INIT = <?!= bootstrapJson ?>;
+  var STATE = {
+    tab: INIT.initialTab || 'rekap',
+    rekap: INIT.rekap || [],
+    reports: INIT.reports || [],
+    jobs: INIT.jobs || []
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    if (INIT.prefill) document.getElementById('inpSearch').value = INIT.prefill;
+    renderRekap();
+    renderHistory();
+    renderJobs();
+    switchTab(STATE.tab);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') google.script.host.close();
+    });
+  });
+
+  function switchTab(name) {
+    STATE.tab = name;
+    var tabs = document.querySelectorAll('.tab');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].classList.toggle('active', tabs[i].getAttribute('data-tab') === name);
+    }
+    document.getElementById('tabRekap').classList.toggle('hidden', name !== 'rekap');
+    document.getElementById('tabHistory').classList.toggle('hidden', name !== 'history');
+    document.getElementById('tabJobs').classList.toggle('hidden', name !== 'jobs');
+  }
+
+  function renderRekap() {
+    var body = document.getElementById('rekapBody');
+    var list = STATE.rekap || [];
+    if (!list.length) {
+      body.innerHTML = '<tr><td colspan="6" class="empty-state">Belum ada data gedung atau laporan.</td></tr>';
+      return;
+    }
+    var html = '';
+    var totalLap = 0;
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i];
+      totalLap += (r.laporan || 0);
+      var latest = r.latestProgresAvg === null ? '-' : r.latestProgresAvg + '%';
+      var avgAll = r.rataRataProgres === null ? '-' : r.rataRataProgres + '%';
+      html += '<tr>' +
+        '<td><strong>' + escapeHtml(r.gedung) + '</strong></td>' +
+        '<td class="num">' + r.titikDilaporkan + '</td>' +
+        '<td class="num">' + r.totalTitik + '</td>' +
+        '<td class="num">' + r.laporan + '</td>' +
+        '<td class="num"><span class="chip chip-good">' + escapeHtml(latest) + '</span></td>' +
+        '<td class="num">' + escapeHtml(avgAll) + '</td>' +
+      '</tr>';
+    }
+    body.innerHTML = html;
+    document.getElementById('footerSummary').textContent =
+      list.length + ' gedung · ' + totalLap + ' total laporan · ' + STATE.jobs.length + ' pekerjaan';
+  }
+
+  function renderHistory() {
+    var list = STATE.reports || [];
+    document.getElementById('historyMeta').textContent = list.length + ' laporan ditampilkan';
+    var box = document.getElementById('historyList');
+    if (!list.length) {
+      box.innerHTML = '<div class="empty-state"><span class="big">📋</span>Tidak ada laporan ditemukan.</div>';
+      return;
+    }
+    var html = '';
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i];
+      var pct = (r.progres === null || r.progres === undefined) ? '-' : r.progres + '%';
+      var fm = r.fotoMulai ? '<a class="chip chip-info" target="_blank" href="' + escapeHtml(r.fotoMulai) + '">📷 Foto Mulai</a>' : '';
+      var fs = r.fotoSelesai ? '<a class="chip chip-good" target="_blank" href="' + escapeHtml(r.fotoSelesai) + '">📷 Foto Selesai</a>' : '';
+      html += '<div class="detail-card" style="margin-bottom:8px;">' +
+        '<div class="result-row1">' +
+          '<span class="result-no">#' + escapeHtml(r.idLaporan) + '</span>' +
+          (r.idPekerjaan ? '<span class="result-no">' + escapeHtml(r.idPekerjaan) + '</span>' : '') +
+          '<span class="result-name">' + escapeHtml(r.pekerjaan || r.lokasi) + '</span>' +
+          '<span class="chip chip-good">' + escapeHtml(pct) + '</span>' +
+        '</div>' +
+        '<div class="result-row2" style="margin-bottom:6px;">' +
+          '<span class="chip chip-plain">' + escapeHtml(r.bangunan) + '</span>' +
+          '<span class="chip chip-info">' + escapeHtml(r.job) + '</span>' +
+          '<span class="chip chip-qty">' + escapeHtml(r.lokasi) + '</span>' +
+          '<span class="chip chip-plain">' + escapeHtml(r.statusPerday) + ' / ' + escapeHtml(r.jobStatus) + '</span>' +
+          (r.source ? '<span class="chip chip-plain">via ' + escapeHtml(r.source) + '</span>' : '') +
+          fm + fs +
+        '</div>' +
+        '<div class="detail-sub" style="margin-bottom:0;">' +
+          'Pelapor: <strong>' + escapeHtml(r.user) + ' ' + escapeHtml(r.astatus) + '</strong> · Assign: ' + escapeHtml(r.tanggal) +
+          ' · Mulai: ' + escapeHtml(r.tanggalMulai) +
+          (r.tanggalSelesai ? ' · Selesai: ' + escapeHtml(r.tanggalSelesai) : '') +
+          (r.keterangan ? '<br>Catatan: ' + escapeHtml(r.keterangan) : '') +
+        '</div>' +
+      '</div>';
+    }
+    box.innerHTML = html;
+  }
+
+  function renderJobs() {
+    var body = document.getElementById('jobsBody');
+    var list = STATE.jobs || [];
+    if (!list.length) {
+      body.innerHTML = '<tr><td colspan="8" class="empty-state">Belum ada pekerjaan tercatat.</td></tr>';
+      return;
+    }
+    var html = '';
+    for (var i = 0; i < list.length; i++) {
+      var j = list[i];
+      var pct = (j.progres === null || j.progres === undefined) ? '-' : j.progres + '%';
+      html += '<tr style="cursor:pointer;" onclick="loadJobDetail(\'' + escapeHtml(j.idPekerjaan) + '\')">' +
+        '<td class="mono"><strong>' + escapeHtml(j.idPekerjaan) + '</strong></td>' +
+        '<td class="mono">' + escapeHtml(j.lokasi) + '</td>' +
+        '<td>' + escapeHtml(j.bangunan) + ' · ' + escapeHtml(j.job) + '</td>' +
+        '<td>' + escapeHtml(j.pekerjaan) + '</td>' +
+        '<td class="mono">' + escapeHtml(j.tanggalAssign) + '</td>' +
+        '<td><span class="chip chip-info">' + escapeHtml(j.status) + '</span></td>' +
+        '<td class="num">' + escapeHtml(pct) + '</td>' +
+        '<td class="num">' + j.totalLaporan + '</td>' +
+      '</tr>';
+    }
+    body.innerHTML = html;
+  }
+
+  function runSearch() {
+    var q = document.getElementById('inpSearch').value.trim();
+    document.getElementById('busy').classList.add('visible');
+    google.script.run.withSuccessHandler(function (res) {
+      document.getElementById('busy').classList.remove('visible');
+      if (res && res.ok) { STATE.reports = res.data || []; renderHistory(); }
+    }).apiSearchLaporan(q, 200);
+  }
+
+  function loadJobDetail(idPekerjaan) {
+    document.getElementById('busy').classList.add('visible');
+    google.script.run.withSuccessHandler(function (res) {
+      document.getElementById('busy').classList.remove('visible');
+      if (!res || !res.ok) return;
+      var box = document.getElementById('jobDetailBox');
+      box.classList.remove('hidden');
+      var d = res.data;
+      var rowsHtml = '';
+      for (var i = 0; i < d.laporan.length; i++) {
+        var r = d.laporan[i];
+        rowsHtml += '<li>#' + escapeHtml(r.idLaporan) + ' — ' + escapeHtml(r.progres) + '% oleh ' +
+          escapeHtml(r.user) + ' (' + escapeHtml(r.tanggalMulai) + ')' +
+          (r.keterangan ? ' · ' + escapeHtml(r.keterangan) : '') + '</li>';
+      }
+      box.innerHTML = '<div class="detail-name">' + escapeHtml(d.pekerjaan.idPekerjaan) + ' — ' + escapeHtml(d.pekerjaan.pekerjaan) + '</div>' +
+        '<div class="detail-sub">' + escapeHtml(d.pekerjaan.lokasi) + ' · ' + escapeHtml(d.pekerjaan.bangunan) + ' · ' + d.laporan.length + ' laporan</div>' +
+        '<ul style="padding-left:20px;font-size:13.5px;line-height:1.6;">' + rowsHtml + '</ul>';
+    }).apiGetPekerjaanDetail(idPekerjaan);
+  }
+
+  function reloadAll() {
+    document.getElementById('busy').classList.add('visible');
+    google.script.run.withSuccessHandler(function (r1) {
+      if (r1 && r1.ok) { STATE.rekap = r1.data || []; renderRekap(); }
+      google.script.run.withSuccessHandler(function (r2) {
+        if (r2 && r2.ok) { STATE.reports = r2.data || []; renderHistory(); }
+        google.script.run.withSuccessHandler(function (r3) {
+          document.getElementById('busy').classList.remove('visible');
+          if (r3 && r3.ok) { STATE.jobs = r3.data || []; renderJobs(); renderRekap(); }
+        }).apiGetPekerjaanList(false);
+      }).apiGetRecentReports(100);
+    }).apiGetRekapGedung();
+  }
+
+  function escapeHtml(text) {
+    if (text === null || text === undefined) return '';
+    return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+</script>
+</body>
+</html>
