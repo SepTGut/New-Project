@@ -22,7 +22,7 @@ This reference copy mirrors [`set-up.md`](../set-up.md) inside `docs/`. See [`06
 ## Switching Google Apps Script From Personal Account to Office Account
 
 1. **Web App URL behavior:** In Apps Script, a Web App deployment (`/exec`) stays bound to the account that created that deployment when set to `Execute as: Me`. To move execution to your **Office Account**, transfer ownership of both spreadsheets (**OpName** & **WPL/WaBot**) and Drive photo folders (**Opname Foto** & **WPL Foto**) to the Office Account, open a clean browser session signed in **only** as the Office Account, and click **Deploy -> New deployment -> Web app** (`Execute as: Me`, `Who has access: Anyone`). Archive the old personal deployment afterwards — this generates a **new `/exec` URL** for `infra/.env`.
-2. **`WEBHOOK_HMAC_SECRET` behavior:** Inside the **same** spreadsheet project, `Script Properties` remain until modified (copied spreadsheets start blank). Rotate both secrets during handover (`infra/scripts/init-env.ps1 -Force`) and paste the new values into `WEBHOOK_HMAC_SECRET` on both projects so they match `infra/.env`.
+2. **`WEBHOOK_HMAC_SECRET` behavior:** Inside the **same** spreadsheet project, `Script Properties` remain until modified (copied spreadsheets start blank). Rotate both secrets during handover (`infra/scripts/init-env.ps1 -Force`) and paste the new values (`OPNAME_WEBHOOK_SECRET` / `WPL_WEBHOOK_SECRET`) into `WEBHOOK_HMAC_SECRET` on both projects so they match `infra/.env`.
 3. **Sync updated `Opname/` files (Phase 7 Print Cards):** Ensure `PrintCard.gs`, `PrintCardDialog.html`, `Menu.gs`, and `Webhook.gs` are pushed (`clasp logout`, `clasp login` with the Office Account, `clasp push --force` inside `Opname/`) before creating the new Web App version.
 
 ---
@@ -66,14 +66,14 @@ cd D:\MyCode\PKL\Opname\app
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File infra\scripts\init-env.ps1
 ```
-Paste both `/exec` URLs when prompted (pass `-Force` to overwrite/rotate secrets). Keep the two printed secret values (`GAS_OPNAME_SECRET` and `GAS_WPL_SECRET`) open.
+Paste both `/exec` URLs when prompted (pass `-Force` to overwrite/rotate secrets). Keep the two printed secret values (`OPNAME_WEBHOOK_SECRET` and `WPL_WEBHOOK_SECRET`) open.
 
 ---
 
 ## Step 4 — Paste Exact Secrets Into Google Apps Script (`Script Properties`)
 On **both** **OpName** and **WPL (WaBot)** -> **Extensions -> Apps Script -> Project Settings -> Script Properties**:
-- Set `WEBHOOK_HMAC_SECRET` to the exact corresponding secret from `infra/.env` (`GAS_OPNAME_SECRET` for OpName, `GAS_WPL_SECRET` for WPL). Click **Save script properties**.
-*(Need to view them again? Run `Select-String -Path infra\.env -Pattern '^GAS_.*_SECRET='`.)*
+- Set `WEBHOOK_HMAC_SECRET` to the exact corresponding secret from `infra/.env` (`OPNAME_WEBHOOK_SECRET` for OpName, `WPL_WEBHOOK_SECRET` for WPL). Click **Save script properties**.
+*(Need to view them again? Run `Select-String -Path infra\.env -Pattern '_WEBHOOK_SECRET='`.)*
 
 ---
 

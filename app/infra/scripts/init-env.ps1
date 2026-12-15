@@ -126,7 +126,7 @@ if (-not [string]::IsNullOrWhiteSpace($ParentDir)) {
 Write-Host ""
 Write-Host "[init-env] BERHASIL membuat konfigurasi di: $OutputPath"
 Write-Host ""
-Write-Host "LANGKAH WAJIB BERIKUTNYA — Salin 2 Secret di bawah ke Google Apps Script:"
+Write-Host "LANGKAH WAJIB BERIKUTNYA - Salin 2 Secret di bawah ke Google Apps Script:"
 Write-Host "  1. Buka Google Sheet OpName -> Extensions -> Apps Script -> Project Settings -> Script Properties:"
 Write-Host "     Nama Property : WEBHOOK_HMAC_SECRET"
 Write-Host "     Nilai         : $OpnameSecret"

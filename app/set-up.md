@@ -99,7 +99,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File infra\scripts\init-env.ps1
 
 1. When prompted, paste your **OpName** Web App `/exec` URL (`https://script.google.com/macros/s/.../exec`) and press **Enter**.
 2. Paste your **WPL (WaBot)** Web App `/exec` URL (`https://script.google.com/macros/s/.../exec`) and press **Enter**.
-3. The script writes `infra\.env` with 7 strong 64-character hex secrets and prints **two Webhook Secret codes** (`GAS_OPNAME_SECRET` and `GAS_WPL_SECRET`) on screen. Keep this PowerShell window open for **Step 4**.
+3. The script writes `infra\.env` with 7 strong 64-character hex secrets and prints **two Webhook Secret codes** (`OPNAME_WEBHOOK_SECRET` and `WPL_WEBHOOK_SECRET`) on screen. Keep this PowerShell window open for **Step 4**.
 
 *(Never commit `infra/.env` to Git or share it.)*
 
@@ -107,7 +107,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File infra\scripts\init-env.ps1
 
 ## Step 4 — Paste Those Exact Two Secrets Into Google Apps Script
 
-> **Important:** Do **not** invent a different secret here — `WEBHOOK_HMAC_SECRET` inside Apps Script must match `GAS_OPNAME_SECRET` and `GAS_WPL_SECRET` inside `infra/.env` character-for-character. (If you closed PowerShell earlier, view them anytime with `Select-String -Path infra\.env -Pattern '^GAS_.*_SECRET='`.)
+> **Important:** Do **not** invent a different secret here — `WEBHOOK_HMAC_SECRET` inside Apps Script must match `OPNAME_WEBHOOK_SECRET` and `WPL_WEBHOOK_SECRET` inside `infra/.env` character-for-character. (If you closed PowerShell earlier, view them anytime with `Select-String -Path infra\.env -Pattern '_WEBHOOK_SECRET='`.)
 
 ### A. OpName Google Sheet
 1. Open the **OpName** spreadsheet (signed in with your Office/active deployment account).
@@ -115,14 +115,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File infra\scripts\init-env.ps1
 3. Scroll to **Script Properties** -> click **Edit script properties** (or **Add script property**).
 4. Set:
    - **Property:** `WEBHOOK_HMAC_SECRET`
-   - **Value:** paste the exact `GAS_OPNAME_SECRET` printed in **Step 3**.
+   - **Value:** paste the exact `OPNAME_WEBHOOK_SECRET` printed in **Step 3**.
 5. Click **Save script properties**.
 
 ### B. WPL (WaBot) Google Sheet
 1. Open the **WPL / WaBot** spreadsheet -> **Extensions** -> **Apps Script** -> **Project Settings**.
 2. Under **Script Properties**, set:
    - **Property:** `WEBHOOK_HMAC_SECRET`
-   - **Value:** paste the exact `GAS_WPL_SECRET` printed in **Step 3**.
+   - **Value:** paste the exact `WPL_WEBHOOK_SECRET` printed in **Step 3**.
 3. Click **Save script properties**.
 
 ---
@@ -257,7 +257,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File infra\scripts\backup-sqlite.
 
 | Problem | Fix |
 | --- | --- |
-| `node scripts/verify-gas-webhooks.mjs` fails with `SIGNATURE_INVALID` | `WEBHOOK_HMAC_SECRET` in Apps Script does not match `GAS_OPNAME_SECRET` / `GAS_WPL_SECRET` in `infra/.env`. Re-check Step 4 and save Script Properties again. |
+| `node scripts/verify-gas-webhooks.mjs` fails with `SIGNATURE_INVALID` | `WEBHOOK_HMAC_SECRET` in Apps Script does not match `OPNAME_WEBHOOK_SECRET` / `WPL_WEBHOOK_SECRET` in `infra/.env`. Re-check Step 4 and save Script Properties again. |
 | Browser or phone gets `CORS` / `403` error | Add the exact URL you are visiting in Chrome (`http://localhost:8080`, LAN IP, or `https://...trycloudflare.com`) to `CORS_ORIGIN=` in `infra/.env`, then run `docker compose -f infra/compose.yaml -f infra/compose.local.yaml up -d api`. |
 | Changing GAS account gives `Permission denied` or old owner | Re-open Apps Script in an Incognito window signed in **only** as the Office Account, transfer Sheet + Drive folder ownership, create a **New deployment**, update `infra/.env`, and recreate `api`. |
 | Bot ignores WhatsApp messages | Run `docker compose -f infra/compose.yaml -f infra/compose.local.yaml logs waha bot`, verify `Status: WORKING` in `/admin`, and make sure the sender's `628...` phone is active in **Binding Nomor Operator WhatsApp**. |
