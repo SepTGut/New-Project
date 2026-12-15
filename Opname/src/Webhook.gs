@@ -29,6 +29,8 @@ var WEBHOOK_FORBIDDEN_OPNAME = Object.freeze({
   opnameRunPureTests: true,
   opnameAbout: true,
   openAboutDialog: true,
+  opnamePrintCards: true,
+  opnameBuildPrintCardsData: true,
   opnameGenerateDummy: true,
   opnameInspectDummy: true,
   opnameRemoveDummy: true,
@@ -50,7 +52,8 @@ var WEBHOOK_FORBIDDEN_OPNAME = Object.freeze({
   'opname.format': true,
   'opname.tests': true,
   'opname.dummy': true,
-  'opname.clean': true
+  'opname.clean': true,
+  'opname.print': true
 });
 
 /**

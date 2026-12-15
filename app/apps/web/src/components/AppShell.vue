@@ -18,7 +18,7 @@ async function handleLogout() {
 
 <template>
   <div class="app-shell">
-    <header class="top-banner">
+    <header class="top-banner no-print">
       <div class="top-banner-inner">
         <RouterLink to="/" class="brand-title">
           <span>Opname &amp; WPL</span>
@@ -52,12 +52,13 @@ async function handleLogout() {
       </div>
     </header>
 
-    <nav v-if="auth.isAuthenticated" class="desktop-nav" aria-label="Navigasi Utama">
+    <nav v-if="auth.isAuthenticated" class="desktop-nav no-print" aria-label="Navigasi Utama">
       <div class="desktop-nav-inner">
         <RouterLink to="/" class="nav-link">Beranda</RouterLink>
         <RouterLink v-if="auth.canReadOpname" to="/opname" class="nav-link">Stock Opname</RouterLink>
         <RouterLink to="/wpl" class="nav-link">WPL Progress</RouterLink>
         <RouterLink to="/wpl/rekap" class="nav-link">Rekap Gedung</RouterLink>
+        <RouterLink to="/faq" class="nav-link">FAQ</RouterLink>
         <RouterLink to="/outbox" class="nav-link">
           Outbox ({{ outbox.pendingCount }})
         </RouterLink>
@@ -69,12 +70,13 @@ async function handleLogout() {
       <slot />
     </main>
 
-    <nav v-if="auth.isAuthenticated" class="mobile-bottom-nav" aria-label="Navigasi Mobile">
+    <nav v-if="auth.isAuthenticated" class="mobile-bottom-nav no-print" aria-label="Navigasi Mobile">
       <RouterLink to="/" class="mobile-bottom-link">Beranda</RouterLink>
       <RouterLink v-if="auth.canReadOpname" to="/opname" class="mobile-bottom-link">
         Opname
       </RouterLink>
       <RouterLink to="/wpl" class="mobile-bottom-link">WPL</RouterLink>
+      <RouterLink to="/faq" class="mobile-bottom-link">FAQ</RouterLink>
       <RouterLink to="/outbox" class="mobile-bottom-link">
         Outbox ({{ outbox.pendingCount }})
       </RouterLink>

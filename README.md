@@ -1,6 +1,6 @@
 # Opname Workspace
 
-Tiga aplikasi terpisah dalam satu repo hasil rewrite sistem lama. Seluruh komponen — `Opname/` (Google Apps Script sheet-native + `Webhook.gs`), `WPL/` (Google Apps Script sheet-native + `Webhook.gs`), dan `app/` (Phase 0–6: Unified WAHA Bot + Web/Mobile PWA + Podman packaging) — telah selesai diimplementasikan dan terverifikasi. Untuk setup cepat di Windows tanpa domain pribadi, lihat [`app/set-up.md`](app/set-up.md).
+Tiga aplikasi terpisah dalam satu repo hasil rewrite sistem lama. Seluruh komponen — `Opname/` (Google Apps Script sheet-native + `Webhook.gs` + `PrintCard.gs`), `WPL/` (Google Apps Script sheet-native + `Webhook.gs`), dan `app/` (Phase 0–7: Unified WAHA Bot + Web/Mobile PWA + Kartu A4 + Dual-Engine FAQ + Docker/Podman packaging) — telah selesai diimplementasikan dan terverifikasi. Untuk setup cepat di Windows menggunakan Docker atau Podman tanpa domain/Cloudflare, lihat [`app/set-up.md`](app/set-up.md).
 
 ```
 D:\MyCode\PKL\Opname\
@@ -27,7 +27,7 @@ Penghitungan fisik stok gudang langsung di Google Sheets (*container-bound* Goog
 - **Sheet-native (`Main-Interface` + `Log-Interface` append-only):** kunci utama `Id` 5 digit (`00000`–`99999`), input manual langsung di sheet via `onEdit` dengan deferred sort, serta `LockService` + `txnId` idempotency.
 - **Dialog modal besar (2× ukuran, tema Warm Stone & Ivory, teks hitam `#000000`):** `OpnameDialog` (pencarian fuzzy 3 lapis, tambah/kurang/koreksi stok, item baru, upload foto Drive), `LogDialog`, dan `AboutDialog` bergaya KPM (seal SHA-256 + override via Script Properties; lihat `Opname/.env.example`).
 - **Tombol / blok skrip siap pasang:** `opnameAddStock`, `opnameRemoveStock`, `opnameSetQty`, `opnameAddItem`, `opnameFind` (atau `opnameOpenDialog`), dan `opnameFormat`.
-- **Terverifikasi lokal & live:** 250/250 pure unit tests + **411/411** integration + Webhook tests lulus, `clasp push --force` (25 file) selesai, dan jembatan `Webhook.gs` terverifikasi live (**6/6**). Tinggal jalankan `opnameSetup()` / `opnameRunTests()` dari dalam Google Sheets untuk verifikasi menu UI.
+- **Terverifikasi lokal & siap push akun kantor:** 250/250 pure unit tests + **428/428** integration, PrintCard (4/A4), & Webhook tests lulus, dan jembatan `Webhook.gs` terverifikasi live (**6/6**). Saat pindah deployment atau memperbarui file ke akun Google Sheets kantor, jalankan `clasp push --force` di `Opname/` dan jalankan `opnameSetup()` / `opnameRunTests()` dari Google Sheets.
 
 *(Catatan: rancangan awal berbasis Vue 3 + TypeScript yang sebelumnya direncanakan diarsipkan di `OLD/_rewrite-backup-v1/Opname/`.)*
 
@@ -45,13 +45,14 @@ Aplikasi untuk **teknisi dan operator mencatat progres pekerjaan lapangan** lang
 - **Segel Integritas & About Me terkunci (`About.gs`):** mengikuti standar proyek PKL (`Setyo Guntur Samudro · SMK Negeri 1 Madiun · T.I.T.L · 2026`), teruji mengunci seluruh entri saat metadata dimodifikasi.
 - **Terverifikasi lokal & di-push:** **147/147 tes lokal lulus** (`node tests/run_tests.js`), **23 file** sudah di-push via `clasp push --force`, dan jembatan `Webhook.gs` terverifikasi live (**6/6**). Tinggal jalankan `⚡ WPL ▸ ⚙️ Sistem ▸ ✅ Setup / Validasi Sheet` di Google Sheets bila belum dijalankan.
 
-### 3. app — Unified WhatsApp Bot (`wabot`) + Web/Mobile PWA Companion ⬅ **Phase 0–6 selesai & terverifikasi (siap setup host / Windows)**
+### 3. app — Unified WhatsApp Bot (`wabot`) + Web/Mobile PWA Companion ⬅ **Phase 0–7 selesai & terverifikasi (siap Docker / Podman / Windows)**
 
 Lapisan pendamping lapangan (*companion*) yang menghubungkan **kedua** backend sheet-native (`Opname/` dan `WPL/`) lewat jembatan `Webhook.gs` bertanda tangan HMAC-SHA256 dalam body JSON tanpa mengorbankan isolasi proses atau mengubah Google Sheets sebagai *single source of truth*.
 
 **Isi & dokumentasi di `app/`:**
 
-- **Setup Windows Fresh Install (Tanpa Domain):** [`app/set-up.md`](app/set-up.md) · [`app/docs/07-windows-beginner-setup.md`](app/docs/07-windows-beginner-setup.md)
+- **Kartu Material A4 (4/A4) & Dual-Engine FAQ (`!faq` + `/faq`):** [`app/docs/08-phase7-print-card-and-faq.md`](app/docs/08-phase7-print-card-and-faq.md)
+- **Setup Windows Fresh Install (Docker/Podman, Tanpa Domain):** [`app/set-up.md`](app/set-up.md) · [`app/docs/07-windows-beginner-setup.md`](app/docs/07-windows-beginner-setup.md)
 - **Runbook Operasional Produksi (Linux / Quadlet / Cloudflare Tunnel):** [`app/docs/06-runbook.md`](app/docs/06-runbook.md)
 - **Indeks & Ikhtisar:** [`app/README.md`](app/README.md)
 - **Master Roadmap (Phase 0 → Phase 6 + daftar tugas user):** [`app/PLAN.md`](app/PLAN.md)
@@ -115,6 +116,6 @@ Juga berguna: `OLD/docs/change.md` (changelog 596 baris, 40+ versi deploy) untuk
 
 | Folder | Status |
 |---|---|
-| `Opname/` | ✅ Selesai dibangun (`v1.0.0`, 25 file di-push via `clasp`; 250 pure + **411/411** integration & Webhook test lulus; bridge live **6/6** lulus) |
+| `Opname/` | ✅ Selesai dibangun (`v1.0.0` + `PrintCard.gs`, 250 pure + **428/428** integration & Webhook test lulus; bridge live **6/6** lulus — jalankan `clasp push --force` saat deploy akun kantor) |
 | `WPL/` | ✅ Selesai dibangun (`v1.0.0` sheet-native, 23 file di-push via `clasp`; **147/147** tes lokal lulus; bridge live **6/6** lulus; siap sambung WAHA) |
-| `app/` | ✅ Phase 0–6 selesai & terverifikasi (71 Vitest tes workspace, **6/6** Playwright E2E, **8/8** security audit, 3 image OCI Podman terbuild + smoke test 3-kontainer lulus) — siap deploy host ([`app/set-up.md`](app/set-up.md) · [`app/docs/06-runbook.md`](app/docs/06-runbook.md)) |
+| `app/` | ✅ Phase 0–7 selesai & terverifikasi (82 Vitest tes workspace, **8/8** Playwright E2E, **8/8** security audit, Docker & Podman Compose siap) — panduan setup ([`app/set-up.md`](app/set-up.md) · [`app/docs/06-runbook.md`](app/docs/06-runbook.md)) |

@@ -1,4 +1,4 @@
-import { ApiEnvelope, OperatorBinding } from '@app/shared';
+import { ApiEnvelope, FaqSearchResult, OperatorBinding } from '@app/shared';
 
 export type WizardModule = 'stock' | 'wpl';
 
@@ -37,6 +37,7 @@ export interface BotApiClient {
     action: string,
     payload?: Record<string, unknown>
   ): Promise<ApiEnvelope<T>>;
+  searchFaq(query: string, limit?: number): Promise<ApiEnvelope<FaqSearchResult>>;
 }
 
 export interface HttpBotApiClientOptions {
@@ -210,5 +211,9 @@ export class HttpBotApiClient implements BotApiClient {
       payload,
       hasPhoto ? this.photoTimeoutMs : this.defaultTimeoutMs
     );
+  }
+
+  searchFaq(query: string, limit = 5): Promise<ApiEnvelope<FaqSearchResult>> {
+    return this.request<FaqSearchResult>('POST', '/internal/bot/faq/search', { query, limit });
   }
 }

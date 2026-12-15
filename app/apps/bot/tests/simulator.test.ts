@@ -238,6 +238,53 @@ function createSimulatorHarness() {
         ] as T);
       }
       return envOk({} as T);
+    },
+    searchFaq: async (query) => {
+      const q = query.toLowerCase();
+      return envOk({
+        query,
+        sop: q.includes('lapor')
+          ? [
+              {
+                id: 1,
+                question: 'Bagaimana cara mengisi WPL?',
+                answer: 'Ketik !lapor atau !lanjut.',
+                keywords: 'lapor',
+                sortOrder: 10,
+                active: true,
+                updatedBy: 'system',
+                updatedAt: '2026-12-15T00:00:00Z'
+              }
+            ]
+          : [],
+        procurement: q.includes('4 way')
+          ? [
+              {
+                id: 1,
+                kodeMaterial: '22B50EN20004XXX20',
+                bangunan: 'Asrama PA/PI',
+                description: '4 way Dos',
+                specTech: '4 way Dos',
+                qtyBom: 150,
+                unit: 'Pcs',
+                rev: 'B',
+                qtyPr: 150,
+                nomorPr: '1710004644',
+                tanggalPr: '2026-02-06',
+                targetEta: '2026-06-19',
+                nomorPo: '',
+                statusPo: 'BELUM PO',
+                etaPo: '',
+                statusKedatangan: 'BELUM DATANG',
+                tanggalKedatangan: '',
+                qtyKedatangan: null,
+                deviasi: -150,
+                importedAt: '2026-12-15T00:00:00Z'
+              }
+            ]
+          : [],
+        totalProcurement: 1
+      });
     }
   };
 
@@ -475,6 +522,13 @@ describe('WAHA Webhook Simulator (Opname, WPL, @lid, U1, B5, B6, D3, D7)', () =>
       await sim.sendWebhook(app, { id: 'LN1', from: lid, body: '!lanjut' });
       await sim.sendWebhook(app, { id: 'LN2', from: lid, body: '1' });
       expect(sim.sessions.get(lid)?.step).toBe('WPL_PROGRES');
+
+      // Non-destructive !faq mid-wizard MUST return procurement info without cancelling WPL_PROGRES
+      await sim.sendWebhook(app, { id: 'FAQ1', from: lid, body: '!faq 4 way' });
+      expect(sim.sentMessages.at(-1)?.text).toContain('4 way Dos');
+      expect(sim.sentMessages.at(-1)?.text).toContain('BELUM PO');
+      expect(sim.sessions.get(lid)?.step).toBe('WPL_PROGRES');
+
       await sim.sendWebhook(app, { id: 'RK1', from: lid, body: '!rekap GSG' });
       expect(sim.sentMessages.at(-1)?.text).toContain('G.GSG');
 

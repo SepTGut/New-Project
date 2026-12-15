@@ -143,4 +143,65 @@ test.describe.serial('E2E Alur Nyata Opname & WPL Companion PWA', () => {
     await dialog.getByRole('button', { name: 'Tutup' }).click();
     await expect(dialog).toBeHidden();
   });
+
+  test('7. Cetak Kartu Material 4/A4 merender SVG Code128 lokal, padding 4 slot, dan aman XSS', async ({
+    page
+  }) => {
+    await loginAsAdmin(page);
+    await page.getByRole('link', { name: 'Stock Opname', exact: true }).click();
+    await expect(page).toHaveURL(/\/opname$/);
+
+    await page.getByRole('link', { name: 'Cetak Kartu A4' }).click();
+    await expect(page).toHaveURL(/\/opname\/print$/);
+
+    await expect(page.locator('section.tcard-a4-sheet')).toHaveCount(1);
+    await expect(page.locator('article.tcard-card')).toHaveCount(4);
+    await expect(page.locator('article.tcard-blank')).toHaveCount(2);
+
+    const rectCount = await page.locator('svg.tcard-barcode-svg rect').count();
+    expect(rectCount).toBeGreaterThan(20);
+
+    await expect(page.getByText('MCB 16A <img src=x onerror=window.__xss=1>')).toBeVisible();
+    const xssTriggered = await page.evaluate(() => (window as { __xss?: unknown }).__xss);
+    expect(xssTriggered).toBeUndefined();
+
+    await page.locator('#print-range-input').fill('1');
+    await expect(page.locator('article.tcard-blank')).toHaveCount(3);
+  });
+
+  test('8. Admin impor CSV pengadaan & pencarian FAQ SOP + Pengadaan di /faq', async ({
+    page
+  }) => {
+    await loginAsAdmin(page);
+    await page.getByRole('link', { name: 'Admin', exact: true }).click();
+    await expect(page).toHaveURL(/\/admin$/);
+
+    const sampleCsv = [
+      'Kode Material,Bangunan,Description,SPECTECH/ MATERIAL,QTY/ SET BOM,UNIT,Status PO,Status Kedatangan,Deviasi',
+      'EL-4WD,Asrama PA/PI,4 way Dos,4 way Dos PVC 20mm,150,Pcs,BELUM PO,BELUM DATANG,-150'
+    ].join('\n');
+
+    await page.locator('#admin-faq-csv').setInputFiles({
+      name: 'faq-pengadaan.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(sampleCsv, 'utf8')
+    });
+
+    await expect(page.getByText(/CSV siap diimpor: 1 baris material/)).toBeVisible();
+    await page.getByRole('button', { name: /Impor Data Pengadaan \(1\)/ }).click();
+    await expect(page.getByText(/Berhasil mengimpor 1 item pengadaan material/)).toBeVisible();
+
+    await page.getByRole('link', { name: 'FAQ', exact: true }).click();
+    await expect(page).toHaveURL(/\/faq$/);
+
+    await page.locator('#faq-search-input').fill('lapor');
+    await page.getByRole('button', { name: 'Cari' }).click();
+    await expect(page.getByText(/!lapor/).first()).toBeVisible();
+
+    await page.locator('#faq-search-input').fill('4 way dos');
+    await page.getByRole('button', { name: 'Cari' }).click();
+    await expect(page.getByRole('cell', { name: 'Asrama PA/PI' })).toBeVisible();
+    await expect(page.getByRole('cell', { name: /4 way Dos/ })).toBeVisible();
+    await expect(page.getByRole('cell', { name: 'BELUM PO' })).toBeVisible();
+  });
 });

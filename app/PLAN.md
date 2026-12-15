@@ -2,7 +2,7 @@
 
 > **Fase Saat Ini:** `Phase 0–6 Selesai` · **Langkah Operator Host:** Setup Windows tanpa domain via [`set-up.md`](set-up.md), atau deploy produksi Linux/Cloudflare via [`docs/06-runbook.md`](docs/06-runbook.md)  
 > **Target Integrasi:** Backend GAS [`Opname/`](../Opname/README.md) (`1Eokj-PrYT1tXshQznLV4Qpc6PMEpnfqkfXG-RFk99ZIvfwENGG0SEkg9`) dan [`WPL/`](../WPL/apps-script/README.md) (`1siIruRfNeCskJer3x0AC9Rq6RAaiVSmpXPS7IfUE2bQjh3DcUEtUURIh`)  
-> **Dokumen Pendukung:** [`set-up.md`](set-up.md) · [`IMPLEMENTATION_GUIDE.md`](IMPLEMENTATION_GUIDE.md) · [`01-architecture.md`](docs/01-architecture.md) · [`02-gas-integration-contract.md`](docs/02-gas-integration-contract.md) · [`03-wabot-spec.md`](docs/03-wabot-spec.md) · [`04-web-companion-spec.md`](docs/04-web-companion-spec.md) · [`05-security-and-deployment.md`](docs/05-security-and-deployment.md) · [`06-runbook.md`](docs/06-runbook.md) · [`07-windows-beginner-setup.md`](docs/07-windows-beginner-setup.md)
+> **Dokumen Pendukung:** [`set-up.md`](set-up.md) · [`IMPLEMENTATION_GUIDE.md`](IMPLEMENTATION_GUIDE.md) · [`01-architecture.md`](docs/01-architecture.md) · [`02-gas-integration-contract.md`](docs/02-gas-integration-contract.md) · [`03-wabot-spec.md`](docs/03-wabot-spec.md) · [`04-web-companion-spec.md`](docs/04-web-companion-spec.md) · [`05-security-and-deployment.md`](docs/05-security-and-deployment.md) · [`06-runbook.md`](docs/06-runbook.md) · [`07-windows-beginner-setup.md`](docs/07-windows-beginner-setup.md) · [`08-phase7-print-card-and-faq.md`](docs/08-phase7-print-card-and-faq.md)
 
 ---
 
@@ -215,6 +215,27 @@ Status keputusan pra-implementasi untuk menjalankan `app/`:
 ### Exit Criteria & Verifikasi Phase 6
 - `podman compose -f infra/compose.yaml config` valid; `podman compose -f infra/compose.yaml up -d` menyalakan kelima kontainer secara rootless dengan status `healthy`.
 - Seluruh test workspace (`pnpm -r test`), typecheck (`pnpm -r typecheck`), build (`pnpm -r build`), dan Playwright E2E lulus tanpa skip/mock longgar pada jalur kritis.
+
+---
+
+## Phase 7 — A4 Material Print Cards & Dual-Engine FAQ (`Selesai & Terverifikasi ✅`)
+
+> **Tujuan:** Memulihkan dua fitur lapangan berharga dari sistem lama — **Kartu Stok Material A4 (4/A4 T-Card)** dan **Pencarian `!faq` / `/faq` (SOP + pelacakan pengadaan BOM/PR/PO)** — tanpa membawa kembali CDN eksternal, badge login `S5`, atau bacaan `XLSX.readFile` sinkron di bot.  
+> **Rujukan Detail:** [`docs/08-phase7-print-card-and-faq.md`](docs/08-phase7-print-card-and-faq.md)
+
+### Ruang Lingkup Pekerjaan
+1. **Phase 7A — Kartu Material A4 (`4 cards / A4 portrait`):**
+   - Generator SVG **Code128B pure TypeScript** (zero CDN eksternal, lolos CSP ketat & bekerja offline di PWA) serta `parsePrintRange` / `normalizeTCardPages` di `@app/shared`.
+   - Rute PWA `/opname/print` (`OpnamePrintView.vue`, tombol dari `/opname`) dengan tata letak 4 kartu/lembar A4, barcode berbasis canonical **5-digit `Id`** (opsional `kodeMaterial`), indikator lubang gantungan, dan tabel tulis-tangan 15 baris (`@media print` bersih, zero `v-html`).
+   - Paritas opsional di menu Google Sheets `Opname/` (`PrintCard.gs` + `PrintCardDialog.html`, diblokir di `Webhook.gs`).
+2. **Phase 7B — Dual-Engine FAQ & Pengadaan Material (`!faq` + `/faq`):**
+   - Migrasi SQLite `002_faq_and_procurement.sql` (`faq_sop_items` dengan SOP versi baru bebas `!login`, plus `procurement_items` untuk data BOM/PR/PO ala `faq.xlsx`).
+   - Query multi-token `< 5ms` di `apps/api` (`GET /api/faq/search`, CRUD Admin SOP, impor CSV/JSON Pengadaan + CLI importer `importFaqXlsx.ts` untuk `OLD/ppo/faq.xlsx`, serta `/internal/bot/faq/search`).
+   - Perintah bot **non-destruktif** `!faq <kata_kunci>` di `apps/bot` (tidak menghapus wizard `!lapor`/`!opname` yang sedang aktif) + halaman PWA `/faq` dan tab Admin import.
+
+### Exit Criteria Phase 7 (Rencana)
+- Unit test encoder Code128B, parser rentang `1-4,7`, dual-engine FAQ repo, dan snapshot `faqView.ts` + non-destructive mid-wizard test lulus penuh.
+- PWA `/opname/print` dan `/faq` lolos audit `audit:security` (zero `v-html`, zero CDN eksternal) serta E2E Playwright.
 
 ---
 

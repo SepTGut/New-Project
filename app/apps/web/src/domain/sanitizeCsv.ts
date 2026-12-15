@@ -1,4 +1,4 @@
-import { OpnameItem, WplBuildingRekap, escapeCsvCell } from '@app/shared/browser';
+import { OpnameItem, ProcurementItem, WplBuildingRekap, escapeCsvCell } from '@app/shared/browser';
 
 export function buildOpnameCsv(items: OpnameItem[]): string {
   const headers = [
@@ -62,6 +62,56 @@ export function buildWplRekapCsv(rows: WplBuildingRekap[]): string {
   );
 
   return [headers.map(escapeCsvCell).join(','), ...lines].join('\r\n');
+}
+
+export function buildProcurementCsv(items: ProcurementItem[]): string {
+  const headers = [
+    'Kode Material',
+    'Bangunan',
+    'Description',
+    'SpecTech / Material',
+    'Qty BOM',
+    'Unit',
+    'Rev',
+    'Qty PR',
+    'Nomor PR',
+    'Tanggal PR',
+    'Target ETA',
+    'Nomor PO',
+    'Status PO',
+    'ETA PO',
+    'Status Kedatangan',
+    'Tanggal Kedatangan',
+    'Qty Kedatangan',
+    'Deviasi'
+  ];
+
+  const rows = items.map((item) =>
+    [
+      item.kodeMaterial,
+      item.bangunan,
+      item.description,
+      item.specTech,
+      item.qtyBom ?? '',
+      item.unit,
+      item.rev,
+      item.qtyPr ?? '',
+      item.nomorPr,
+      item.tanggalPr,
+      item.targetEta,
+      item.nomorPo,
+      item.statusPo,
+      item.etaPo,
+      item.statusKedatangan,
+      item.tanggalKedatangan,
+      item.qtyKedatangan ?? '',
+      item.deviasi ?? ''
+    ]
+      .map(escapeCsvCell)
+      .join(',')
+  );
+
+  return [headers.map(escapeCsvCell).join(','), ...rows].join('\r\n');
 }
 
 export function downloadCsvFile(filename: string, csvContent: string): void {

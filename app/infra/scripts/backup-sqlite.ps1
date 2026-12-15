@@ -3,10 +3,34 @@ param(
     [string]$DbPath = "",
     [string]$BackupDir = "",
     [int]$RetentionDays = 14,
-    [string]$ContainerName = ""
+    [string]$ContainerName = "",
+    [ValidateSet("auto", "docker", "podman")]
+    [string]$Engine = "auto"
 )
 
 $ErrorActionPreference = "Stop"
+
+function Resolve-ContainerCli {
+    param(
+        [string]$PreferredEngine,
+        [string]$TargetContainer
+    )
+    if ($PreferredEngine -ne "auto") {
+        $cmd = Get-Command $PreferredEngine -ErrorAction Stop
+        return $cmd.Source
+    }
+    $candidates = @("docker", "podman") | ForEach-Object { Get-Command $_ -ErrorAction SilentlyContinue }
+    if (-not $candidates -or $candidates.Count -eq 0) {
+        throw "Tidak menemukan CLI 'docker' maupun 'podman' di PATH."
+    }
+    foreach ($cand in $candidates) {
+        $names = & $cand.Source ps --format "{{.Names}}" 2>$null
+        if ($LASTEXITCODE -eq 0 -and ($names -contains $TargetContainer)) {
+            return $cand.Source
+        }
+    }
+    return $candidates[0].Source
+}
 
 $AppRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 if ([string]::IsNullOrWhiteSpace($BackupDir)) {
@@ -18,16 +42,17 @@ $Timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
 $TargetFile = Join-Path $BackupDir "app-$Timestamp.db"
 
 if (-not [string]::IsNullOrWhiteSpace($ContainerName)) {
-    Write-Host "[backup-sqlite] Menjalankan backup aman dari kontainer '$ContainerName'..."
+    $ContainerCli = Resolve-ContainerCli -PreferredEngine $Engine -TargetContainer $ContainerName
+    Write-Host "[backup-sqlite] Menjalankan backup aman dari kontainer '$ContainerName' (CLI: $(Split-Path -Leaf $ContainerCli))..."
     $ContainerTmp = "/tmp/app-backup-$Timestamp.db"
     $NodeContainerJs = "const { DatabaseSync } = require('node:sqlite'); const q = String.fromCharCode(39); const db = new DatabaseSync(process.env.SQLITE_PATH || '/data/app.db', { readOnly: true }); db.exec('VACUUM INTO ' + q + process.argv[1].split(q).join(q + q) + q); db.close();"
-    podman exec $ContainerName node -e $NodeContainerJs $ContainerTmp
+    & $ContainerCli exec $ContainerName node -e $NodeContainerJs $ContainerTmp
     if ($LASTEXITCODE -ne 0) {
         throw "Gagal membuat snapshot SQLite di kontainer $ContainerName."
     }
-    podman cp "${ContainerName}:${ContainerTmp}" $TargetFile
+    & $ContainerCli cp "${ContainerName}:${ContainerTmp}" $TargetFile
     $CopyExit = $LASTEXITCODE
-    podman exec $ContainerName rm -f $ContainerTmp | Out-Null
+    & $ContainerCli exec $ContainerName rm -f $ContainerTmp | Out-Null
     if ($CopyExit -ne 0) {
         throw "Gagal menyalin hasil backup dari kontainer $ContainerName."
     }

@@ -21,6 +21,7 @@ import {
   renderStatusView,
   renderUnauthorizedView
 } from '../views/menuView.js';
+import { renderFaqPromptView, renderFaqResultView } from '../views/faqView.js';
 
 export interface CommandRouterDeps {
   apiClient: BotApiClient;
@@ -183,6 +184,26 @@ export class CommandRouter {
           activeSession
         })
       );
+      return { handled: true };
+    }
+
+    // Non-destructive read-only FAQ lookup: works even mid-wizard without clearing state.
+    if (cmd === '!faq' || cmd === 'faq' || cmd === '?') {
+      if (!rest) {
+        await this.transport.sendText(envelope.rawFrom, renderFaqPromptView());
+        return { handled: true };
+      }
+
+      const faqRes = await this.apiClient.searchFaq(rest, 5);
+      if (!faqRes.ok || !faqRes.data) {
+        await this.transport.sendText(
+          envelope.rawFrom,
+          `❌ Gagal mencari FAQ: ${faqRes.error?.message ?? 'Layanan tidak tersedia.'}`
+        );
+        return { handled: true };
+      }
+
+      await this.transport.sendText(envelope.rawFrom, renderFaqResultView(faqRes.data));
       return { handled: true };
     }
 

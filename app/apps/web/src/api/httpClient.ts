@@ -1,6 +1,10 @@
 import {
   ApiEnvelope,
   AppRole,
+  FaqSearchResult,
+  FaqSopCreateInput,
+  FaqSopItem,
+  FaqSopUpdateInput,
   OpnameAddResult,
   OpnameApplyResult,
   OpnameCreateItemInput,
@@ -11,6 +15,7 @@ import {
   OpnameSearchData,
   OpnameSetBadInput,
   OpnameSetBadResult,
+  ProcurementImportRow,
   WplBootstrapData,
   WplBuildingRekap,
   WplJobDetailData,
@@ -408,6 +413,37 @@ export class ApiHttpClient {
 
   listAuditEvents(limit = 50) {
     return this.request<AuditEventItem[]>('GET', `/api/admin/audit?limit=${limit}`);
+  }
+
+  // ── Dual-Engine FAQ & Procurement ──────────────────────────────────────────
+  searchFaq(query = '', limit = 100) {
+    const params = new URLSearchParams();
+    if (query.trim()) params.set('query', query.trim());
+    params.set('limit', String(limit));
+    return this.request<FaqSearchResult>('GET', `/api/faq/search?${params.toString()}`);
+  }
+
+  listAdminSopFaqs() {
+    return this.request<FaqSopItem[]>('GET', '/api/admin/faq/sop');
+  }
+
+  createAdminSopFaq(input: FaqSopCreateInput) {
+    return this.request<FaqSopItem>('POST', '/api/admin/faq/sop', { body: input });
+  }
+
+  updateAdminSopFaq(id: number, patch: FaqSopUpdateInput) {
+    return this.request<FaqSopItem>('PATCH', `/api/admin/faq/sop/${id}`, { body: patch });
+  }
+
+  deleteAdminSopFaq(id: number) {
+    return this.request<{ deleted: boolean }>('DELETE', `/api/admin/faq/sop/${id}`);
+  }
+
+  importAdminProcurement(items: ProcurementImportRow[]) {
+    return this.request<{ imported: number }>('POST', '/api/admin/faq/import-procurement', {
+      body: { items },
+      timeoutMs: 60_000
+    });
   }
 }
 

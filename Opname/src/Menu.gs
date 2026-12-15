@@ -28,6 +28,7 @@ function onOpen() {
 
     var itemMenu = ui.createMenu('📋 Data Item')
       .addItem('➕ Tambah Item Baru', 'opnameAddItem')
+      .addItem('🏷️ Cetak Kartu Material (4/A4)', 'opnamePrintCards')
       .addSeparator()
       .addItem('🔢 Isi Id yang Kosong', 'opnameBackfillIds')
       .addItem('🔍 Status Id Item', 'opnameInspectIds')

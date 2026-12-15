@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AppRole } from '@app/shared/browser';
+import { AppRole, FaqSopItem, ProcurementImportRow } from '@app/shared/browser';
 import { onMounted, reactive, ref } from 'vue';
 import {
   httpClient,
@@ -8,6 +8,7 @@ import {
   PublicUser,
   WahaBotStatusData
 } from '../api/httpClient';
+import { parseProcurementCsv } from '../domain/parseProcurementCsv';
 
 const botStatus = ref<WahaBotStatusData | null>(null);
 const botQrDataUrl = ref<string | null>(null);
@@ -47,19 +48,30 @@ const masterSyncForm = reactive({
 const statusBanner = ref<string | null>(null);
 const errorBanner = ref<string | null>(null);
 
+const sopList = ref<FaqSopItem[]>([]);
+const newSop = reactive({
+  question: '',
+  answer: '',
+  keywords: ''
+});
+const procurementFileName = ref('');
+const procurementPreview = ref<ProcurementImportRow[]>([]);
+
 async function loadAll(): Promise<void> {
   errorBanner.value = null;
-  const [statusRes, bindRes, lidRes, userRes] = await Promise.all([
+  const [statusRes, bindRes, lidRes, userRes, sopRes] = await Promise.all([
     httpClient.getBotStatus(),
     httpClient.listPhoneBindings(),
     httpClient.listPendingLids(),
-    httpClient.listUsers()
+    httpClient.listUsers(),
+    httpClient.listAdminSopFaqs()
   ]);
 
   if (statusRes.ok && statusRes.data) botStatus.value = statusRes.data;
   if (bindRes.ok && bindRes.data) bindings.value = bindRes.data;
   if (lidRes.ok && lidRes.data) pendingLids.value = lidRes.data;
   if (userRes.ok && userRes.data) users.value = userRes.data;
+  if (sopRes.ok && sopRes.data) sopList.value = sopRes.data;
 }
 
 async function fetchQr(): Promise<void> {
@@ -156,6 +168,77 @@ async function createWebUser(): Promise<void> {
     await loadAll();
   } else {
     errorBanner.value = res.error?.message ?? 'Gagal membuat pengguna.';
+  }
+}
+
+async function createSopItem(): Promise<void> {
+  errorBanner.value = null;
+  statusBanner.value = null;
+  if (!newSop.question.trim() || !newSop.answer.trim()) return;
+  const res = await httpClient.createAdminSopFaq({
+    question: newSop.question.trim(),
+    answer: newSop.answer.trim(),
+    keywords: newSop.keywords.trim(),
+    sortOrder: 100,
+    active: true
+  });
+  if (res.ok) {
+    statusBanner.value = 'Panduan SOP FAQ berhasil ditambahkan.';
+    newSop.question = '';
+    newSop.answer = '';
+    newSop.keywords = '';
+    await loadAll();
+  } else {
+    errorBanner.value = res.error?.message ?? 'Gagal menyimpan SOP FAQ.';
+  }
+}
+
+async function deleteSopItem(id: number): Promise<void> {
+  errorBanner.value = null;
+  const res = await httpClient.deleteAdminSopFaq(id);
+  if (res.ok) {
+    statusBanner.value = `SOP #${id} dihapus.`;
+    await loadAll();
+  } else {
+    errorBanner.value = res.error?.message ?? 'Gagal menghapus SOP FAQ.';
+  }
+}
+
+async function onProcurementCsvSelected(event: Event): Promise<void> {
+  errorBanner.value = null;
+  statusBanner.value = null;
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  procurementPreview.value = [];
+  procurementFileName.value = file?.name ?? '';
+  if (!file) return;
+
+  try {
+    const text = await file.text();
+    const rows = parseProcurementCsv(text);
+    if (rows.length === 0) {
+      errorBanner.value = 'Tidak ada baris material valid ditemukan di CSV.';
+      return;
+    }
+    procurementPreview.value = rows;
+    statusBanner.value = `CSV siap diimpor: ${rows.length} baris material dari ${file.name}.`;
+  } catch (err) {
+    errorBanner.value = err instanceof Error ? err.message : 'Gagal membaca file CSV.';
+  }
+}
+
+async function submitProcurementImport(): Promise<void> {
+  errorBanner.value = null;
+  statusBanner.value = null;
+  if (procurementPreview.value.length === 0) return;
+
+  const res = await httpClient.importAdminProcurement(procurementPreview.value);
+  if (res.ok && res.data) {
+    statusBanner.value = `Berhasil mengimpor ${res.data.imported} item pengadaan material ke SQLite FAQ.`;
+    procurementPreview.value = [];
+    procurementFileName.value = '';
+  } else {
+    errorBanner.value = res.error?.message ?? 'Gagal mengimpor data pengadaan.';
   }
 }
 
@@ -374,6 +457,78 @@ onMounted(() => {
         <label class="row-wrap"><input v-model="newUser.allowWpl" type="checkbox" /> WPL</label>
         <button type="submit" class="btn btn-primary">Tambah User</button>
       </form>
+    </section>
+
+    <!-- 5. Kelola FAQ SOP & Impor Data Pengadaan -->
+    <section class="card stack-md">
+      <h2 style="margin: 0; font-size: 1.15rem">
+        Kelola FAQ SOP &amp; Impor Pengadaan Material ({{ sopList.length }} SOP)
+      </h2>
+
+      <form class="stack-sm" @submit.prevent="createSopItem">
+        <div class="row-wrap">
+          <input
+            id="admin-sop-question"
+            v-model="newSop.question"
+            class="input"
+            style="flex: 2; min-width: 220px"
+            placeholder="Pertanyaan SOP baru..."
+            required
+          />
+          <input
+            id="admin-sop-keywords"
+            v-model="newSop.keywords"
+            class="input"
+            style="flex: 1; min-width: 160px"
+            placeholder="Kata kunci (opsional)"
+          />
+        </div>
+        <textarea
+          id="admin-sop-answer"
+          v-model="newSop.answer"
+          class="textarea"
+          placeholder="Jawaban / panduan resmi..."
+          required
+        />
+        <div class="row-wrap">
+          <button type="submit" class="btn btn-primary">Simpan SOP FAQ</button>
+        </div>
+      </form>
+
+      <div v-if="sopList.length > 0" class="stack-sm">
+        <div
+          v-for="s in sopList"
+          :key="s.id"
+          class="card row-wrap"
+          style="justify-content: space-between; background: var(--bg-canvas)"
+        >
+          <div style="flex: 1; min-width: 220px">
+            <strong>{{ s.question }}</strong>
+            <div class="muted" style="font-size: 0.85rem">{{ s.answer }}</div>
+          </div>
+          <button type="button" class="btn btn-danger" @click="deleteSopItem(s.id)">Hapus</button>
+        </div>
+      </div>
+
+      <div class="stack-sm" style="border-top: 1px solid var(--border-hairline); padding-top: 12px">
+        <strong>Impor Tabel Pengadaan BOM / PR / PO (CSV hasil ekspor faq.xlsx)</strong>
+        <div class="row-wrap">
+          <input
+            id="admin-faq-csv"
+            type="file"
+            accept=".csv,text/csv"
+            @change="onProcurementCsvSelected"
+          />
+          <button
+            type="button"
+            class="btn btn-primary"
+            :disabled="procurementPreview.length === 0"
+            @click="submitProcurementImport"
+          >
+            Impor Data Pengadaan ({{ procurementPreview.length }})
+          </button>
+        </div>
+      </div>
     </section>
   </div>
 </template>

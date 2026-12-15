@@ -11,6 +11,7 @@ import { errEnvelope } from './modules/envelope.js';
 import { GasBridge } from './modules/gas/gasBridge.js';
 import { createAdminRoutes } from './routes/admin.js';
 import { createAuthRoutes } from './routes/auth.js';
+import { createFaqRoutes } from './routes/faq.js';
 import { createHealthRoutes } from './routes/health.js';
 import { createInternalBotRoutes } from './routes/internalBot.js';
 import { createOpnameRoutes } from './routes/opname.js';
@@ -126,6 +127,7 @@ export async function buildApp(deps: BuildAppDeps): Promise<FastifyInstance> {
 
   await app.register(createHealthRoutes({ db: deps.db }));
   await app.register(createAuthRoutes({ db: deps.db, env: deps.env, guards }));
+  await app.register(createFaqRoutes({ db: deps.db, guards }));
   await app.register(
     createOpnameRoutes({
       db: deps.db,

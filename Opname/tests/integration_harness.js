@@ -216,7 +216,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const SRC = process.argv[2];
-const FILES = ['Config.gs','About.gs','Util.gs','Schema.gs','Status.gs','Idempotency.gs','Repository.gs','Log.gs','Search.gs','Photo.gs','Opname.gs','Dialogs.gs','Webhook.gs','ManualEdit.gs','DummyData.gs','IdSequence.gs','Setup.gs','Format.gs','Tests.gs'];
+const FILES = ['Config.gs','About.gs','Util.gs','Schema.gs','Status.gs','Idempotency.gs','Repository.gs','Log.gs','Search.gs','Photo.gs','Opname.gs','Dialogs.gs','PrintCard.gs','Webhook.gs','ManualEdit.gs','DummyData.gs','IdSequence.gs','Setup.gs','Format.gs','Tests.gs'];
 
 let bundle = '';
 for (const f of FILES) {
@@ -1474,7 +1474,7 @@ if (failed) {
   eq('webhook: replayed nonce code', healthReplay.error && healthReplay.error.code, 'NONCE_REPLAYED');
 
   // Forbidden & unknown actions
-  for (const blocked of ['opname.setup', 'opnameSetup', 'opnameFormat', 'clean_sheets']) {
+  for (const blocked of ['opname.setup', 'opnameSetup', 'opnameFormat', 'clean_sheets', 'opnamePrintCards', 'opnameBuildPrintCardsData', 'opname.print']) {
     const fRes = parseOut(doPost(makeSignedPost(blocked, {})));
     eq('webhook: forbidden ' + blocked + ' rejected', fRes.ok, false);
     eq('webhook: forbidden ' + blocked + ' code', fRes.error && fRes.error.code, 'ACTION_FORBIDDEN');
@@ -1551,6 +1551,35 @@ if (failed) {
   console.log('DIALOG FAILURES:');
   failures.forEach(f => console.log('  • ' + f));
 }
+
+// ── Phase 7: PrintCard.gs + PrintCardDialog.html (4/A4 T-Card & Code128B) ─
+eq('print: parsePrintRange_ range + dedupe', parsePrintRange_('1-2, 4, 2', 5), [1, 2, 4]);
+eq('print: parsePrintRange_ reverse range', parsePrintRange_('4-2', 5), [2, 3, 4]);
+const pcBarcode = encodeCode128SvgData_('00042');
+eq('print: encodeCode128SvgData_ value', pcBarcode.value, '00042');
+ok('print: encodeCode128SvgData_ bars', Array.isArray(pcBarcode.bars) && pcBarcode.bars.length >= 10 && pcBarcode.totalWidth > 0);
+
+const pcAll = opnameBuildPrintCardsData('', 'id');
+ok('print: opnameBuildPrintCardsData all ok', pcAll.success === true && pcAll.data && pcAll.data.pages.length >= 1);
+ok('print: every A4 page has 4 slots', pcAll.data.pages.every(p => p.cards.length === 4));
+const firstItemCard = pcAll.data.pages[0].cards[0];
+eq('print: default barcode uses canonical 5-digit id', firstItemCard.barcodeValue, firstItemCard.id);
+
+const pcSingle = opnameBuildPrintCardsData('1', 'id');
+ok('print: single selection builds 1 filled + 3 blank slots',
+  pcSingle.success === true &&
+  pcSingle.data.selectedCount === 1 &&
+  pcSingle.data.pages.length === 1 &&
+  pcSingle.data.pages[0].cards.filter(c => c.isBlank).length === 3);
+
+const printDialogHtml = fs.readFileSync(path.join(SRC, 'PrintCardDialog.html'), 'utf8');
+ok('print: PrintCardDialog.html has zero CDN links',
+  !/(?:https?:\/\/(?!www\.w3\.org\/2000\/svg)|cdn\.jsdelivr|fonts\.googleapis|<script[^>]+src|<link[^>]+href)/i.test(printDialogHtml));
+ok('print: PrintCardDialog.html has zero innerHTML/insertAdjacentHTML',
+  !/\.innerHTML\b|\.outerHTML\b|insertAdjacentHTML|document\.write/i.test(printDialogHtml));
+ok('print: PrintCardDialog.html declares A4 portrait @page rule',
+  /@page\s*\{\s*size:\s*A4\s+portrait/i.test(printDialogHtml));
+
 // ── Report ───────────────────────────────────────────────────────────────
 console.log('==============================================');
 console.log('INTEGRATION: PASS ' + passed + '   FAIL ' + failed);

@@ -1,10 +1,12 @@
-# Override lokal untuk Windows / PC tanpa domain pribadi.
+# Override lokal untuk Windows / PC tanpa domain pribadi (kompatibel Docker & Podman).
 # Cara pakai:
 #   Mode lokal standar (buka di http://localhost:8080):
-#     podman compose -f infra/compose.yaml -f infra/compose.local.yaml up -d --build
+#     docker compose -f infra/compose.yaml -f infra/compose.local.yaml up -d --build
+#     (atau Podman: podman compose -f infra/compose.yaml -f infra/compose.local.yaml up -d --build)
 #
 #   Mode opsional + link HTTPS gratis sementara untuk HP (tanpa beli domain):
-#     podman compose -f infra/compose.yaml -f infra/compose.local.yaml --profile quicktunnel up -d --build
+#     docker compose -f infra/compose.yaml -f infra/compose.local.yaml --profile quicktunnel up -d --build
+#     (atau Podman: podman compose -f infra/compose.yaml -f infra/compose.local.yaml --profile quicktunnel up -d --build)
 
 services:
   web:

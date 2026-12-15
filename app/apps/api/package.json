@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "start": "node dist/server.js",
-    "seed-admin": "node dist/cli/seedAdmin.js"
+    "seed-admin": "node dist/cli/seedAdmin.js",
+    "import-faq-xlsx": "node dist/cli/importFaqXlsx.js"
   },
   "dependencies": {
     "@app/shared": "workspace:*",

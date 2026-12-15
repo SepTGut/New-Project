@@ -21,6 +21,7 @@ import {
   getWizardSession,
   putWizardSession
 } from '../db/repositories/wizardSessionRepo.js';
+import { searchDualFaq } from '../db/repositories/faqRepo.js';
 import { AuthGuards } from '../modules/auth/middleware.js';
 import { WahaClient } from '../modules/bot-bridge/wahaClient.js';
 import { errEnvelope, mapGasErrorToHttpStatus, okEnvelope } from '../modules/envelope.js';
@@ -506,6 +507,23 @@ export function createInternalBotRoutes(deps: InternalBotRouteDeps): FastifyPlug
               .code(400)
               .send(errEnvelope('UNKNOWN_ACTION', `Action WPL tidak dikenal: ${action}`, request.id));
         }
+      }
+    );
+
+    // ── Dual-Engine FAQ & Procurement Search ──────────────────────────────────
+    app.post(
+      '/internal/bot/faq/search',
+      { preHandler: internalOnly },
+      async (request, reply) => {
+        const body = (request.body ?? {}) as Record<string, unknown>;
+        const query = typeof body.query === 'string' ? body.query : '';
+        const rawLimit = typeof body.limit === 'number' && Number.isFinite(body.limit) ? body.limit : 5;
+        const clampedLimit = Math.max(1, Math.min(Math.floor(rawLimit), 10));
+        const result = searchDualFaq(deps.db, query, {
+          sopLimit: clampedLimit,
+          procurementLimit: clampedLimit
+        });
+        return reply.code(200).send(okEnvelope(result, request.id, 'api-cache'));
       }
     );
   };

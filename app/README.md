@@ -1,6 +1,6 @@
 # `app/` — Unified WhatsApp Bot (`wabot`) & Web/Mobile PWA Companion
 
-> **Status:** `Phase 0–6 Selesai` *(implementasi monorepo, `@app/api`, `@app/bot`, `@app/web` PWA, hardening Rootless Podman/Quadlet, Playwright E2E & CI selesai; mulai setup Windows tanpa domain di [`set-up.md`](set-up.md) atau deploy produksi Linux di [`docs/06-runbook.md`](docs/06-runbook.md))*  
+> **Status:** `Phase 0–7 Selesai` *(implementasi monorepo, `@app/api`, `@app/bot`, `@app/web` PWA, Cetak Kartu Material 4/A4, Dual-Engine FAQ `!faq` + `/faq`, packaging Docker/Podman, Playwright E2E & CI selesai; mulai setup Windows tanpa domain/Cloudflare di [`set-up.md`](set-up.md) atau deploy produksi Linux di [`docs/06-runbook.md`](docs/06-runbook.md))*  
 > **Posisi di Workspace:** Aplikasi ketiga di `D:\MyCode\PKL\Opname\app\` yang menghubungkan **kedua** backend sheet-native (`Opname/` dan `WPL/`) lewat satu ekosistem WhatsApp Bot + Web/Mobile PWA Companion yang aman, idempoten, dan terisolasi prosesnya.  
 > **Pembuat / PKL:** Setyo Guntur Samudro · SMK Negeri 1 Madiun · T.I.T.L (Teknik Instalasi Tenaga Listrik) · 2026
 
@@ -35,7 +35,7 @@ Folder `app/` hadir sebagai **lapisan pendamping lapangan (*companion layer*)** 
 
 ## Struktur Folder (`app/`)
 
-> **Catatan:** Seluruh struktur di bawah telah diimplementasikan lengkap hingga **Phase 6** (termasuk [`set-up.md`](set-up.md), `infra/compose.local.yaml`, `infra/quadlet/`, `scripts/security-audit.mjs`, `e2e/`, dan CI). Sebelum produksi penuh, pastikan rotasi `WEBHOOK_HMAC_SECRET`, pengisian `infra/.env`, `seed-admin`, serta pairing WAHA di host tujuan sudah dijalankan.
+> **Catatan:** Seluruh struktur di bawah telah diimplementasikan lengkap hingga **Phase 7** (termasuk [`set-up.md`](set-up.md) untuk **Docker & Podman**, `infra/compose.local.yaml`, `infra/quadlet/`, `scripts/security-audit.mjs`, `e2e/`, dan CI). Sebelum produksi penuh, pastikan rotasi `WEBHOOK_HMAC_SECRET`, pengisian `infra/.env`, `seed-admin`, impor data `faq.xlsx`, serta pairing WAHA di host tujuan sudah dijalankan.
 
 ```text
 D:\MyCode\PKL\Opname\app\
@@ -54,11 +54,12 @@ D:\MyCode\PKL\Opname\app\
 │   ├── 04-web-companion-spec.md       ← Spesifikasi PWA Vue 3, offline outbox, scanner & panel admin
 │   ├── 05-security-and-deployment.md  ← Matriks S1–S11, RBAC, .env, Rootless Podman, Cloudflared & tes
 │   ├── 06-runbook.md                  ← Runbook operasional produksi (Linux/Quadlet, backup, rotasi, insiden)
-│   └── 07-windows-beginner-setup.md   ← Salinan referensi panduan pemula Windows tanpa domain
+│   ├── 07-windows-beginner-setup.md   ← Salinan referensi panduan pemula Windows (Docker/Podman, tanpa domain)
+│   └── 08-phase7-print-card-and-faq.md ← Spesifikasi & status Phase 7: Kartu Stok A4 (4/A4) & Dual-Engine FAQ (!faq / /faq)
 ├── e2e/
 │   ├── test-server.mjs                ← Server uji terpadu (mock GAS/WAHA ber-HMAC + API nyata + dist web)
 │   ├── playwright.config.ts           ← Konfigurasi Playwright Chromium
-│   └── app.spec.ts                    ← 6 skenario E2E browser nyata
+│   └── app.spec.ts                    ← 8 skenario E2E browser nyata
 ├── packages/
 │   └── shared/                        ← Tipe kanonik, Zod schema, penanda-tangan HMAC, klien GAS
 ├── apps/
@@ -92,6 +93,7 @@ D:\MyCode\PKL\Opname\app\
 | [`docs/05-security-and-deployment.md`](docs/05-security-and-deployment.md) | Audit kepatuhan S1–S11 `BLUEPRINT.md`, matriks RBAC, validasi env fail-fast Zod, topologi rootless Podman + Quadlet + Cloudflare Tunnel, strategi tes, backup & *incident runbook*. | DevOps, Auditor, Developer |
 | [`docs/06-runbook.md`](docs/06-runbook.md) | Runbook operasional produksi (deploy host Linux/Windows, `seed-admin`, pairing WAHA, backup/restore SQLite WAL, rotasi secret, dan penanganan insiden). | Operator, SysAdmin |
 | [`docs/07-windows-beginner-setup.md`](docs/07-windows-beginner-setup.md) | Panduan langkah demi langkah *fresh install* di Windows tanpa domain pribadi (instalasi Podman, generator `init-env.ps1`, `compose.local.yaml`, hingga QR pairing & Quick Tunnel opsional). | Pemula Windows, Pengguna Akhir |
+| [`docs/08-phase7-print-card-and-faq.md`](docs/08-phase7-print-card-and-faq.md) | Rencana & spesifikasi teknis **Phase 7**: Kartu Material A4 (`4/A4` Code128 zero-CDN) & Dual-Engine FAQ + Pengadaan Material (`!faq` + `/faq`). | Developer, User, Pembimbing PKL |
 
 ---
 

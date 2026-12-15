@@ -403,3 +403,18 @@ table.data-table th {
   border: 1px solid var(--border-hairline);
   object-fit: contain;
 }
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body,
+  .app-shell,
+  .main-content {
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+  }
+}

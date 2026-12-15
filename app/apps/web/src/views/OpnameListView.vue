@@ -74,6 +74,7 @@ onMounted(() => {
           <RouterLink v-if="auth.canCreateOpname" to="/opname/new" class="btn btn-primary">
             + Item Baru
           </RouterLink>
+          <RouterLink to="/opname/print" class="btn">Cetak Kartu A4</RouterLink>
           <RouterLink to="/opname/log" class="btn">Riwayat Log</RouterLink>
           <button type="button" class="btn" @click="exportCsv">Ekspor CSV</button>
         </div>

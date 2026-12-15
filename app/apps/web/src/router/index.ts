@@ -1,11 +1,13 @@
 import { createMemoryHistory, createRouter, createWebHistory, RouteRecordRaw } from 'vue-router';
 import { useAuthStore } from '../stores/authStore';
 import AdminView from '../views/AdminView.vue';
+import FaqView from '../views/FaqView.vue';
 import HomeView from '../views/HomeView.vue';
 import LoginView from '../views/LoginView.vue';
 import OpnameListView from '../views/OpnameListView.vue';
 import OpnameLogView from '../views/OpnameLogView.vue';
 import OpnameNewView from '../views/OpnameNewView.vue';
+import OpnamePrintView from '../views/OpnamePrintView.vue';
 import OutboxView from '../views/OutboxView.vue';
 import WplFormView from '../views/WplFormView.vue';
 import WplRekapView from '../views/WplRekapView.vue';
@@ -16,10 +18,12 @@ export const appRoutes: RouteRecordRaw[] = [
   { path: '/', name: 'home', component: HomeView },
   { path: '/opname', name: 'opname', component: OpnameListView },
   { path: '/opname/new', name: 'opname-new', component: OpnameNewView },
+  { path: '/opname/print', name: 'opname-print', component: OpnamePrintView },
   { path: '/opname/log', name: 'opname-log', component: OpnameLogView },
   { path: '/wpl', name: 'wpl', component: WplView },
   { path: '/wpl/lapor', name: 'wpl-lapor', component: WplFormView },
   { path: '/wpl/rekap', name: 'wpl-rekap', component: WplRekapView },
+  { path: '/faq', name: 'faq', component: FaqView },
   { path: '/outbox', name: 'outbox', component: OutboxView },
   { path: '/admin', name: 'admin', component: AdminView, meta: { requiresAdmin: true } }
 ];

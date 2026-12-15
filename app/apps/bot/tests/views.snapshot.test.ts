@@ -15,6 +15,7 @@ import {
   renderWplRekapView,
   renderWplSubmitSuccessView
 } from '../src/views/wplView.js';
+import { renderFaqPromptView, renderFaqResultView } from '../src/views/faqView.js';
 
 describe('Pure WhatsApp View Snapshots', () => {
   const fullBinding = {
@@ -152,5 +153,51 @@ describe('Pure WhatsApp View Snapshots', () => {
         ]
       })
     ).toMatchSnapshot('wpl-rekap');
+  });
+
+  it('renders clean deterministic FAQ SOP and procurement views', () => {
+    expect(renderFaqPromptView()).toContain('!faq 4 way dos');
+    expect(
+      renderFaqResultView({
+        query: 'dos',
+        sop: [
+          {
+            id: 1,
+            question: 'Bagaimana cara lapor?',
+            answer: 'Ketik !lapor',
+            keywords: 'lapor',
+            sortOrder: 10,
+            active: true,
+            updatedBy: 'system',
+            updatedAt: '2026-12-15T00:00:00Z'
+          }
+        ],
+        procurement: [
+          {
+            id: 10,
+            kodeMaterial: '22B50EN20004XXX20',
+            bangunan: 'Asrama PA/PI',
+            description: '4 way Dos',
+            specTech: '4 way Dos',
+            qtyBom: 150,
+            unit: 'Pcs',
+            rev: 'B',
+            qtyPr: 150,
+            nomorPr: '1710004644',
+            tanggalPr: '2026-02-06',
+            targetEta: '2026-06-19',
+            nomorPo: '',
+            statusPo: 'BELUM PO',
+            etaPo: '',
+            statusKedatangan: 'BELUM DATANG',
+            tanggalKedatangan: '',
+            qtyKedatangan: null,
+            deviasi: -150,
+            importedAt: '2026-12-15T00:00:00Z'
+          }
+        ],
+        totalProcurement: 1
+      })
+    ).toContain('BELUM PO');
   });
 });
