@@ -44,7 +44,7 @@ const resolveIdentityBodySchema = z.object({
 const putSessionBodySchema = z.object({
   module: z.enum(['stock', 'wpl']),
   step: z.string().trim().min(1),
-  state: z.record(z.unknown()),
+  state: z.record(z.string(), z.unknown()),
   ttlSeconds: z.number().int().positive().max(86400).optional()
 });
 

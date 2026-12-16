@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { sanitizeRedirectPath } from '../domain/safeRedirect';
 import { useAuthStore } from '../stores/authStore';
 
 const auth = useAuthStore();
@@ -20,7 +21,7 @@ async function submitLogin(): Promise<void> {
 
   const ok = await auth.login(username.value.trim(), password.value);
   if (ok) {
-    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/';
+    const redirect = sanitizeRedirectPath(route.query.redirect, '/');
     await router.push(redirect);
   } else {
     localError.value = auth.error ?? 'Username atau password salah.';

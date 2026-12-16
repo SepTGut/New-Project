@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { OpnameItem, computeVolumePercent } from '@app/shared/browser';
 import { describe, expect, it } from 'vitest';
+import { sanitizeRedirectPath } from '../src/domain/safeRedirect';
 import { buildOpnameCsv, buildWplRekapCsv } from '../src/domain/sanitizeCsv';
 import { filterOpnameItems } from '../src/domain/searchOpname';
 
@@ -99,5 +100,20 @@ describe('Frontend domain helpers & static XSS/key hygiene (S4, S8, S10, U6, U7)
       expect(content, `v-html forbidden in ${file}`).not.toMatch(/\bv-html\b/);
       expect(content, `index key forbidden in ${file}`).not.toMatch(/:key="(?:idx|index)"/);
     }
+  });
+
+  it('rejects external, protocol-relative, backslash, scheme, and loop redirects on login', () => {
+    expect(sanitizeRedirectPath('/opname/print?ids=00001')).toBe('/opname/print?ids=00001');
+    expect(sanitizeRedirectPath('/admin')).toBe('/admin');
+    expect(sanitizeRedirectPath('/faq')).toBe('/faq');
+
+    expect(sanitizeRedirectPath('//evil.com')).toBe('/');
+    expect(sanitizeRedirectPath('https://evil.com')).toBe('/');
+    expect(sanitizeRedirectPath('/\\evil.com')).toBe('/');
+    expect(sanitizeRedirectPath('javascript:alert(1)')).toBe('/');
+    expect(sanitizeRedirectPath('/\t/evil')).toBe('/');
+    expect(sanitizeRedirectPath('/login')).toBe('/');
+    expect(sanitizeRedirectPath('/login?redirect=/admin')).toBe('/');
+    expect(sanitizeRedirectPath(null)).toBe('/');
   });
 });

@@ -263,4 +263,44 @@ describe('Auth, JWT rotation, RBAC & S1/S7/S9 security guards', () => {
     });
     expect(h.calls.opnameCalls[1]?.payload.by).toBe('Rudi (Kiosk: Tablet Gudang A)');
   });
+
+  it('blocks cross-site CSRF Origin/Sec-Fetch-Site mutations and rejects oversized photo payloads', async () => {
+    const loginRes = await h.app.inject({
+      method: 'POST',
+      url: '/api/auth/login',
+      payload: { username: 'admin1', password: 'PasswordAdmin123!' }
+    });
+    const accessCookie = loginRes.cookies.find((c) => c.name === 'access_token')!.value;
+
+    const badOrigin = await h.app.inject({
+      method: 'POST',
+      url: '/api/opname/movements',
+      cookies: { access_token: accessCookie },
+      headers: { origin: 'https://evil.example' },
+      payload: { id: '00042', qty: '+1', txnId: 'CSRF_ORIGIN_001' }
+    });
+    expect(badOrigin.statusCode).toBe(403);
+
+    const badFetchSite = await h.app.inject({
+      method: 'POST',
+      url: '/api/admin/bot/reset-session',
+      cookies: { access_token: accessCookie },
+      headers: { 'sec-fetch-site': 'cross-site' }
+    });
+    expect(badFetchSite.statusCode).toBe(403);
+
+    const oversizedPhoto = await h.app.inject({
+      method: 'POST',
+      url: '/api/opname/movements',
+      cookies: { access_token: accessCookie },
+      headers: { origin: 'https://opname.test.local' },
+      payload: {
+        id: '00042',
+        qty: '+1',
+        txnId: 'PHOTO_CAP_001',
+        photo: 'A'.repeat(1_500_005)
+      }
+    });
+    expect(oversizedPhoto.statusCode).toBe(400);
+  });
 });

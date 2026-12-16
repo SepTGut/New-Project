@@ -61,7 +61,7 @@ export const opnameMovementInputSchema = z
       .string()
       .trim()
       .regex(TXN_ID_PATTERN, 'txnId wajib 8..64 karakter [A-Za-z0-9_-].'),
-    photo: z.string().optional(),
+    photo: z.string().max(1_500_000, 'Ukuran foto melebihi batas maksimum.').optional(),
     photoMime: z.string().trim().optional(),
     note: z.string().trim().max(400).optional()
   })
@@ -84,7 +84,7 @@ export const opnameCreateItemInputSchema = z.object({
     .string()
     .trim()
     .regex(TXN_ID_PATTERN, 'txnId wajib 8..64 karakter [A-Za-z0-9_-].'),
-  photo: z.string().optional(),
+  photo: z.string().max(1_500_000, 'Ukuran foto melebihi batas maksimum.').optional(),
   photoMime: z.string().trim().optional()
 });
 

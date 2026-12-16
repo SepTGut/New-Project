@@ -195,7 +195,17 @@ export function createAuthRoutes(deps: AuthRouteDeps): FastifyPluginAsync {
       }
     );
 
-    app.post('/api/auth/refresh', async (request, reply) => {
+    app.post(
+      '/api/auth/refresh',
+      {
+        config: {
+          rateLimit: {
+            max: 20,
+            timeWindow: '1 minute'
+          }
+        }
+      },
+      async (request, reply) => {
       const bodyParsed = refreshBodySchema.safeParse(request.body);
       const rawToken =
         request.cookies?.[REFRESH_COOKIE_NAME] ??
@@ -312,7 +322,8 @@ export function createAuthRoutes(deps: AuthRouteDeps): FastifyPluginAsync {
           request.id
         )
       );
-    });
+      }
+    );
 
     app.post('/api/auth/logout', async (request, reply) => {
       const bodyParsed = refreshBodySchema.safeParse(request.body);

@@ -37,7 +37,7 @@ const movementBodySchema = z.object({
   qty: z.string().trim().min(1, 'Input qty wajib diisi.'),
   by: z.string().trim().optional(),
   txnId: z.string().trim().regex(TXN_ID_PATTERN, 'txnId tidak valid.'),
-  photo: z.string().optional(),
+  photo: z.string().max(1_500_000, 'Ukuran foto melebihi batas maksimum.').optional(),
   photoMime: z.string().trim().optional(),
   note: z.string().trim().max(400).optional()
 });
@@ -51,7 +51,7 @@ const createItemBodySchema = z.object({
   description: z.string().trim().max(1000).optional(),
   by: z.string().trim().optional(),
   txnId: z.string().trim().regex(TXN_ID_PATTERN, 'txnId tidak valid.'),
-  photo: z.string().optional(),
+  photo: z.string().max(1_500_000, 'Ukuran foto melebihi batas maksimum.').optional(),
   photoMime: z.string().trim().optional()
 });
 

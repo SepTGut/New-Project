@@ -135,6 +135,9 @@ export class ApiHttpClient {
     if (this.accessToken) {
       headers.Authorization = `Bearer ${this.accessToken}`;
     }
+    if (method !== 'GET') {
+      headers['X-Requested-With'] = 'opname-pwa';
+    }
 
     const init: RequestInit = {
       method,

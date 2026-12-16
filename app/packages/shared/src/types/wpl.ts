@@ -121,8 +121,8 @@ export const wplReportInputSchema = z.object({
   statusPerday: wplStatusPerdaySchema,
   keterangan: z.string().trim().max(1000).optional(),
   jobStatus: wplJobStatusSchema,
-  fotoMulai: z.string().optional(),
-  fotoSelesai: z.string().optional(),
+  fotoMulai: z.string().max(1_500_000, 'Ukuran foto mulai melebihi batas maksimum.').optional(),
+  fotoSelesai: z.string().max(1_500_000, 'Ukuran foto selesai melebihi batas maksimum.').optional(),
   source: mutationSourceSchema
 });
 

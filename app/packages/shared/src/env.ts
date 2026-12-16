@@ -33,9 +33,9 @@ function containsPlaceholder(value: string): boolean {
   return PLACEHOLDER_PATTERNS.some((pattern) => pattern.test(value));
 }
 
-function secretSchema(minLength = 32): z.ZodType<string, z.ZodTypeDef, unknown> {
+function secretSchema(minLength = 32): z.ZodType<string> {
   return z
-    .string({ required_error: 'Wajib diisi.' })
+    .string({ error: 'Wajib diisi.' })
     .trim()
     .min(1, 'Wajib diisi dan tidak boleh kosong.')
     .refine((val) => val.length >= minLength, {
@@ -50,7 +50,7 @@ function secretSchema(minLength = 32): z.ZodType<string, z.ZodTypeDef, unknown> 
  * Strict boolean string parser (never uses `z.coerce.boolean()` because
  * `Boolean("false") === true`).
  */
-export function envBoolean(defaultVal: boolean): z.ZodType<boolean, z.ZodTypeDef, unknown> {
+export function envBoolean(defaultVal: boolean): z.ZodType<boolean> {
   return z
     .union([z.string(), z.boolean(), z.undefined()])
     .transform((raw, ctx) => {
@@ -61,10 +61,10 @@ export function envBoolean(defaultVal: boolean): z.ZodType<boolean, z.ZodTypeDef
       if (normalized === 'true' || normalized === '1' || normalized === 'yes') return true;
       if (normalized === 'false' || normalized === '0' || normalized === 'no') return false;
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: 'Nilai boolean tidak valid (gunakan true/false, 1/0, atau yes/no).'
       });
-      return z.NEVER;
+      return false as never;
     });
 }
 
@@ -79,16 +79,16 @@ function isValidHttpUrl(raw: string): URL | null {
   }
 }
 
-export function envUrl(options: { requireHttpsInProd?: boolean } = {}): z.ZodType<string, z.ZodTypeDef, unknown> {
+export function envUrl(options: { requireHttpsInProd?: boolean } = {}): z.ZodType<string> {
   return z
-    .string({ required_error: 'URL wajib diisi.' })
+    .string({ error: 'URL wajib diisi.' })
     .trim()
     .min(1, 'URL tidak boleh kosong.')
     .superRefine((val, ctx) => {
       const parsed = isValidHttpUrl(val);
       if (!parsed) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: 'custom',
           message: options.requireHttpsInProd
             ? 'URL harus berupa HTTP/HTTPS valid tanpa placeholder.'
             : 'URL harus berupa HTTP/HTTPS valid tanpa placeholder.'
@@ -106,14 +106,14 @@ const portSchema = (defaultPort: number) =>
   z.preprocess(
     (val) => (val === undefined || String(val).trim() === '' ? defaultPort : Number(val)),
     z
-      .number({ invalid_type_error: 'Port harus berupa angka.' })
+      .number({ error: 'Port harus berupa angka.' })
       .int('Port harus bilangan bulat.')
       .min(1, 'Port minimal 1.')
       .max(65535, 'Port maksimal 65535.')
   );
 
 const corsOriginSchema = z
-  .string({ required_error: 'CORS_ORIGIN wajib diisi.' })
+  .string({ error: 'CORS_ORIGIN wajib diisi.' })
   .trim()
   .min(1, 'CORS_ORIGIN tidak boleh kosong.')
   .superRefine((val, ctx) => {
@@ -123,7 +123,7 @@ const corsOriginSchema = z
       .filter(Boolean);
     if (origins.length === 0) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: 'CORS_ORIGIN minimal berisi 1 origin URL valid.'
       });
       return;
@@ -131,7 +131,7 @@ const corsOriginSchema = z
     for (const origin of origins) {
       if (!isValidHttpUrl(origin)) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: 'custom',
           message: 'Setiap origin CORS harus berupa URL HTTP/HTTPS valid tanpa placeholder.'
         });
         return;
@@ -164,7 +164,7 @@ export const apiEnvSchema = z
   .superRefine((data, ctx) => {
     if (data.JWT_ACCESS_SECRET === data.JWT_REFRESH_SECRET) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         path: ['JWT_REFRESH_SECRET'],
         message: 'JWT_REFRESH_SECRET tidak boleh sama dengan JWT_ACCESS_SECRET.'
       });
@@ -172,14 +172,14 @@ export const apiEnvSchema = z
     if (data.NODE_ENV === 'production') {
       if (!data.OPNAME_GAS_EXEC_URL.startsWith('https://')) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: 'custom',
           path: ['OPNAME_GAS_EXEC_URL'],
           message: 'OPNAME_GAS_EXEC_URL wajib menggunakan HTTPS saat NODE_ENV=production.'
         });
       }
       if (!data.WPL_GAS_EXEC_URL.startsWith('https://')) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: 'custom',
           path: ['WPL_GAS_EXEC_URL'],
           message: 'WPL_GAS_EXEC_URL wajib menggunakan HTTPS saat NODE_ENV=production.'
         });
@@ -208,7 +208,7 @@ export type BotEnv = z.infer<typeof botEnvSchema>;
 
 function formatAndThrowZodError(error: z.ZodError): never {
   const issues: EnvValidationIssue[] = error.issues.map((issue) => ({
-    key: issue.path.length > 0 ? issue.path.join('.') : 'env',
+    key: issue.path.length > 0 ? issue.path.map(String).join('.') : 'env',
     message: issue.message
   }));
   throw new EnvValidationError(issues);

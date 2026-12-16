@@ -65,9 +65,43 @@ export async function buildApp(deps: BuildAppDeps): Promise<FastifyInstance> {
   await app.register(cors, {
     origin: allowedOrigins,
     credentials: true,
-    methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS']
+    methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
   });
   await app.register(cookie);
+
+  // Defense-in-depth CSRF protection for cookie-authenticated /api/* mutations.
+  app.addHook('onRequest', async (request, reply) => {
+    const method = request.method.toUpperCase();
+    if (method !== 'POST' && method !== 'PUT' && method !== 'PATCH' && method !== 'DELETE') {
+      return;
+    }
+    if (!request.url.startsWith('/api/')) {
+      return;
+    }
+
+    const authHeader = request.headers.authorization;
+    if (typeof authHeader === 'string' && /^Bearer\s+\S+/i.test(authHeader)) {
+      return;
+    }
+
+    const secFetchSite =
+      typeof request.headers['sec-fetch-site'] === 'string'
+        ? request.headers['sec-fetch-site'].trim().toLowerCase()
+        : '';
+    if (secFetchSite === 'cross-site') {
+      return reply
+        .code(403)
+        .send(errEnvelope('FORBIDDEN', 'Permintaan lintas-situs (CSRF) ditolak.', request.id));
+    }
+
+    const origin = typeof request.headers.origin === 'string' ? request.headers.origin.trim() : '';
+    if (origin !== '' && !allowedOrigins.includes(origin)) {
+      return reply
+        .code(403)
+        .send(errEnvelope('FORBIDDEN', 'Origin permintaan tidak diizinkan (CSRF).', request.id));
+    }
+  });
   await app.register(rateLimit, {
     global: true,
     max: 120,
