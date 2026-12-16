@@ -41,7 +41,7 @@ Folder `app/` hadir sebagai **lapisan pendamping lapangan (*companion layer*)** 
 D:\MyCode\PKL\Opname\app\
 ├── README.md                          ← Dokumen ini (indeks & gambaran umum)
 ├── set-up.md                          ← Panduan fresh install Windows tanpa domain (langkah demi langkah)
-├── PLAN.md                            ← Roadmap implementasi Phase 0 → Phase 6 + checklist user
+├── PLAN.md                            ← Roadmap implementasi Phase 0 → Phase 7 + checklist user
 ├── IMPLEMENTATION_GUIDE.md            ← Playbook detail file-by-file Phase 2 → Phase 6 + DDL SQLite
 ├── .github/workflows/app-ci.yml       ← Pipeline CI (build, typecheck, tests, audit, Playwright E2E)
 ├── scripts/
@@ -71,7 +71,7 @@ D:\MyCode\PKL\Opname\app\
 │   ├── compose.local.yaml             ← Override Windows/lokal tanpa domain + profile opsional quicktunnel
 │   ├── nginx.conf                     ← Nginx unprivileged + CSP ketat + reverse proxy /api/
 │   ├── quadlet/                       ← Unit systemd Podman opsional (auto-start host Linux)
-│   ├── scripts/                       ← init-env.ps1, backup-sqlite.{ps1,sh}, verify-bundle.ps1
+│   └── backup-sqlite / init-env       ← init-env.ps1 (ASCII PS5.1-safe), backup-sqlite.{ps1,sh}, verify-bundle.ps1
 │   └── .env.example                   ← Template env tanpa secret produksi
 └── package.json                       ← pnpm workspace root
 ```
@@ -82,8 +82,8 @@ D:\MyCode\PKL\Opname\app\
 
 | Dokumen | Fokus Utama | Pembaca Utama |
 |---|---|---|
-| [`set-up.md`](set-up.md) | Panduan langkah demi langkah *fresh install* di Windows tanpa domain pribadi (`init-env.ps1`, `compose.local.yaml`, QR pairing, Quick Tunnel opsional). | Pemula Windows, Pengguna Akhir |
-| [`PLAN.md`](PLAN.md) | Rencana eksekusi 6 fase, *decision gate* Phase 0, checklist aksi manual user, dan *exit criteria*. | Developer, User, Pembimbing PKL |
+| [`set-up.md`](set-up.md) | Panduan langkah demi langkah *fresh install* di Windows menggunakan Docker/Podman tanpa domain pribadi (`init-env.ps1`, `--env-file infra/.env`, QR pairing, persistensi off/on, Quick Tunnel opsional). | Pemula Windows, Pengguna Akhir |
+| [`PLAN.md`](PLAN.md) | Rencana eksekusi 7 fase, *decision gate* Phase 0, checklist aksi manual user, dan *exit criteria*. | Developer, User, Pembimbing PKL |
 | [`IMPLEMENTATION_GUIDE.md`](IMPLEMENTATION_GUIDE.md) | Playbook implementasi terperinci **Phase 2 → Phase 6** (file tree, DDL SQLite, tabel endpoint, konfigurasi Podman & copy-paste prompt lanjutan). | Developer, Sesi Agen Berikutnya |
 | [`scripts/verify-gas-webhooks.mjs`](scripts/verify-gas-webhooks.mjs) | Skrip smoke verifier Node 18+ (offline `--self-test` + probe live ke `/exec` Opname & WPL). | Developer, Admin |
 | [`docs/01-architecture.md`](docs/01-architecture.md) | Arsitektur lintas-proses, pemetaan kepemilikan data (Sheets vs SQLite vs IndexedDB), model domain TypeScript kanonik, dan *sequence diagram* idempotency & offline sync. | Developer, Arsitek |

@@ -1,6 +1,8 @@
 # Runbook Operasional Produksi — `app/` (`wabot` + PWA Companion)
 
-Dokumen ini merangkum langkah deploy, seeding akun, pairing WhatsApp, backup/restore SQLite, rotasi rahasia, dan troubleshooting insiden pada stack **5-service Rootless Podman** (`waha`, `api`, `bot`, `web`, `cloudflared`).
+Dokumen ini merangkum langkah deploy, seeding akun, pairing WhatsApp, impor data FAQ, backup/restore SQLite, rotasi rahasia, dan troubleshooting insiden pada stack **5-service Docker / Rootless Podman** (`waha`, `api`, `bot`, `web`, `cloudflared`).
+
+> **Setup Windows tanpa domain/Cloudflare?** Ikuti [`../set-up.md`](../set-up.md) atau [`07-windows-beginner-setup.md`](07-windows-beginner-setup.md). Untuk **Docker Compose**, ganti `podman compose` di bawah dengan `docker compose` dan selalu sertakan `--env-file infra/.env`.
 
 ---
 
@@ -61,18 +63,23 @@ Isi juga integrasi eksternal:
 
 ## 3. Deploy Awal, Seed Admin, dan Pairing WhatsApp
 
-### Opsi A — Menggunakan `podman compose`
+### Opsi A — Menggunakan `podman compose` atau `docker compose`
 ```bash
-podman compose -f infra/compose.yaml up -d --build
-podman compose -f infra/compose.yaml ps
+podman compose --env-file infra/.env -f infra/compose.yaml up -d --build
+podman compose --env-file infra/.env -f infra/compose.yaml ps
 ```
+*(Untuk Docker: ganti `podman compose` menjadi `docker compose`. `waha` otomatis menyalakan dan menyambung ulang sesi `default` lewat `WHATSAPP_START_SESSION` dan `WHATSAPP_RESTART_ALL_SESSIONS=true`.)*
 
 ### Opsi B — Menggunakan Systemd Quadlet (Linux)
 Ikuti langkah di [`infra/quadlet/README.md`](../infra/quadlet/README.md) untuk memasang unit `.network`, `.volume`, dan `.container` di `~/.config/containers/systemd/`.
 
 ### Langkah Pasca-Boot Wajib
-1. **Buat Admin Web Pertama Kali (CLI Non-Interaktif di Dalam Kontainer API):**
-   Disarankan mengirim password lewat environment variable (`-e SEED_ADMIN_PASS`) agar tidak muncul di daftar proses host (flag `--username`, `--password`, `--name`, serta prompt interaktif `-it` juga didukung):
+1. **Buat Admin Web Pertama Kali (CLI Interaktif `-it` atau Non-Interaktif):**
+   Cara teraman dari karakter khusus shell (`$`, tanda kutip) adalah mode interaktif `-it`:
+   ```bash
+   docker compose --env-file infra/.env -f infra/compose.yaml exec -it api node apps/api/dist/cli/seedAdmin.js
+   ```
+   Untuk otomatisasi CI/script, kirim password lewat environment variable (`-e SEED_ADMIN_PASS`) agar tidak muncul di daftar proses host (flag `--username`, `--password`, `--name` juga didukung):
    ```bash
    podman compose -f infra/compose.yaml exec \
      -e SEED_ADMIN_USER=admin \
@@ -94,7 +101,15 @@ Ikuti langkah di [`infra/quadlet/README.md`](../infra/quadlet/README.md) untuk m
    - Pindai dari aplikasi WhatsApp ponsel resmi. Pastikan status berubah menjadi **`WORKING`**.
 3. **Daftarkan Operator Resmi (`phone_bindings`):**
    - Di halaman `/admin` → form **Tambah Binding Operator**, masukkan nomor WhatsApp berformat E.164 (`628...`), nama tampilan, peran (`operator`/`supervisor`/`admin`), serta hak akses `Opname` / `WPL`.
-   - Operator dapat mulai mengetik `/menu` dari WhatsApp tanpa pernah melewati proses registrasi publik.
+   - Operator dapat mulai mengetik `!menu`, `!cari`, `!lapor`, atau `!faq` dari WhatsApp tanpa pernah melewati proses registrasi publik.
+4. **Muat Data Pengadaan FAQ (Phase 7 — Opsional):**
+   - Unggah CSV hasil ekspor `faq.xlsx` melalui **Admin → Kelola FAQ SOP & Impor Pengadaan Material**, atau jalankan CLI zero-dep di dalam kontainer `api`:
+     ```bash
+     docker compose --env-file infra/.env -f infra/compose.yaml cp path/to/faq.xlsx api:/tmp/faq.xlsx
+     docker compose --env-file infra/.env -f infra/compose.yaml exec api node apps/api/dist/cli/importFaqXlsx.js /tmp/faq.xlsx
+     docker compose --env-file infra/.env -f infra/compose.yaml exec api rm -f /tmp/faq.xlsx
+     ```
+   - Fitur PWA siap diakses: Stock Opname (`/opname`), Cetak Kartu Material 4/A4 (`/opname/print`), WPL (`/wpl`), dan FAQ/Pengadaan (`/faq`).
 
 ---
 
@@ -137,4 +152,5 @@ powershell -NoProfile -ExecutionPolicy Bypass -File infra\scripts\backup-sqlite.
 | WhatsApp tersambung (`WORKING`), tetapi bot diam saja | `WHATSAPP_HOOK_HMAC_KEY` tidak cocok antara `waha` dan `bot`, atau nomor pengirim memakai `@lid` yang belum ter-resolve | Cek log `bot` (`401`/`HMAC`). Jika terlihat `LID_UNRESOLVED`, minta operator mengirim pesan lagi atau cek API `GET /api/contacts` internal `waha`. |
 | Pengirim resmi mendapat pesan penolakan akses | Nomor operator belum terdaftar atau status `is_active = 0` di `phone_bindings` | Tambahkan atau aktifkan nomor (`628...`) lewat `/admin`. |
 | Mutasi offline terus tertunda di halaman `/outbox` | Koneksi terputus atau token refresh sudah kedaluwarsa (>7 hari) | Login ulang di PWA agar sesi JWT baru aktif, lalu buka `/outbox` dan klik **Kirim Sekarang** (`clientOpId` tetap idempoten di GAS & SQLite). |
-| `401 AUTH_SIGNATURE_INVALID` dari GAS | Rahasia webhook `.env` tidak identik dengan `WEBHOOK_HMAC_SECRET` di Apps Script, atau jam server melenceng >5 menit | Sinkronkan NTP (`timedatectl status`) dan samakan secret di `.env` serta Script Properties GAS, lalu uji dengan `pnpm run verify:gas`. |
+| `WAHA getQr failed (HTTP 422)` saat klik pairing QR | Sesi `default` masih `STOPPED` / `STARTING` atau sudah `WORKING` | Pastikan `WHATSAPP_START_SESSION=default` & `WHATSAPP_RESTART_ALL_SESSIONS=true` aktif di `compose.yaml`, lalu jalankan `up -d waha`. Jika perlu memulai sesi seketika: cek/start `POST /api/sessions/default/start` (atau `POST /api/sessions`) lewat `exec api node -e`. |
+| `401 AUTH_SIGNATURE_INVALID` dari GAS | Rahasia webhook `.env` tidak identik dengan `WEBHOOK_HMAC_SECRET` di Apps Script, atau jam server melenceng >5 menit | Sinkronkan NTP (`timedatectl status`) dan samakan secret di `.env` serta Script Properties GAS, lalu uji dengan `pnpm run verify:gas` (atau `docker run --rm -v "$PWD:/work" -w /work node:26-slim node scripts/verify-gas-webhooks.mjs --env infra/.env`). |

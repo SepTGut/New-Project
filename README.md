@@ -27,7 +27,7 @@ Penghitungan fisik stok gudang langsung di Google Sheets (*container-bound* Goog
 - **Sheet-native (`Main-Interface` + `Log-Interface` append-only):** kunci utama `Id` 5 digit (`00000`–`99999`), input manual langsung di sheet via `onEdit` dengan deferred sort, serta `LockService` + `txnId` idempotency.
 - **Dialog modal besar (2× ukuran, tema Warm Stone & Ivory, teks hitam `#000000`):** `OpnameDialog` (pencarian fuzzy 3 lapis, tambah/kurang/koreksi stok, item baru, upload foto Drive), `LogDialog`, dan `AboutDialog` bergaya KPM (seal SHA-256 + override via Script Properties; lihat `Opname/.env.example`).
 - **Tombol / blok skrip siap pasang:** `opnameAddStock`, `opnameRemoveStock`, `opnameSetQty`, `opnameAddItem`, `opnameFind` (atau `opnameOpenDialog`), dan `opnameFormat`.
-- **Terverifikasi lokal & siap push akun kantor:** 250/250 pure unit tests + **428/428** integration, PrintCard (4/A4), & Webhook tests lulus, dan jembatan `Webhook.gs` terverifikasi live (**6/6**). Saat pindah deployment atau memperbarui file ke akun Google Sheets kantor, jalankan `clasp push --force` di `Opname/` dan jalankan `opnameSetup()` / `opnameRunTests()` dari Google Sheets.
+- **Terverifikasi lokal & live (`clasp push` 27 file):** 250/250 pure unit tests + **428/428** integration, PrintCard (`4/A4`), & Webhook tests lulus, **`clasp push --force` (27 file)** selesai, dan jembatan `Webhook.gs` terverifikasi live (**6/6**). Saat pindah deployment ke akun Google kantor, deploy ulang Web App (`Execute as: Me`, `Anyone`), rotasi `WEBHOOK_HMAC_SECRET`, dan jalankan `opnameSetup()` / `opnameRunTests()` dari Google Sheets.
 
 *(Catatan: rancangan awal berbasis Vue 3 + TypeScript yang sebelumnya direncanakan diarsipkan di `OLD/_rewrite-backup-v1/Opname/`.)*
 
@@ -55,7 +55,7 @@ Lapisan pendamping lapangan (*companion*) yang menghubungkan **kedua** backend s
 - **Setup Windows Fresh Install (Docker/Podman, Tanpa Domain):** [`app/set-up.md`](app/set-up.md) · [`app/docs/07-windows-beginner-setup.md`](app/docs/07-windows-beginner-setup.md)
 - **Runbook Operasional Produksi (Linux / Quadlet / Cloudflare Tunnel):** [`app/docs/06-runbook.md`](app/docs/06-runbook.md)
 - **Indeks & Ikhtisar:** [`app/README.md`](app/README.md)
-- **Master Roadmap (Phase 0 → Phase 6 + daftar tugas user):** [`app/PLAN.md`](app/PLAN.md)
+- **Master Roadmap (Phase 0 → Phase 7 + daftar tugas user):** [`app/PLAN.md`](app/PLAN.md)
 - **Playbook Implementasi Detail (Phase 2 → Phase 6, DDL SQLite, Endpoint & Compose):** [`app/IMPLEMENTATION_GUIDE.md`](app/IMPLEMENTATION_GUIDE.md)
 - **Arsitektur Sistem & Model Data Kanonik:** [`app/docs/01-architecture.md`](app/docs/01-architecture.md)
 - **Kontrak Integrasi GAS (`Webhook.gs` Opname & WPL + HMAC):** [`app/docs/02-gas-integration-contract.md`](app/docs/02-gas-integration-contract.md)
@@ -116,6 +116,6 @@ Juga berguna: `OLD/docs/change.md` (changelog 596 baris, 40+ versi deploy) untuk
 
 | Folder | Status |
 |---|---|
-| `Opname/` | ✅ Selesai dibangun (`v1.0.0` + `PrintCard.gs`, 250 pure + **428/428** integration & Webhook test lulus; bridge live **6/6** lulus — jalankan `clasp push --force` saat deploy akun kantor) |
+| `Opname/` | ✅ Selesai dibangun (`v1.0.0` + `PrintCard.gs`, **27 file** di-push via `clasp`; 250 pure + **428/428** integration & Webhook test lulus; bridge live **6/6** lulus) |
 | `WPL/` | ✅ Selesai dibangun (`v1.0.0` sheet-native, 23 file di-push via `clasp`; **147/147** tes lokal lulus; bridge live **6/6** lulus; siap sambung WAHA) |
-| `app/` | ✅ Phase 0–7 selesai & terverifikasi (82 Vitest tes workspace, **8/8** Playwright E2E, **8/8** security audit, Docker & Podman Compose siap) — panduan setup ([`app/set-up.md`](app/set-up.md) · [`app/docs/06-runbook.md`](app/docs/06-runbook.md)) |
+| `app/` | ✅ Phase 0–7 selesai & terverifikasi (**85** Vitest tes workspace, **8/8** Playwright E2E, **8/8** security audit bundel bersih, Docker & Podman Compose dengan auto-resume sesi WAHA) — panduan setup ([`app/set-up.md`](app/set-up.md) · [`app/docs/06-runbook.md`](app/docs/06-runbook.md)) |

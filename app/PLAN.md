@@ -1,6 +1,6 @@
 # Master Plan Implementasi — `app/` (`wabot` + Web/Mobile PWA Companion)
 
-> **Fase Saat Ini:** `Phase 0–6 Selesai` · **Langkah Operator Host:** Setup Windows tanpa domain via [`set-up.md`](set-up.md), atau deploy produksi Linux/Cloudflare via [`docs/06-runbook.md`](docs/06-runbook.md)  
+> **Fase Saat Ini:** `Phase 0–7 Selesai & Terverifikasi ✅` · **Langkah Operator Host:** Setup Windows Docker/Podman tanpa domain via [`set-up.md`](set-up.md), atau deploy produksi Linux/Cloudflare via [`docs/06-runbook.md`](docs/06-runbook.md)  
 > **Target Integrasi:** Backend GAS [`Opname/`](../Opname/README.md) (`1Eokj-PrYT1tXshQznLV4Qpc6PMEpnfqkfXG-RFk99ZIvfwENGG0SEkg9`) dan [`WPL/`](../WPL/apps-script/README.md) (`1siIruRfNeCskJer3x0AC9Rq6RAaiVSmpXPS7IfUE2bQjh3DcUEtUURIh`)  
 > **Dokumen Pendukung:** [`set-up.md`](set-up.md) · [`IMPLEMENTATION_GUIDE.md`](IMPLEMENTATION_GUIDE.md) · [`01-architecture.md`](docs/01-architecture.md) · [`02-gas-integration-contract.md`](docs/02-gas-integration-contract.md) · [`03-wabot-spec.md`](docs/03-wabot-spec.md) · [`04-web-companion-spec.md`](docs/04-web-companion-spec.md) · [`05-security-and-deployment.md`](docs/05-security-and-deployment.md) · [`06-runbook.md`](docs/06-runbook.md) · [`07-windows-beginner-setup.md`](docs/07-windows-beginner-setup.md) · [`08-phase7-print-card-and-faq.md`](docs/08-phase7-print-card-and-faq.md)
 
@@ -8,7 +8,7 @@
 
 ## Ringkasan Eksekutif Rencana
 
-Implementasi `app/` dibangun dalam **6 fase berurutan** agar setiap lapisan dapat diuji secara terpisah sebelum digabungkan:
+Implementasi `app/` telah diselesaikan dalam **7 fase berurutan** agar setiap lapisan dapat diuji secara terpisah sebelum digabungkan:
 
 1. **Phase 0 (Decision Gate):** Mengunci 5 keputusan operasional (termasuk runtime **rootless Podman** + nomor khusus + **WAHA `GOWS`**).
 2. **Phase 1 (GAS Webhook Bridges):** Menambahkan adaptor `Webhook.gs` tipis dan bertanda tangan HMAC ke proyek Apps Script `Opname` dan `WPL`, lalu men-deploy keduanya sebagai GAS Web App tanpa mengganggu operasional Google Sheets yang sudah berjalan.
@@ -16,7 +16,7 @@ Implementasi `app/` dibangun dalam **6 fase berurutan** agar setiap lapisan dapa
 4. **Phase 3 (Unified BFF API — `apps/api`):** Membangun gateway Fastify + SQLite untuk autentikasi JWT + RBAC, *binding* nomor WhatsApp ke identitas operator, proxy admin ke internal WAHA API (pairing QR/code & status sesi), serta proxy aman ke kedua GAS.
 5. **Phase 4 (WhatsApp Gateway `waha` + Bot Worker `apps/bot`):** Menjalankan kontainer `devlikeapro/waha` (`GOWS`) secara internal dan membangun `apps/bot` dengan `WhatsAppTransport`, penerima signed webhook + `X-Api-Key`, resolusi LID, router non-trapping, modul Stock Opname (termasuk pipeline foto barcode/OCR), modul WPL (baru/lanjut/rekap/volume→%), dan view murni yang dapat di-snapshot test.
 6. **Phase 5 (Web & Mobile PWA — `apps/web`):** Membangun antarmuka Vue 3 + TS (*Warm Stone & Ivory*) dengan Service Worker offline-first, IndexedDB Outbox, scanner kamera barcode, kalkulator volume WPL, panel Admin pairing WA, dan modal About PKL.
-7. **Phase 6 (Hardening, E2E & Deployment):** Menjalankan audit keamanan S1–S11, tes E2E Playwright + staging soak test, serta pengemasan **rootless Podman** (`infra/compose.yaml`, `Containerfile`, Quadlet systemd) + `cloudflared`.
+8. **Phase 7 (A4 Print Cards & Dual-Engine FAQ):** Menambahkan Kartu Material A4 (`4/A4` Code128B pure TS di PWA `/opname/print` dan GAS `PrintCard.gs`) serta Dual-Engine FAQ + Tracker Pengadaan (`!faq` non-destruktif di bot & `/faq` di PWA).
 
 ---
 
@@ -35,7 +35,9 @@ Phase 0 (Decision Gate — D0.1..D0.5 Terkunci)
            │       │
            │       └──▶ Phase 5 (apps/web Vue 3 PWA + Offline Outbox + Admin UI)
            │
-           └──────────────▶ Phase 6 (Security Audit S1–S11 + E2E + Rootless Podman/Cloudflared)
+           ├──▶ Phase 6 (Security Audit S1–S11 + E2E + Rootless Podman/Cloudflared)
+           │
+           └──▶ Phase 7 (A4 Material Print Cards + Dual-Engine FAQ !faq & /faq)
 ```
 
 ---
@@ -233,9 +235,9 @@ Status keputusan pra-implementasi untuk menjalankan `app/`:
    - Query multi-token `< 5ms` di `apps/api` (`GET /api/faq/search`, CRUD Admin SOP, impor CSV/JSON Pengadaan + CLI importer `importFaqXlsx.ts` untuk `OLD/ppo/faq.xlsx`, serta `/internal/bot/faq/search`).
    - Perintah bot **non-destruktif** `!faq <kata_kunci>` di `apps/bot` (tidak menghapus wizard `!lapor`/`!opname` yang sedang aktif) + halaman PWA `/faq` dan tab Admin import.
 
-### Exit Criteria Phase 7 (Rencana)
-- Unit test encoder Code128B, parser rentang `1-4,7`, dual-engine FAQ repo, dan snapshot `faqView.ts` + non-destructive mid-wizard test lulus penuh.
-- PWA `/opname/print` dan `/faq` lolos audit `audit:security` (zero `v-html`, zero CDN eksternal) serta E2E Playwright.
+### Exit Criteria & Verifikasi Phase 7 *(Selesai & Terverifikasi ✅)*
+- ✅ Unit test encoder Code128B (`36/36` di `@app/shared`), dual-engine FAQ repo + WAHA client resilience (`22/22` di `@app/api`), snapshot `faqView.ts` + non-destructive `!faq` (`13/13` di `@app/bot`), serta PWA `/opname/print` + `/faq` (`14/14` di `@app/web`) lulus penuh (total **85/85** Vitest).
+- ✅ Smoke importer CLI `importFaqXlsx.js` sukses mengimpor **721 baris** pengadaan dari `OLD/ppo/faq.xlsx`, **8/8** skenario Playwright E2E lulus, dan **428/428** integration harness `Opname/` (`PrintCard.gs` + `Menu.gs` + `Webhook.gs` + `About.gs`) lulus tanpa temuan.
 
 ---
 
@@ -243,8 +245,9 @@ Status keputusan pra-implementasi untuk menjalankan `app/`:
 
 | Fase | Aksi yang Hanya Bisa Dilakukan Pemilik Akun / Admin |
 |---|---|
-| **Phase 0** | ✅ Sudah selesai: pilih rootless **Podman**, siapkan nomor WA khusus, kunci **WAHA (`GOWS`)** + `WhatsAppTransport`. |
-| **Phase 1** | ✅ Kode & Web App `/exec` terverifikasi live (**12/12**); sebelum produksi penuh jalankan `init-env.ps1` dan rotasi `WEBHOOK_HMAC_SECRET` di *Script Properties* GAS `OpName` & `ProgressLogger`. |
-| **Phase 3** | Jalankan `seedAdmin.js` (`SEED_ADMIN_*` atau `--username`/`--password`) setelah kontainer `api` menyala untuk membuat user Admin Web tanpa password hardcoded di repo. |
-| **Phase 4** | Scan QR / masukkan Pairing Code dari halaman **Web Admin ▸ WhatsApp Bot** (`/admin`, di-proxy ke WAHA) menggunakan HP bot bernomor khusus, lalu daftarkan nomor HP petugas gudang & teknisi. |
-| **Phase 6** | Windows tanpa domain: ikuti [`set-up.md`](set-up.md) (`init-env.ps1` + `infra/compose.local.yaml`, opsional Quick Tunnel). Server Linux + domain: ikuti [`docs/06-runbook.md`](docs/06-runbook.md) (`enable-linger`, `infra/compose.yaml` / `infra/quadlet/`, `CLOUDFLARED_TOKEN`, jadwal backup `app.db`). |
+| **Phase 0** | ✅ Sudah selesai: pilih runtime **Docker Desktop / rootless Podman**, siapkan nomor WA khusus, kunci **WAHA (`GOWS`)** + `WhatsAppTransport`. |
+| **Phase 1** | ✅ Kode & Web App `/exec` terverifikasi live (**12/12**); saat pindah ke akun Google kantor, deploy Web App (`Execute as: Me`, `Anyone`), jalankan `init-env.ps1 -Force`, lalu samakan `WEBHOOK_HMAC_SECRET` di *Script Properties* GAS `OpName` & `ProgressLogger`. |
+| **Phase 3** | Jalankan `seedAdmin.js` secara interaktif (`exec -it api node apps/api/dist/cli/seedAdmin.js`) setelah kontainer `api` menyala untuk membuat user Admin Web tanpa password hardcoded di repo. |
+| **Phase 4** | Scan QR / masukkan Pairing Code dari halaman **Web Admin ▸ WhatsApp Bot** (`/admin`, di-proxy ke WAHA) menggunakan HP bot bernomor khusus (`WHATSAPP_START_SESSION=default` & `WHATSAPP_RESTART_ALL_SESSIONS=true` otomatis menyambung ulang setelah PC restart), lalu daftarkan nomor HP petugas gudang & teknisi. |
+| **Phase 6** | Windows tanpa domain: ikuti [`set-up.md`](set-up.md) (`--env-file infra/.env` + `infra/compose.local.yaml`, opsional Quick Tunnel). Server Linux + domain: ikuti [`docs/06-runbook.md`](docs/06-runbook.md) (`enable-linger`, `infra/compose.yaml` / `infra/quadlet/`, `CLOUDFLARED_TOKEN`, jadwal backup `app.db`). |
+| **Phase 7** | `Opname/` sudah di-push via `clasp push --force` (27 file). Impor data pengadaan `faq.xlsx` melalui upload CSV di `/admin` atau `importFaqXlsx.js`. |

@@ -530,9 +530,7 @@ every `doPost(e)` call is rejected at line 1 unless a valid HMAC-SHA256 body
 signature (`WEBHOOK_HMAC_SECRET`, ±300s timestamp, nonce anti-replay) and
 `verifyAppSignature()` succeed, and maintenance functions (`opnameSetup`,
 `opnameFormat`, `opnameRunTests`, `clean_sheets`) stay permanently forbidden
-over HTTP (`ACTION_FORBIDDEN`). Companion phases 2–6 (`apps/api`, `apps/bot`,
-`apps/web`, Podman packaging) are now complete — see [`../app/set-up.md`](../app/set-up.md)
-for host setup.
+over HTTP (`ACTION_FORBIDDEN`, including `opnamePrintCards`, `opnameBuildPrintCardsData`, and `'opname.print'`). Companion phases 2–7 (`apps/api`, `apps/bot`, `apps/web`, A4 Print Cards, Dual-Engine FAQ, Docker/Podman packaging) are now complete — see [`../app/set-up.md`](../app/set-up.md) for host setup.
 
 **Why every write is batched.** One `setValues()` per sheet per transaction. No
 per-cell loops. The workbook is pre-formatted to row 1000, so `getLastRow()`
@@ -585,12 +583,12 @@ institution logo still loads even when the file was not created by this script.
 
 | Check | Result |
 |---|---|
-| All 20 `.gs` files parse (`vm.Script`) | pass |
-| All 3 HTML templates' inline JS & `Styles.html` braces parse | pass |
+| All 21 `.gs` files parse (`vm.Script`) | pass |
+| All 4 HTML templates' inline JS (`PrintCardDialog.html` DOM-safe SVG Code128B, zero CDN) & `Styles.html` braces parse | pass |
 | Pure unit tests (`Tests.gs` run locally) | 250 / 250 |
-| Integration + Phase 1 Webhook tests against a fake workbook (12 columns, typing, pasting, Id allocation, search, dummy data, snapshot/restore, `opnameFormat`, 2× modal sizing/modes, About seal, Script Properties & HMAC `Webhook.gs`) | 411 / 411 |
+| Integration + Phase 1 Webhook + Phase 7 PrintCard tests against a fake workbook (12 columns, typing, pasting, Id allocation, search, dummy data, snapshot/restore, `opnameFormat`, `opnameBuildPrintCardsData`, `parsePrintRange_`, `encodeCode128SvgData_`, 2× modal sizing/modes, About seal, Script Properties & HMAC `Webhook.gs`) | 428 / 428 |
 | Search quality (26 realistic queries incl. typos/abbreviations) | 26 / 26 |
-| `clasp push --force` to the live script | pass (25 files) |
+| `clasp push --force` to the live script | pass (27 files) |
 | Live `Webhook.gs` probe (`../app/scripts/verify-gas-webhooks.mjs`) | pass (6 / 6) |
 
 **Not yet verified:** execution inside Google's runtime. `scripts.run` requires a
