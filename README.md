@@ -51,6 +51,7 @@ Lapisan pendamping lapangan (*companion*) yang menghubungkan **kedua** backend s
 
 **Isi & dokumentasi di `app/`:**
 
+- **Peluncur Demo Sekali Jalan (Auto-Wipe Data/Sesi):** [`run-demo.bat`](run-demo.bat) (membuat `.env.demo` sementara, memverifikasi GAS, menyalakan stack demo terisolasi, dan menghapus seluruh DB/sesi saat berhenti)
 - **Kartu Material A4 (4/A4) & Dual-Engine FAQ (`!faq` + `/faq`):** [`app/docs/08-phase7-print-card-and-faq.md`](app/docs/08-phase7-print-card-and-faq.md)
 - **Setup Windows Fresh Install (Docker/Podman, Tanpa Domain):** [`app/set-up.md`](app/set-up.md) · [`app/docs/07-windows-beginner-setup.md`](app/docs/07-windows-beginner-setup.md)
 - **Runbook Operasional Produksi (Linux / Quadlet / Cloudflare Tunnel):** [`app/docs/06-runbook.md`](app/docs/06-runbook.md)

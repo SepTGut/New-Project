@@ -40,6 +40,7 @@ Folder `app/` hadir sebagai **lapisan pendamping lapangan (*companion layer*)** 
 ```text
 D:\MyCode\PKL\Opname\app\
 ├── README.md                          ← Dokumen ini (indeks & gambaran umum)
+├── run-demo.bat                       ← Peluncur demo sekali jalan (.env sementara; hapus DB & sesi otomatis saat berhenti)
 ├── set-up.md                          ← Panduan fresh install Windows tanpa domain (langkah demi langkah)
 ├── PLAN.md                            ← Roadmap implementasi Phase 0 → Phase 7 + checklist user
 ├── IMPLEMENTATION_GUIDE.md            ← Playbook detail file-by-file Phase 2 → Phase 6 + DDL SQLite
