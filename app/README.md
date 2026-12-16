@@ -55,7 +55,8 @@ D:\MyCode\PKL\Opname\app\
 │   ├── 05-security-and-deployment.md  ← Matriks S1–S11, RBAC, .env, Rootless Podman, Cloudflared & tes
 │   ├── 06-runbook.md                  ← Runbook operasional produksi (Linux/Quadlet, backup, rotasi, insiden)
 │   ├── 07-windows-beginner-setup.md   ← Salinan referensi panduan pemula Windows (Docker/Podman, tanpa domain)
-│   └── 08-phase7-print-card-and-faq.md ← Spesifikasi & status Phase 7: Kartu Stok A4 (4/A4) & Dual-Engine FAQ (!faq / /faq)
+│   ├── 08-phase7-print-card-and-faq.md ← Spesifikasi & status Phase 7: Kartu Stok A4 (4/A4) & Dual-Engine FAQ (!faq / /faq)
+│   └── 09-system-flow-diagrams.md     ← Kumpulan 12 diagram alur Mermaid siap Obsidian (arsitektur, bot, PWA & GAS)
 ├── e2e/
 │   ├── test-server.mjs                ← Server uji terpadu (mock GAS/WAHA ber-HMAC + API nyata + dist web)
 │   ├── playwright.config.ts           ← Konfigurasi Playwright Chromium
@@ -94,6 +95,7 @@ D:\MyCode\PKL\Opname\app\
 | [`docs/06-runbook.md`](docs/06-runbook.md) | Runbook operasional produksi (deploy host Linux/Windows, `seed-admin`, pairing WAHA, backup/restore SQLite WAL, rotasi secret, dan penanganan insiden). | Operator, SysAdmin |
 | [`docs/07-windows-beginner-setup.md`](docs/07-windows-beginner-setup.md) | Panduan langkah demi langkah *fresh install* di Windows tanpa domain pribadi (instalasi Podman, generator `init-env.ps1`, `compose.local.yaml`, hingga QR pairing & Quick Tunnel opsional). | Pemula Windows, Pengguna Akhir |
 | [`docs/08-phase7-print-card-and-faq.md`](docs/08-phase7-print-card-and-faq.md) | Rencana & spesifikasi teknis **Phase 7**: Kartu Material A4 (`4/A4` Code128 zero-CDN) & Dual-Engine FAQ + Pengadaan Material (`!faq` + `/faq`). | Developer, User, Pembimbing PKL |
+| [`docs/09-system-flow-diagrams.md`](docs/09-system-flow-diagrams.md) | Kumpulan **12 diagram alur teknis Mermaid** eksklusif (arsitektur jaringan, WAHA off/on resume, JWT/RBAC, GAS HMAC, bot router/wizard, offline outbox, cetak A4 & FAQ) siap dibuka di **Obsidian**. | Developer, Arsitek, User, Obsidian |
 
 ---
 
