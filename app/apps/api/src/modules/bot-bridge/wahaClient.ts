@@ -26,6 +26,7 @@ export interface HttpWahaClientOptions {
   apiKey: string;
   session: string;
   timeoutMs?: number | undefined;
+  qrRetryDelayMs?: number | undefined;
   fetchImpl?: typeof fetch | undefined;
 }
 
@@ -54,6 +55,7 @@ export class HttpWahaClient implements WahaClient {
   private readonly apiKey: string;
   private readonly session: string;
   private readonly timeoutMs: number;
+  private readonly qrRetryDelayMs: number;
   private readonly fetchImpl: typeof fetch;
 
   constructor(options: HttpWahaClientOptions) {
@@ -61,11 +63,68 @@ export class HttpWahaClient implements WahaClient {
     this.apiKey = options.apiKey;
     this.session = options.session;
     this.timeoutMs = options.timeoutMs ?? 10_000;
+    this.qrRetryDelayMs =
+      typeof options.qrRetryDelayMs === 'number' && options.qrRetryDelayMs >= 0
+        ? options.qrRetryDelayMs
+        : 1_500;
     const fn = options.fetchImpl ?? globalThis.fetch;
     if (typeof fn !== 'function') {
       throw new Error('No fetch implementation available for HttpWahaClient.');
     }
     this.fetchImpl = fn;
+  }
+
+  private async sleep(ms: number): Promise<void> {
+    if (ms <= 0) return;
+    await new Promise<void>((resolve) => setTimeout(resolve, ms));
+  }
+
+  private async ensureSessionStarted(): Promise<void> {
+    const startRes = await this.request(
+      `/api/sessions/${encodeURIComponent(this.session)}/start`,
+      { method: 'POST' }
+    );
+    if (startRes.ok || startRes.status === 409 || startRes.status === 422) {
+      return;
+    }
+    if (startRes.status === 404) {
+      const createRes = await this.request('/api/sessions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: this.session, start: true })
+      });
+      if (!createRes.ok && createRes.status !== 409 && createRes.status !== 422) {
+        throw new WahaHttpError(
+          createRes.status,
+          `WAHA start session failed (HTTP ${createRes.status})`
+        );
+      }
+      return;
+    }
+    throw new WahaHttpError(
+      startRes.status,
+      `WAHA start session failed (HTTP ${startRes.status})`
+    );
+  }
+
+  private async parseQrResponse(res: Response): Promise<WahaQrResult> {
+    const contentType = res.headers.get('content-type') ?? 'image/png';
+    if (contentType.includes('application/json')) {
+      const json = (await res.json()) as { mimetype?: string; data?: string };
+      const mime = json.mimetype || 'image/png';
+      const b64 = json.data || '';
+      return {
+        contentType: mime,
+        dataUrl: b64.startsWith('data:') ? b64 : `data:${mime};base64,${b64}`
+      };
+    }
+
+    const arrayBuf = await res.arrayBuffer();
+    const b64 = Buffer.from(arrayBuf).toString('base64');
+    return {
+      contentType,
+      dataUrl: `data:${contentType};base64,${b64}`
+    };
   }
 
   private async request(path: string, init: RequestInit = {}): Promise<Response> {
@@ -88,6 +147,12 @@ export class HttpWahaClient implements WahaClient {
 
   async getStatus(): Promise<WahaSessionStatus> {
     const res = await this.request(`/api/sessions/${encodeURIComponent(this.session)}`);
+    if (res.status === 404) {
+      return {
+        name: this.session,
+        status: 'STOPPED'
+      };
+    }
     if (!res.ok) {
       throw new WahaHttpError(res.status, `WAHA getStatus failed (HTTP ${res.status})`);
     }
@@ -111,47 +176,87 @@ export class HttpWahaClient implements WahaClient {
   }
 
   async getQr(): Promise<WahaQrResult> {
-    const res = await this.request(
-      `/api/${encodeURIComponent(this.session)}/auth/qr?format=image`
-    );
-    if (!res.ok) {
-      throw new WahaHttpError(res.status, `WAHA getQr failed (HTTP ${res.status})`);
+    const qrPath = `/api/${encodeURIComponent(this.session)}/auth/qr?format=image`;
+    const res = await this.request(qrPath);
+    if (res.ok) {
+      return this.parseQrResponse(res);
     }
 
-    const contentType = res.headers.get('content-type') ?? 'image/png';
-    if (contentType.includes('application/json')) {
-      const json = (await res.json()) as { mimetype?: string; data?: string };
-      const mime = json.mimetype || 'image/png';
-      const b64 = json.data || '';
-      return {
-        contentType: mime,
-        dataUrl: b64.startsWith('data:') ? b64 : `data:${mime};base64,${b64}`
-      };
+    if (res.status === 404 || res.status === 422) {
+      const status = await this.getStatus().catch(() => null);
+      if (status?.status === 'WORKING') {
+        throw new WahaHttpError(
+          409,
+          'Sesi WhatsApp sudah aktif (WORKING), tidak perlu scan QR lagi.'
+        );
+      }
+      if (!status || status.status === 'STOPPED' || status.status === 'FAILED') {
+        await this.ensureSessionStarted();
+      }
+
+      for (let attempt = 0; attempt < 4; attempt += 1) {
+        await this.sleep(this.qrRetryDelayMs);
+        const retryRes = await this.request(qrPath);
+        if (retryRes.ok) {
+          return this.parseQrResponse(retryRes);
+        }
+      }
+
+      const latest = await this.getStatus().catch(() => null);
+      if (latest?.status === 'WORKING') {
+        throw new WahaHttpError(
+          409,
+          'Sesi WhatsApp sudah aktif (WORKING), tidak perlu scan QR lagi.'
+        );
+      }
+      throw new WahaHttpError(
+        res.status,
+        `Sesi WhatsApp belum siap menampilkan QR (status: ${latest?.status ?? 'UNKNOWN'}). Tunggu 3-5 detik lalu klik Tampilkan QR Pairing lagi.`
+      );
     }
 
-    const arrayBuf = await res.arrayBuffer();
-    const b64 = Buffer.from(arrayBuf).toString('base64');
-    return {
-      contentType,
-      dataUrl: `data:${contentType};base64,${b64}`
-    };
+    throw new WahaHttpError(res.status, `WAHA getQr failed (HTTP ${res.status})`);
   }
 
   async requestPairingCode(phoneNumber: string): Promise<{ code: string }> {
     const cleanDigits = phoneNumber.replace(/\D/g, '');
-    const res = await this.request(
-      `/api/${encodeURIComponent(this.session)}/auth/request-code`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phoneNumber: cleanDigits })
-      }
-    );
-    if (!res.ok) {
-      throw new WahaHttpError(res.status, `WAHA requestPairingCode failed (HTTP ${res.status})`);
+    const path = `/api/${encodeURIComponent(this.session)}/auth/request-code`;
+    const init: RequestInit = {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phoneNumber: cleanDigits })
+    };
+
+    const res = await this.request(path, init);
+    if (res.ok) {
+      const json = (await res.json()) as { code?: unknown };
+      return { code: typeof json.code === 'string' ? json.code : '' };
     }
-    const json = (await res.json()) as { code?: unknown };
-    return { code: typeof json.code === 'string' ? json.code : '' };
+
+    if (res.status === 404 || res.status === 422) {
+      const status = await this.getStatus().catch(() => null);
+      if (status?.status === 'WORKING') {
+        throw new WahaHttpError(
+          409,
+          'Sesi WhatsApp sudah aktif (WORKING), tidak perlu pairing code lagi.'
+        );
+      }
+      if (!status || status.status === 'STOPPED' || status.status === 'FAILED') {
+        await this.ensureSessionStarted();
+      }
+      await this.sleep(this.qrRetryDelayMs);
+      const retryRes = await this.request(path, init);
+      if (retryRes.ok) {
+        const json = (await retryRes.json()) as { code?: unknown };
+        return { code: typeof json.code === 'string' ? json.code : '' };
+      }
+      throw new WahaHttpError(
+        retryRes.status,
+        `WAHA requestPairingCode failed (HTTP ${retryRes.status})`
+      );
+    }
+
+    throw new WahaHttpError(res.status, `WAHA requestPairingCode failed (HTTP ${res.status})`);
   }
 
   async resetSession(): Promise<{ restarted: boolean; status?: string | undefined }> {
@@ -170,6 +275,10 @@ export class HttpWahaClient implements WahaClient {
       `/api/sessions/${encodeURIComponent(this.session)}/restart`,
       { method: 'POST' }
     );
+    if (restartRes.status === 404) {
+      await this.ensureSessionStarted();
+      return { restarted: true, status: 'STARTING' };
+    }
     if (!restartRes.ok) {
       throw new WahaHttpError(
         restartRes.status,
