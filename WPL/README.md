@@ -5,7 +5,7 @@ Aplikasi untuk **teknisi dan operator mencatat progres pekerjaan lapangan** lang
 - **Status:** **v1.0.0 + bridge `Webhook.gs` dibangun, terverifikasi 147/147 tes lokal & 6/6 live probe, sudah di-push via `clasp` (23 file), dan terhubung ke [`../app/`](../app/README.md) (Phase 0–6 selesai)**
 - **Spreadsheet:** `WaBot` ([buka spreadsheet](https://docs.google.com/spreadsheets/d/1IUY3Y-LN5ht2gtwJOlBJq_YUiBaFcfR2ehTsRaCpbWw/edit))
 - **Apps Script ID:** `1siIruRfNeCskJer3x0AC9Rq6RAaiVSmpXPS7IfUE2bQjh3DcUEtUURIh` (`ProgressLogger`)
-- **Dokumentasi terkini:** [`docs/08-v1-sheet-native.md`](docs/08-v1-sheet-native.md) · **Handoff:** [`docs/04-handoff.md`](docs/04-handoff.md) · **Rincian kode:** [`apps-script/README.md`](apps-script/README.md)
+- **Dokumentasi terkini:** [`docs/08-v1-sheet-native.md`](docs/08-v1-sheet-native.md) · **Diagram Alur (Obsidian/Mermaid):** [`docs/09-flow-diagrams.md`](docs/09-flow-diagrams.md) · **Handoff:** [`docs/04-handoff.md`](docs/04-handoff.md) · **Rincian kode:** [`apps-script/README.md`](apps-script/README.md)
 
 ---
 
@@ -68,6 +68,7 @@ WPL/
 
 | Dokumen | Status | Isi |
 |---|---|---|
+| [`docs/09-flow-diagrams.md`](docs/09-flow-diagrams.md) | ✅ **Terkini** | **10 diagram alur Mermaid (Obsidian-ready)** arsitektur, `svcSubmitReport`, SHA-256 foto, Master Sync, `onEdit`, `Webhook.gs`, dan segel integritas |
 | [`docs/08-v1-sheet-native.md`](docs/08-v1-sheet-native.md) | ✅ **Terkini** | Spesifikasi lengkap `v1.0.0` sheet-native, format Master Link, kontrak `Service.gs`, dan hasil verifikasi |
 | [`docs/04-handoff.md`](docs/04-handoff.md) | ✅ **Terkini** | Ringkasan posisi proyek saat ini & langkah verifikasi manual di Google Sheets |
 | [`docs/01-sistem-lama.md`](docs/01-sistem-lama.md) | Arsip | Cara kerja & temuan bug pada bot WhatsApp lama (`OLD/wabot/`) |

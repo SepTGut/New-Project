@@ -6,6 +6,7 @@ correction) directly from Google Sheets. **No web app, no external server.**
 - Spreadsheet: [`OpName`](https://docs.google.com/spreadsheets/d/1eBnKw6JZKfa9UbncITRow1vn6qcAYsPzeamFezDrU6s/edit)
 - Script ID: `1Eokj-PrYT1tXshQznLV4Qpc6PMEpnfqkfXG-RFk99ZIvfwENGG0SEkg9` (container-bound)
 - Version: 1.0.0
+- Flow Diagrams (Obsidian / Mermaid): [`FLOW_DIAGRAMS.md`](FLOW_DIAGRAMS.md)
 
 ---
 

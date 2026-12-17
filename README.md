@@ -18,7 +18,7 @@ D:\MyCode\PKL\Opname\
 
 ### 1. Opname — Stock Opname Gudang ⬅ **selesai diimplementasikan & di-push**
 
-Penghitungan fisik stok gudang langsung di Google Sheets (*container-bound* Google Apps Script, tanpa web app eksternal). Rincian lengkap ada di [`Opname/README.md`](Opname/README.md).
+Penghitungan fisik stok gudang langsung di Google Sheets (*container-bound* Google Apps Script, tanpa web app eksternal). Rincian lengkap ada di [`Opname/README.md`](Opname/README.md), dan diagram alur rinci (Obsidian/Mermaid) ada di [`Opname/FLOW_DIAGRAMS.md`](Opname/FLOW_DIAGRAMS.md).
 
 **Pertanyaan yang dijawab:** "Barang ini ada berapa, di rak mana, dan berapa yang sebenarnya ada?"
 
@@ -33,7 +33,7 @@ Penghitungan fisik stok gudang langsung di Google Sheets (*container-bound* Goog
 
 ### 2. WPL — Work Progress Log ⬅ **v1.0.0 sheet-native selesai & di-push**
 
-Aplikasi untuk **teknisi dan operator mencatat progres pekerjaan lapangan** langsung di dalam Google Sheets (*container-bound* Google Apps Script `ProgressLogger` di spreadsheet `WaBot`, dengan modal *Warm Stone & Ivory*, `onEdit`, foto bukti Drive terverifikasi SHA-256, serta *Master Data* berbasis link Google Sheet eksternal). Backend `Service.gs` bersifat UI-agnostik sehingga siap disambungkan ke `wabot` pada tahap berikutnya. Rincian terkini ada di [`WPL/docs/08-v1-sheet-native.md`](WPL/docs/08-v1-sheet-native.md) dan [`WPL/apps-script/README.md`](WPL/apps-script/README.md).
+Aplikasi untuk **teknisi dan operator mencatat progres pekerjaan lapangan** langsung di dalam Google Sheets (*container-bound* Google Apps Script `ProgressLogger` di spreadsheet `WaBot`, dengan modal *Warm Stone & Ivory*, `onEdit`, foto bukti Drive terverifikasi SHA-256, serta *Master Data* berbasis link Google Sheet eksternal). Backend `Service.gs` bersifat UI-agnostik sehingga siap disambungkan ke `wabot` pada tahap berikutnya. Rincian terkini ada di [`WPL/docs/08-v1-sheet-native.md`](WPL/docs/08-v1-sheet-native.md), diagram alur rinci (Obsidian/Mermaid) ada di [`WPL/docs/09-flow-diagrams.md`](WPL/docs/09-flow-diagrams.md), dan rincian kode ada di [`WPL/apps-script/README.md`](WPL/apps-script/README.md).
 
 **Pertanyaan yang dijawab:** "Pekerjaan ini sudah sampai berapa persen, kendalanya apa?"
 
