@@ -346,22 +346,24 @@ opnameSetup(true)
   │   ├ ✏️ Set Qty (Koreksi)       opnameSetQty
   │   └ 🔎 Cari Item (kotak FIND)  opnameFind
   ├ 📋 Data Item
-  │   ├ ➕ Tambah Item Baru        opnameAddItem
-  │   ├ 🔢 Isi Id yang Kosong      opnameBackfillIds
-  │   ├ 🔍 Status Id Item          opnameInspectIds
-  │   ├ ✨ Format & Rapikan Sheet  opnameFormat
-  │   ├ 🔃 Urutkan Main-Interface  opnameSortMain
-  │   ├ 🔄 Hitung Ulang Status     opnameRefreshStatus
-  │   ├ ✅ Rapikan Baris Manual    opnameFlushManualEdits
-  │   └ 📜 Lihat Log               opnameShowLog
+  │   ├ ➕ Tambah Item Baru          opnameAddItem
+  │   ├ 🏷️ Cetak Kartu Material (4/A4) opnamePrintCards
+  │   ├ 🔢 Isi Id yang Kosong        opnameBackfillIds
+  │   ├ 🔍 Status Id Item            opnameInspectIds
+  │   ├ 🔄 Reset Counter Id (00000)  opnameResetIdCounterPrompt
+  │   ├ ✨ Format & Rapikan Sheet    opnameFormat
+  │   ├ 🔃 Urutkan Main-Interface    opnameSortMain
+  │   ├ 🔄 Hitung Ulang Status       opnameRefreshStatus
+  │   ├ ✅ Rapikan Baris Manual      opnameFlushManualEdits
+  │   └ 📜 Lihat Log                 opnameShowLog
   └ ⚙️ Sistem
-      ├ ✅ Setup / Validasi        opnameSetup
-      ├ 📁 Cek Folder Foto         opnameShowPhotoFolder
-      ├ ⌨️ Input Manual            opnameToggleManualEdit
-      ├ 🎲 Buat Data Dummy         opnameGenerateDummyPrompt
-      ├ 🔍 Lihat Data Dummy        opnameInspectDummy
-      ├ 🗑️ Hapus Data Dummy        opnameRemoveDummyPrompt
-      ├ 🧪 Jalankan Tes            opnameRunTests
+      ├ ✅ Setup / Validasi          opnameSetup
+      ├ 📁 Cek Folder Foto           opnameShowPhotoFolder
+      ├ ⌨️ Input Manual              opnameToggleManualEdit
+      ├ 🔴 𝗗𝗔𝗡𝗚𝗘𝗥 · 🎲 Buat Data Dummy   opnameGenerateDummyPrompt
+      ├ 🔴 𝗗𝗔𝗡𝗚𝗘𝗥 · 🔍 Lihat Data Dummy  opnameInspectDummy
+      ├ 🔴 𝗗𝗔𝗡𝗚𝗘𝗥 · 🗑️ Hapus Data Dummy  opnameRemoveDummyPrompt
+      ├ 🔴 𝗗𝗔𝗡𝗚𝗘𝗥 · 🧪 Jalankan Tes      opnameRunTests
       └ ℹ️ Tentang Sistem & Developer  opnameAbout
 ```
 
@@ -401,6 +403,8 @@ All safe to call from a menu, a drawing, or the editor's Run button.
 | `opnameSetBadFlag({key, by, bad})` | Set/clear the damaged flag |
 | `opnameBackfillIds()` | Assign Ids to rows that lack one |
 | `opnameInspectIds()` | Report Id health |
+| `opnameResetIdCounter()` / `opnameResetIdCounterPrompt()` | Reset Id counter to `00000` (strictly requires both `Main-Interface` and `Log-Interface` to be empty from row 6 down) |
+| `opnamePrintCards()` / `opnameBuildPrintCardsData()` | Open / build 4-per-A4 Material T-Cards with offline Code128B SVGs and company Print Logo |
 | `opnameGenerateDummy(count, opts)` | Generate sample rows |
 | `opnameInspectDummy()` | Report existing dummy rows |
 | `opnameRemoveDummy({all|marker})` | Remove sample rows |
@@ -456,7 +460,8 @@ runtime `.env` file. See [`.env.example`](.env.example) for the documented keys:
 
 | Key | Default | Purpose |
 |---|---|---|
-| `ABOUT_LOGO_ID` / `OPNAME_ABOUT_LOGO_ID` | `ABOUT_CONFIG.LOGO_ID` | Drive file ID for the school logo in the About dialog (`PASTE_YOUR_ABOUT_LOGO_FILE_ID_HERE` is ignored) |
+| `ABOUT_LOGO_ID` / `OPNAME_ABOUT_LOGO_ID` | `ABOUT_CONFIG.LOGO_ID` | **Logo #1 (About Me / School):** Drive file ID for the SMKN 1 school logo in `AboutDialog` (`PASTE_YOUR_ABOUT_LOGO_FILE_ID_HERE` is ignored) |
+| `PRINT_LOGO_ID` / `OPNAME_LOGO_ID` / `KPM_LOGO_ID` | Embedded REKA INKA Group PNG | **Logo #2 (Print Card / Company):** Drive file ID for the company logo on 4/A4 Material T-Cards (`PASTE_YOUR_LOGO_FILE_ID_HERE` is ignored; never falls back to Logo #1) |
 | `APP_VERSION` | `1.0.0` | Display version string in the About dialog |
 | `PHOTO_FOLDER_ID` | auto-created `Opname Foto` | Drive folder ID for opname evidence photos |
 | `MAIN_SORT_MODE` | `SPEC` | `SPEC` (A–Z) or `INSERTION` (ascending `Id`) |
@@ -499,8 +504,9 @@ Opname/
     ├── Photo.gs                 Drive folder, upload, sharing
     ├── Opname.gs                core mutations + modal triggers (Add/Remove/Set/New)
     ├── ManualEdit.gs            onEdit: typing items directly into the sheet
-    ├── IdSequence.gs            Id allocation, backfill, duplicate detection
+    ├── IdSequence.gs            Id allocation, backfill, clean-sheet reset to 00000, duplicate detection
     ├── DummyData.gs             sample-data generator, inspector, remover
+    ├── PrintCard.gs             4/A4 Code128B material cards & company Print Logo #2 loader
     ├── Dialogs.gs               dialog openers + client RPC bridge
     ├── Webhook.gs               HMAC-SHA256 authenticated JSON Web App bridge (`app/` Phase 1)
     ├── Menu.gs                  onOpen
@@ -509,6 +515,7 @@ Opname/
     ├── Tests.gs                 pure + live test suites
     ├── OpnameDialog.html        main UI (Warm Stone & Ivory, true-black text)
     ├── LogDialog.html           log viewer UI
+    ├── PrintCardDialog.html     4/A4 T-card print preview UI
     ├── AboutDialog.html         KPM-style about card
     └── Styles.html              shared Warm Stone & Ivory CSS fragment (true-black text)
 ```
@@ -587,7 +594,7 @@ institution logo still loads even when the file was not created by this script.
 | All 21 `.gs` files parse (`vm.Script`) | pass |
 | All 4 HTML templates' inline JS (`PrintCardDialog.html` DOM-safe SVG Code128B, zero CDN) & `Styles.html` braces parse | pass |
 | Pure unit tests (`Tests.gs` run locally) | 250 / 250 |
-| Integration + Phase 1 Webhook + Phase 7 PrintCard tests against a fake workbook (12 columns, typing, pasting, Id allocation, search, dummy data, snapshot/restore, `opnameFormat`, `opnameBuildPrintCardsData`, `parsePrintRange_`, `encodeCode128SvgData_`, 2× modal sizing/modes, About seal, Script Properties & HMAC `Webhook.gs`) | 428 / 428 |
+| Integration + Phase 1 Webhook + Phase 7 PrintCard tests against a fake workbook (12 columns, typing, pasting, Id allocation, clean-sheet Id reset, 2 independent Logo IDs, `DANGER` menu labels, search, dummy data, snapshot/restore, `opnameFormat`, `opnameBuildPrintCardsData`, `parsePrintRange_`, `encodeCode128SvgData_`, 2× modal sizing/modes, About seal, Script Properties & HMAC `Webhook.gs`) | 459 / 459 |
 | Search quality (26 realistic queries incl. typos/abbreviations) | 26 / 26 |
 | `clasp push --force` to the live script | pass (27 files) |
 | Live `Webhook.gs` probe (`../app/scripts/verify-gas-webhooks.mjs`) | pass (6 / 6) |

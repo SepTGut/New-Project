@@ -1,14 +1,15 @@
 # Opname Workspace
 
-Tiga aplikasi terpisah dalam satu repo hasil rewrite sistem lama. Seluruh komponen — `Opname/` (Google Apps Script sheet-native + `Webhook.gs` + `PrintCard.gs`), `WPL/` (Google Apps Script sheet-native + `Webhook.gs`), dan `app/` (Phase 0–7: Unified WAHA Bot + Web/Mobile PWA + Kartu A4 + Dual-Engine FAQ + Docker/Podman packaging) — telah selesai diimplementasikan dan terverifikasi. Untuk setup cepat di Windows menggunakan Docker atau Podman tanpa domain/Cloudflare, lihat [`app/set-up.md`](app/set-up.md).
+Tiga aplikasi terpisah dalam satu repo hasil rewrite sistem lama. Seluruh komponen — `Opname/` (Google Apps Script sheet-native + `Webhook.gs` + `PrintCard.gs`), `WPL/` (Google Apps Script sheet-native + `Webhook.gs`), dan `app/` (Phase 0–8: Unified Dual-Channel WhatsApp WAHA + Telegram Bot + Web/Mobile PWA + Kartu A4 + Dual-Engine FAQ + Docker/Podman packaging) — telah selesai diimplementasikan dan terverifikasi. Untuk setup cepat di Windows menggunakan Docker atau Podman tanpa domain/Cloudflare, lihat [`app/set-up.md`](app/set-up.md).
 
 ```
 D:\MyCode\PKL\Opname\
 ├── Opname/   ← Stock Opname Gudang (GAS sheet-native v1.0.0 + Webhook.gs live)
 ├── WPL/      ← Work Progress Log (GAS sheet-native v1.0.0 + Webhook.gs live)
-├── app/      ← Unified WAHA WhatsApp Bot + Web/Mobile PWA (Phase 0–6 selesai — lihat app/set-up.md)
+├── app/      ← Unified WhatsApp + Telegram Bot + Web/Mobile PWA (Phase 0–8 selesai — lihat app/set-up.md)
 ├── OLD/      ← arsip sistem lama + _rewrite-backup-v1 (jangan diedit)
 ├── BLUEPRINT.md
+├── problem.md
 └── README.md
 ```
 
@@ -26,8 +27,8 @@ Penghitungan fisik stok gudang langsung di Google Sheets (*container-bound* Goog
 
 - **Sheet-native (`Main-Interface` + `Log-Interface` append-only):** kunci utama `Id` 5 digit (`00000`–`99999`), input manual langsung di sheet via `onEdit` dengan deferred sort, serta `LockService` + `txnId` idempotency.
 - **Dialog modal besar (2× ukuran, tema Warm Stone & Ivory, teks hitam `#000000`):** `OpnameDialog` (pencarian fuzzy 3 lapis, tambah/kurang/koreksi stok, item baru, upload foto Drive), `LogDialog`, dan `AboutDialog` bergaya KPM (seal SHA-256 + override via Script Properties; lihat `Opname/.env.example`).
-- **Tombol / blok skrip siap pasang:** `opnameAddStock`, `opnameRemoveStock`, `opnameSetQty`, `opnameAddItem`, `opnameFind` (atau `opnameOpenDialog`), dan `opnameFormat`.
-- **Terverifikasi lokal & live (`clasp push` 27 file):** 250/250 pure unit tests + **428/428** integration, PrintCard (`4/A4`), & Webhook tests lulus, **`clasp push --force` (27 file)** selesai, dan jembatan `Webhook.gs` terverifikasi live (**6/6**). Saat pindah deployment ke akun Google kantor, deploy ulang Web App (`Execute as: Me`, `Anyone`), rotasi `WEBHOOK_HMAC_SECRET`, dan jalankan `opnameSetup()` / `opnameRunTests()` dari Google Sheets.
+- **Tombol / blok skrip siap pasang:** `opnameAddStock`, `opnameRemoveStock`, `opnameSetQty`, `opnameAddItem`, `opnameFind` (atau `opnameOpenDialog`), `opnamePrintCards`, `opnameResetIdCounterPrompt` (reset counter ke `00000` saat kedua sheet kosong dari baris 6 ke bawah), dan `opnameFormat`. Pemisahan ketat **Logo #1** (`ABOUT_LOGO_ID`, sekolah) vs **Logo #2** (`PRINT_LOGO_ID`, perusahaan REKA INKA Group pada Print Card), serta penanda `🔴 DANGER` di menu dummy/test.
+- **Terverifikasi lokal & live (`clasp push` 27 file):** 250/250 pure unit tests + **459/459** integration, Id Reset, PrintCard (`4/A4`), & Webhook tests lulus, **`clasp push --force` (27 file)** selesai, dan jembatan `Webhook.gs` terverifikasi live (**6/6**). Saat pindah deployment ke akun Google kantor, deploy ulang Web App (`Execute as: Me`, `Anyone`), rotasi `WEBHOOK_HMAC_SECRET`, dan jalankan `opnameSetup()` / `opnameRunTests()` dari Google Sheets.
 
 *(Catatan: rancangan awal berbasis Vue 3 + TypeScript yang sebelumnya direncanakan diarsipkan di `OLD/_rewrite-backup-v1/Opname/`.)*
 
@@ -45,24 +46,25 @@ Aplikasi untuk **teknisi dan operator mencatat progres pekerjaan lapangan** lang
 - **Segel Integritas & About Me terkunci (`About.gs`):** mengikuti standar proyek PKL (`Setyo Guntur Samudro · SMK Negeri 1 Madiun · T.I.T.L · 2026`), teruji mengunci seluruh entri saat metadata dimodifikasi.
 - **Terverifikasi lokal & di-push:** **147/147 tes lokal lulus** (`node tests/run_tests.js`), **23 file** sudah di-push via `clasp push --force`, dan jembatan `Webhook.gs` terverifikasi live (**6/6**). Tinggal jalankan `⚡ WPL ▸ ⚙️ Sistem ▸ ✅ Setup / Validasi Sheet` di Google Sheets bila belum dijalankan.
 
-### 3. app — Unified WhatsApp Bot (`wabot`) + Web/Mobile PWA Companion ⬅ **Phase 0–7 selesai & terverifikasi (siap Docker / Podman / Windows)**
+### 3. app — Unified Multi-Channel Bot (WhatsApp WAHA + Telegram) + Web/Mobile PWA Companion ⬅ **Phase 0–8 selesai & terverifikasi (siap Docker / Podman / Windows)**
 
-Lapisan pendamping lapangan (*companion*) yang menghubungkan **kedua** backend sheet-native (`Opname/` dan `WPL/`) lewat jembatan `Webhook.gs` bertanda tangan HMAC-SHA256 dalam body JSON tanpa mengorbankan isolasi proses atau mengubah Google Sheets sebagai *single source of truth*.
+Lapisan pendamping lapangan (*companion*) yang menghubungkan **kedua** backend sheet-native (`Opname/` dan `WPL/`) lewat jembatan `Webhook.gs` bertanda tangan HMAC-SHA256 dalam body JSON tanpa mengorbankan isolasi proses atau mengubah Google Sheets sebagai *single source of truth*. Mendukung pilihan channel **WhatsApp (`waha` GOWS), Telegram (`@BotFather` polling/webhook + inline keyboard + 1-klik approve di Admin UI), atau keduanya bersamaan**.
 
 **Isi & dokumentasi di `app/`:**
 
-- **Peluncur Demo Sekali Jalan (Auto-Wipe Data/Sesi):** [`run-demo.bat`](run-demo.bat) (membuat `.env.demo` sementara, memverifikasi GAS, menyalakan stack demo terisolasi, dan menghapus seluruh DB/sesi saat berhenti)
+- **Peluncur Demo Sekali Jalan (Auto-Wipe Data/Sesi):** [`run-demo.bat`](run-demo.bat) (mendukung `-Channels wa|telegram|both`, membuat `.env.demo` sementara, memverifikasi GAS, menyalakan stack demo terisolasi, dan menghapus seluruh DB/sesi saat berhenti)
 - **Kartu Material A4 (4/A4) & Dual-Engine FAQ (`!faq` + `/faq`):** [`app/docs/08-phase7-print-card-and-faq.md`](app/docs/08-phase7-print-card-and-faq.md)
 - **Setup Windows Fresh Install (Docker/Podman, Tanpa Domain):** [`app/set-up.md`](app/set-up.md) · [`app/docs/07-windows-beginner-setup.md`](app/docs/07-windows-beginner-setup.md)
 - **Runbook Operasional Produksi (Linux / Quadlet / Cloudflare Tunnel):** [`app/docs/06-runbook.md`](app/docs/06-runbook.md)
 - **Indeks & Ikhtisar:** [`app/README.md`](app/README.md)
-- **Master Roadmap (Phase 0 → Phase 7 + daftar tugas user):** [`app/PLAN.md`](app/PLAN.md)
+- **Master Roadmap (Phase 0 → Phase 8 + daftar tugas user):** [`app/PLAN.md`](app/PLAN.md)
 - **Playbook Implementasi Detail (Phase 2 → Phase 6, DDL SQLite, Endpoint & Compose):** [`app/IMPLEMENTATION_GUIDE.md`](app/IMPLEMENTATION_GUIDE.md)
 - **Arsitektur Sistem & Model Data Kanonik:** [`app/docs/01-architecture.md`](app/docs/01-architecture.md)
 - **Kontrak Integrasi GAS (`Webhook.gs` Opname & WPL + HMAC):** [`app/docs/02-gas-integration-contract.md`](app/docs/02-gas-integration-contract.md)
-- **Spesifikasi WhatsApp Bot (WAHA `GOWS`, `WhatsAppTransport`, LID, Router Anti-Jebakan, Barcode/OCR):** [`app/docs/03-wabot-spec.md`](app/docs/03-wabot-spec.md)
-- **Spesifikasi Web/Mobile PWA (Vue 3, Offline Outbox IndexedDB, Admin Pairing):** [`app/docs/04-web-companion-spec.md`](app/docs/04-web-companion-spec.md)
+- **Spesifikasi Bot Multi-Channel (WAHA `GOWS` & Telegram Bot API, `BotTransport`, LID, Router Anti-Jebakan, Barcode/OCR):** [`app/docs/03-wabot-spec.md`](app/docs/03-wabot-spec.md)
+- **Spesifikasi Web/Mobile PWA (Vue 3, Offline Outbox IndexedDB, Admin Pairing WA & Telegram):** [`app/docs/04-web-companion-spec.md`](app/docs/04-web-companion-spec.md)
 - **Keamanan (`S1`–`S11`), RBAC, Rootless Podman + Cloudflared & Tes:** [`app/docs/05-security-and-deployment.md`](app/docs/05-security-and-deployment.md)
+- **Laporan Kesiapan Produksi (`problem.md`):** [`problem.md`](problem.md)
 
 ---
 
@@ -117,6 +119,6 @@ Juga berguna: `OLD/docs/change.md` (changelog 596 baris, 40+ versi deploy) untuk
 
 | Folder | Status |
 |---|---|
-| `Opname/` | ✅ Selesai dibangun (`v1.0.0` + `PrintCard.gs`, **27 file** di-push via `clasp`; 250 pure + **428/428** integration & Webhook test lulus; bridge live **6/6** lulus) |
-| `WPL/` | ✅ Selesai dibangun (`v1.0.0` sheet-native, 23 file di-push via `clasp`; **147/147** tes lokal lulus; bridge live **6/6** lulus; siap sambung WAHA) |
-| `app/` | ✅ Phase 0–7 selesai & terverifikasi (**85** Vitest tes workspace, **8/8** Playwright E2E, **8/8** security audit bundel bersih, Docker & Podman Compose dengan auto-resume sesi WAHA) — panduan setup ([`app/set-up.md`](app/set-up.md) · [`app/docs/06-runbook.md`](app/docs/06-runbook.md)) |
+| `Opname/` | ✅ Selesai dibangun (`v1.0.0` + `PrintCard.gs` + `opnameResetIdCounter`, **27 file** di-push via `clasp`; 250 pure + **459/459** integration & Webhook test lulus; bridge live **6/6** lulus) |
+| `WPL/` | ✅ Selesai dibangun (`v1.0.0` sheet-native, 23 file di-push via `clasp`; **147/147** tes lokal lulus; bridge live **6/6** lulus; siap sambung Bot) |
+| `app/` | ✅ Phase 0–8 selesai & terverifikasi (**99/99** Vitest tes workspace termasuk Telegram Bot & Admin binding, **8/8** Playwright E2E, Docker & Podman Compose dengan profile `waha` opsional + auto-resume sesi) — panduan setup ([`app/set-up.md`](app/set-up.md) · [`app/docs/06-runbook.md`](app/docs/06-runbook.md)) |

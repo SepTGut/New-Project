@@ -1,7 +1,7 @@
-# `app/` — Unified WhatsApp Bot (`wabot`) & Web/Mobile PWA Companion
+# `app/` — Unified Multi-Channel Bot (WhatsApp WAHA + Telegram) & Web/Mobile PWA Companion
 
-> **Status:** `Phase 0–7 Selesai` *(implementasi monorepo, `@app/api`, `@app/bot`, `@app/web` PWA, Cetak Kartu Material 4/A4, Dual-Engine FAQ `!faq` + `/faq`, packaging Docker/Podman, Playwright E2E & CI selesai; mulai setup Windows tanpa domain/Cloudflare di [`set-up.md`](set-up.md) atau deploy produksi Linux di [`docs/06-runbook.md`](docs/06-runbook.md))*  
-> **Posisi di Workspace:** Aplikasi ketiga di `D:\MyCode\PKL\Opname\app\` yang menghubungkan **kedua** backend sheet-native (`Opname/` dan `WPL/`) lewat satu ekosistem WhatsApp Bot + Web/Mobile PWA Companion yang aman, idempoten, dan terisolasi prosesnya.  
+> **Status:** `Phase 0–8 Selesai` *(implementasi monorepo, `@app/api`, `@app/bot` dual-channel WhatsApp + Telegram, `@app/web` PWA, Cetak Kartu Material 4/A4, Dual-Engine FAQ `!faq` / `/faq`, packaging Docker/Podman dengan profile `waha` opsional, Playwright E2E & CI selesai; mulai setup Windows tanpa domain/Cloudflare di [`set-up.md`](set-up.md) atau deploy produksi Linux di [`docs/06-runbook.md`](docs/06-runbook.md))*  
+> **Posisi di Workspace:** Aplikasi ketiga di `D:\MyCode\PKL\Opname\app\` yang menghubungkan **kedua** backend sheet-native (`Opname/` dan `WPL/`) lewat satu ekosistem Bot Multi-Channel (WhatsApp & Telegram) + Web/Mobile PWA Companion yang aman, idempoten, dan terisolasi prosesnya.  
 > **Pembuat / PKL:** Setyo Guntur Samudro · SMK Negeri 1 Madiun · T.I.T.L (Teknik Instalasi Tenaga Listrik) · 2026
 
 ---
@@ -12,10 +12,10 @@ Saat ini, [`Opname/`](../Opname/README.md) dan [`WPL/`](../WPL/README.md) sudah 
 
 Folder `app/` hadir sebagai **lapisan pendamping lapangan (*companion layer*)** tanpa memindahkan *source of truth* keluar dari Google Sheets:
 
-1. **`waha` (WhatsApp HTTP API Gateway — `devlikeapro/waha`, engine `GOWS`) + `apps/bot` (Bot Worker — Node + TS):** menjalankan satu kontak WhatsApp operasional menggunakan image terpadu WAHA (`2026.6.1+`) yang gratis dan mendukung penuh media, *signed webhook*, serta multi-sesi tanpa browser Chromium, sementara `apps/bot` menjalankan *non-trapping wizard*, resolusi `@lid`, dan pipeline *barcode→OCR* di belakang antarmuka `WhatsAppTransport` (siap tukar ke Meta Cloud API bila suatu hari diperlukan).
-2. **`apps/web` (Web & Mobile PWA Companion — Vue 3 + TS):** aplikasi web responsif & *installable offline-first* PWA untuk scan barcode kamera HP, hitung fisik stok opname, input progres WPL + foto Before/After terkompresi, *offline outbox* (IndexedDB), serta panel admin untuk pairing WhatsApp & binding nomor operator.
-3. **`apps/api` (Backend-for-Frontend / Auth Gateway — Node + TS + SQLite):** pintu tunggal ber-JWT & RBAC antara browser, worker bot/WAHA, database lokal (`phone_bindings`, `lid_mappings`, sesi, audit), dan webhook GAS.
-4. **`packages/shared` (Kontrak Kanonik & Klien GAS):** definisi tipe TypeScript tunggal (`ApiEnvelope`, `OpnameItem`, `WplReportInput`, dll.), penanda-tangan HMAC-SHA256, *retry* aman dengan `txnId`, dan parser/validasi Zod.
+1. **`waha` (WhatsApp Gateway — opsional via profile `waha`) + Telegram Bot (`@BotFather`) + `apps/bot` (Bot Worker — Node + TS):** menjalankan bot operasional di **WhatsApp** (`devlikeapro/waha` `GOWS`), **Telegram** (`polling` lokal tanpa domain atau `webhook` HTTPS, lengkap dengan sub-menu inline interaktif, **Panel Kontrol Admin** `/admin` ber-RBAC, serta opsi **Telegram Mini Apps** `/app` + tombol menu `Buka App`), atau **keduanya secara simultan** di balik antarmuka `BotTransport` (`CommandRouter` menerima `!perintah` maupun `/perintah`).
+2. **`apps/web` (Web & Mobile PWA Companion — Vue 3 + TS):** aplikasi web responsif & *installable offline-first* PWA untuk scan barcode kamera HP, hitung fisik stok opname, input progres WPL + foto Before/After terkompresi, *offline outbox* (IndexedDB), login otomatis 1-ketuk dari **Telegram Mini App** (`initData` HMAC-SHA256), serta panel admin untuk pairing WhatsApp, pengaturan token & Mini App URL Telegram secara *live* (tanpa restart kontainer), persetujuan 1-klik user Telegram (`/start`), dan binding operator.
+3. **`apps/api` (Backend-for-Frontend / Auth Gateway — Node + TS + SQLite):** pintu tunggal ber-JWT & RBAC antara browser, worker bot, database lokal (`phone_bindings`, `lid_mappings`, `telegram_bindings`, `telegram_pending_users`, `bot_runtime_config` terenkripsi AES-256-GCM, `faq_sop_items`, `procurement_items`, audit), dan webhook GAS.
+4. **`packages/shared` (Kontrak Kanonik & Klien GAS):** definisi tipe TypeScript tunggal (`ApiEnvelope`, `OpnameItem`, `WplReportInput`, `BotChannel`, `TelegramBinding`, dll.), penanda-tangan HMAC-SHA256, *retry* aman dengan `txnId`, dan parser/validasi Zod (termasuk validasi channel `WA_ENABLED` / `TELEGRAM_ENABLED`).
 
 ---
 
@@ -35,14 +35,14 @@ Folder `app/` hadir sebagai **lapisan pendamping lapangan (*companion layer*)** 
 
 ## Struktur Folder (`app/`)
 
-> **Catatan:** Seluruh struktur di bawah telah diimplementasikan lengkap hingga **Phase 7** (termasuk [`set-up.md`](set-up.md) untuk **Docker & Podman**, `infra/compose.local.yaml`, `infra/quadlet/`, `scripts/security-audit.mjs`, `e2e/`, dan CI). Sebelum produksi penuh, pastikan rotasi `WEBHOOK_HMAC_SECRET`, pengisian `infra/.env`, `seed-admin`, impor data `faq.xlsx`, serta pairing WAHA di host tujuan sudah dijalankan.
+> **Catatan:** Seluruh struktur di bawah telah diimplementasikan lengkap hingga **Phase 8** (termasuk dukungan dual-channel **WhatsApp + Telegram**, [`set-up.md`](set-up.md) untuk **Docker & Podman**, `infra/compose.local.yaml`, `infra/quadlet/`, `scripts/security-audit.mjs`, `e2e/`, dan CI). Sebelum produksi penuh, pastikan rotasi `WEBHOOK_HMAC_SECRET`, pengisian `infra/.env`, `seed-admin`, impor data `faq.xlsx`, serta pairing WhatsApp / binding Telegram di host tujuan sudah dijalankan.
 
 ```text
 D:\MyCode\PKL\Opname\app\
 ├── README.md                          ← Dokumen ini (indeks & gambaran umum)
-├── run-demo.bat                       ← Peluncur demo sekali jalan (.env sementara; hapus DB & sesi otomatis saat berhenti)
+├── run-demo.bat                       ← Peluncur demo sekali jalan (-Channels whatsapp|telegram|both; auto-wipe)
 ├── set-up.md                          ← Panduan fresh install Windows tanpa domain (langkah demi langkah)
-├── PLAN.md                            ← Roadmap implementasi Phase 0 → Phase 7 + checklist user
+├── PLAN.md                            ← Roadmap implementasi Phase 0 → Phase 8 + checklist user
 ├── IMPLEMENTATION_GUIDE.md            ← Playbook detail file-by-file Phase 2 → Phase 6 + DDL SQLite
 ├── .github/workflows/app-ci.yml       ← Pipeline CI (build, typecheck, tests, audit, Playwright E2E)
 ├── scripts/
@@ -51,13 +51,13 @@ D:\MyCode\PKL\Opname\app\
 ├── docs/
 │   ├── 01-architecture.md             ← Arsitektur target, batas proses, model kanonik & diagram
 │   ├── 02-gas-integration-contract.md ← Kontrak Webhook.gs untuk Opname & WPL + protokol HMAC
-│   ├── 03-wabot-spec.md               ← Spesifikasi Bot WA (WAHA GOWS), LID, router, barcode/OCR & view
-│   ├── 04-web-companion-spec.md       ← Spesifikasi PWA Vue 3, offline outbox, scanner & panel admin
-│   ├── 05-security-and-deployment.md  ← Matriks S1–S11, RBAC, .env, Rootless Podman, Cloudflared & tes
+│   ├── 03-wabot-spec.md               ← Spesifikasi Bot WAHA & Telegram (BotTransport), sub-menu interaktif, Admin /admin, Mini App & OCR
+│   ├── 04-web-companion-spec.md       ← Spesifikasi PWA Vue 3, offline outbox, scanner, Mini App auto-login & Admin WA/Telegram
+│   ├── 05-security-and-deployment.md  ← Matriks S1–S11, RBAC, .env, Docker/Podman, Cloudflared & tes
 │   ├── 06-runbook.md                  ← Runbook operasional produksi (Linux/Quadlet, backup, rotasi, insiden)
 │   ├── 07-windows-beginner-setup.md   ← Salinan referensi panduan pemula Windows (Docker/Podman, tanpa domain)
 │   ├── 08-phase7-print-card-and-faq.md ← Spesifikasi & status Phase 7: Kartu Stok A4 (4/A4) & Dual-Engine FAQ (!faq / /faq)
-│   └── 09-system-flow-diagrams.md     ← Kumpulan 12 diagram alur Mermaid siap Obsidian (arsitektur, bot, PWA & GAS)
+│   └── 09-system-flow-diagrams.md     ← Kumpulan 14 diagram alur Mermaid siap Obsidian (termasuk Live Token & Mini Apps)
 ├── e2e/
 │   ├── test-server.mjs                ← Server uji terpadu (mock GAS/WAHA ber-HMAC + API nyata + dist web)
 │   ├── playwright.config.ts           ← Konfigurasi Playwright Chromium
@@ -65,15 +65,15 @@ D:\MyCode\PKL\Opname\app\
 ├── packages/
 │   └── shared/                        ← Tipe kanonik, Zod schema, penanda-tangan HMAC, klien GAS
 ├── apps/
-│   ├── api/                           ← BFF Gateway (Node 26 `node:sqlite`, Argon2id, Auth/JWT, PhoneBindings, IPC)
-│   ├── bot/                           ← Bot Router, Wizard, Barcode/OCR & transport WAHA
-│   └── web/                           ← PWA Companion (Vue 3 + TS + Vite + Workbox + IndexedDB)
+│   ├── api/                           ← BFF Gateway (Node 26 `node:sqlite`, migrasi 001–004, Auth/JWT + Mini App, WA/Telegram Bindings, Admin IPC)
+│   ├── bot/                           ← Bot Router, Wizard, Sub-Menu, Admin /admin, Barcode/OCR, WahaTransport & TelegramTransport (hot-reload)
+│   └── web/                           ← PWA Companion + Telegram Mini App SDK (Vue 3 + TS + Vite + Workbox + IndexedDB)
 ├── infra/
-│   ├── compose.yaml                   ← 5 layanan Podman produksi (0 port publik): waha · api · bot · web · cloudflared
-│   ├── compose.local.yaml             ← Override Windows/lokal tanpa domain + profile opsional quicktunnel
-│   ├── nginx.conf                     ← Nginx unprivileged + CSP ketat + reverse proxy /api/
+│   ├── compose.yaml                   ← Layanan produksi: waha (profile: waha) · api · bot · web · cloudflared
+│   ├── compose.local.yaml             ← Override Windows/lokal tanpa domain (`8080:8080`) + profile opsional quicktunnel
+│   ├── nginx.conf                     ← Nginx unprivileged + CSP ketat + proxy `/api/` & `/webhook/telegram`
 │   ├── quadlet/                       ← Unit systemd Podman opsional (auto-start host Linux)
-│   └── backup-sqlite / init-env       ← init-env.ps1 (ASCII PS5.1-safe), backup-sqlite.{ps1,sh}, verify-bundle.ps1
+│   ├── scripts/                       ← init-env.ps1 (-Channels), run-demo.ps1, backup-sqlite.{ps1,sh}, verify-bundle.ps1
 │   └── .env.example                   ← Template env tanpa secret produksi
 └── package.json                       ← pnpm workspace root
 ```
@@ -90,13 +90,13 @@ D:\MyCode\PKL\Opname\app\
 | [`scripts/verify-gas-webhooks.mjs`](scripts/verify-gas-webhooks.mjs) | Skrip smoke verifier Node 18+ (offline `--self-test` + probe live ke `/exec` Opname & WPL). | Developer, Admin |
 | [`docs/01-architecture.md`](docs/01-architecture.md) | Arsitektur lintas-proses, pemetaan kepemilikan data (Sheets vs SQLite vs IndexedDB), model domain TypeScript kanonik, dan *sequence diagram* idempotency & offline sync. | Developer, Arsitek |
 | [`docs/02-gas-integration-contract.md`](docs/02-gas-integration-contract.md) | Spesifikasi persis `Webhook.gs` untuk `Opname` (`1Eokj-Pr...`) & `WPL` (`1siIruRf...`), HMAC-SHA256 di body, penanganan HTTP `302`, daftar action, error code, dan larangan endpoint destruktif. | Developer GAS & Backend |
-| [`docs/03-wabot-spec.md`](docs/03-wabot-spec.md) | Gateway WAHA (`GOWS`), `WhatsAppTransport`, resolusi LID vs JID, *binding* nomor operator, *non-trapping router*, pipeline barcode→OCR, dan snapshot view murni. | Developer Bot |
-| [`docs/04-web-companion-spec.md`](docs/04-web-companion-spec.md) | UI/UX *Warm Stone & Ivory* mobile-first PWA, modul Opname & barcode scanner, modul WPL & kalkulator volume→%, *offline outbox* IndexedDB, proteksi XSS, dan panel admin proxy WAHA. | Developer Frontend |
+| [`docs/03-wabot-spec.md`](docs/03-wabot-spec.md) | Gateway WAHA (`GOWS`) & Telegram Bot (`@BotFather`), `BotTransport`, resolusi LID vs JID, *binding* operator WA & Telegram, *non-trapping router*, barcode→OCR, inline keyboard, dan snapshot view. | Developer Bot |
+| [`docs/04-web-companion-spec.md`](docs/04-web-companion-spec.md) | UI/UX *Warm Stone & Ivory* mobile-first PWA, modul Opname & barcode scanner, modul WPL & kalkulator volume→%, *offline outbox* IndexedDB, proteksi XSS, dan panel admin WAHA + Telegram. | Developer Frontend |
 | [`docs/05-security-and-deployment.md`](docs/05-security-and-deployment.md) | Audit kepatuhan S1–S11 `BLUEPRINT.md`, matriks RBAC, validasi env fail-fast Zod, topologi rootless Podman + Quadlet + Cloudflare Tunnel, strategi tes, backup & *incident runbook*. | DevOps, Auditor, Developer |
 | [`docs/06-runbook.md`](docs/06-runbook.md) | Runbook operasional produksi (deploy host Linux/Windows, `seed-admin`, pairing WAHA, backup/restore SQLite WAL, rotasi secret, dan penanganan insiden). | Operator, SysAdmin |
 | [`docs/07-windows-beginner-setup.md`](docs/07-windows-beginner-setup.md) | Panduan langkah demi langkah *fresh install* di Windows tanpa domain pribadi (instalasi Podman, generator `init-env.ps1`, `compose.local.yaml`, hingga QR pairing & Quick Tunnel opsional). | Pemula Windows, Pengguna Akhir |
 | [`docs/08-phase7-print-card-and-faq.md`](docs/08-phase7-print-card-and-faq.md) | Rencana & spesifikasi teknis **Phase 7**: Kartu Material A4 (`4/A4` Code128 zero-CDN) & Dual-Engine FAQ + Pengadaan Material (`!faq` + `/faq`). | Developer, User, Pembimbing PKL |
-| [`docs/09-system-flow-diagrams.md`](docs/09-system-flow-diagrams.md) | Kumpulan **12 diagram alur teknis Mermaid** eksklusif (arsitektur jaringan, WAHA off/on resume, JWT/RBAC, GAS HMAC, bot router/wizard, offline outbox, cetak A4 & FAQ) siap dibuka di **Obsidian**. | Developer, Arsitek, User, Obsidian |
+| [`docs/09-system-flow-diagrams.md`](docs/09-system-flow-diagrams.md) | Kumpulan **14 diagram alur teknis Mermaid** eksklusif (arsitektur jaringan, WAHA off/on resume, JWT/RBAC, GAS HMAC, bot router/wizard, offline outbox, cetak A4, FAQ, Telegram Live Token Hot-Reload, Admin Bot & Mini Apps) siap dibuka di **Obsidian**. | Developer, Arsitek, User, Obsidian |
 
 ---
 

@@ -1,6 +1,6 @@
 # 04 — Spesifikasi Web & Mobile PWA Companion (`apps/web`)
 
-> **Cakupan:** Arsitektur frontend Vue 3 + TypeScript + PWA offline-first, sistem desain *Warm Stone & Ivory*, modul Stock Opname (termasuk barcode scanner), modul WPL (baru/lanjut, kalkulator volume→%, foto Before/After, rekap), *Offline Outbox* IndexedDB, panel Admin WhatsApp/Binding, dan proteksi XSS/CSV injection.  
+> **Cakupan:** Arsitektur frontend Vue 3 + TypeScript + PWA offline-first, sistem desain *Warm Stone & Ivory*, modul Stock Opname (termasuk barcode scanner & Cetak Kartu 4/A4), modul WPL (baru/lanjut, kalkulator volume→%, foto Before/After, rekap), Dual-Engine FAQ (`/faq`), *Offline Outbox* IndexedDB, **Telegram Mini App SDK (`initData` auto-login)**, panel Admin WhatsApp/Telegram (termasuk penggantian token & Mini App URL live), dan proteksi XSS/CSV injection.  
 > **Rujukan Visual:** Konsisten dengan modal sheet-native [`OpnameDialog.html`](../../Opname/src/OpnameDialog.html) dan [`WPL Styles.html`](../../WPL/apps-script/src/Styles.html).
 
 ---
@@ -12,7 +12,7 @@ Mengisi langsung spreadsheet Google Sheets di layar smartphone lapangan berisiko
 1. **Bisa di-install ke Layar Utama HP Android/iOS** (*Add to Home Screen*) dan memuat antarmuka penuh secara **offline** via Service Worker (`vite-plugin-pwa`, menutup `BLUEPRINT.md` `U10`).
 2. **Antarmuka Sentuh Lapangan (Mobile-First):** tombol aksi besar (`>= 44×44 px`), pemilih berjenjang yang nyaman dipakai satu tangan, dan pemindai kamera barcode/QR bawaan.
 3. **Antrean Tulis Offline (IndexedDB Outbox):** transaksi opname maupun laporan WPL yang dikirim saat sinyal putus tidak hilang; UI menyimpannya di IndexedDB lokal dengan `txnId` ULID unik lalu memutar ulang otomatis saat online.
-4. **Tetap Menyajikan Panel Admin Terpusat:** halaman pairing QR / Pairing Code WhatsApp Bot, manajemen *binding* nomor operator, serta pemantauan kesehatan kedua backend GAS.
+4. **Tetap Menyajikan Panel Admin Terpusat:** halaman pairing QR / Pairing Code WhatsApp Bot (`WAHA`), persetujuan 1-klik user Telegram (`/start`) & binding Telegram User ID, manajemen *binding* nomor operator WA, manajemen FAQ/impor pengadaan, serta pemantauan kesehatan kedua backend GAS.
 
 ---
 
@@ -55,16 +55,18 @@ Untuk menjaga kesinambungan visual antara [`Opname/`](../../Opname/README.md), [
 ## 4. Peta Layar & Fitur Utama
 
 ```text
-/login                    ← Halaman Login (tanpa demo credential / password QR)
+/login                    ← Halaman Login (tanpa demo credential; auto-login jika dibuka dari Telegram Mini App)
 /                         ← Dashboard Beranda (Status Opname + WPL + Bot + Outbox Badge)
 ├── /opname               ← Daftar & Pencarian Fuzzy Stock Opname + Scanner Kamera
 │   ├── /opname/new       ← Form Registrasi Item Baru
+│   ├── /opname/print     ← Cetak Kartu Material 4/A4 (Code128B SVG Offline)
 │   └── /opname/log       ← Riwayat Log Terbaru
 ├── /wpl                  ← Daftar Pekerjaan Terbuka (_Pekerjaan) & Laporan Terbaru
 │   ├── /wpl/lapor        ← Form Laporan Progres (Baru / Lanjutkan + Kalkulator Volume)
 │   └── /wpl/rekap        ← Ringkasan Progres per Gedung / Workshop
+├── /faq                  ← Dual-Engine FAQ (SOP + Pengadaan BOM/PR/PO)
 ├── /outbox               ← Antrean Sinkronisasi Offline (IndexedDB)
-└── /admin                ← Panel Khusus Admin: WA Pairing, Operator Phone Binding, Master Sync
+└── /admin                ← Panel Khusus Admin: Pairing WAHA, Binding WA & Telegram (/start 1-klik), Sync Master WPL, FAQ/CSV Import
 ```
 
 ### 4.1 Dashboard Terpadu (`/`)
@@ -115,8 +117,15 @@ Untuk menjaga kesinambungan visual antara [`Opname/`](../../Opname/README.md), [
 
 ### 4.5 Panel Admin (`/admin`) & Modal About
 Hanya muncul untuk user dengan role `admin`:
-1. **Koneksi WhatsApp Bot (`WAHA` via Proxy Aman):** menampilkan status sesi WAHA (`WORKING`, `SCAN_QR_CODE`, `STARTING`, `STOPPED`), gambar QR *(diambil terautentikasi dari `apps/api` → WAHA API tanpa mengirim password atau memanggil domain pihak ketiga seperti `api.qrserver.com`!)*, formulir minta 8-digit Pairing Code, dan tombol `Restart / Logout Sesi WA` dengan dialog konfirmasi ganda. Dashboard bawaan WAHA di port `:3000` **tidak** dibuka langsung ke pengguna/internet.
-2. **Manajemen Binding Nomor Operator:** daftar petugas (`phone_e164`, `operator_name`, `role`, checkbox `Opname` & `WPL`, toggle `Aktif`) + tombol tambah/ubah/nonaktifkan + daftar LID yang baru terdeteksi menunggu dikaitkan ke nomor operator.
-3. **Sinkronisasi Master WPL:** menampilkan tautan & waktu sync terakhir Master Eksternal (`wpl.master.config`) dan tombol `"Jalankan Sync Master Sekarang"` (`wpl.master.sync`).
-4. **Modal About (`AboutModal.vue`):** menampilkan informasi aplikasi `app/`, versi `Opname GAS`, versi `WPL GAS`, serta atribusi PKL:
+1. **Koneksi WhatsApp Bot (`WAHA` via Proxy Aman):** menampilkan status sesi WAHA (`WORKING`, `SCAN_QR_CODE`, `STARTING`, `STOPPED`, atau pesan rapi saat `WA_ENABLED=false`), gambar QR *(diambil terautentikasi dari `apps/api` → WAHA API tanpa mengirim password atau memanggil domain pihak ketiga seperti `api.qrserver.com`!)*, formulir minta 8-digit Pairing Code, dan tombol `Restart / Logout Sesi WA` dengan dialog konfirmasi ganda. Dashboard bawaan WAHA di port `:3000` **tidak** dibuka langsung ke pengguna/internet.
+2. **Manajemen Binding Nomor Operator WhatsApp:** daftar petugas (`phone_e164`, `operator_name`, `role`, checkbox `Opname` & `WPL`, toggle `Aktif`) + tombol tambah/ubah/nonaktifkan + daftar LID yang baru terdeteksi menunggu dikaitkan ke nomor operator.
+3. **Telegram Bot, Token Live, Mini App URL & Binding Operator Telegram:**
+   - Menampilkan status koneksi Telegram (`Aktif`/`Nonaktif`, mode `polling` | `webhook`, `@username`, sumber konfigurasi `Admin Web` vs `.env`, serta *masked token*).
+   - Formulir konfigurasi live (`PUT /api/admin/telegram/config`): mengaktifkan/menonaktifkan Telegram, mengizinkan pesan grup, mengganti `TELEGRAM_BOT_TOKEN` dari `@BotFather` (diverifikasi langsung via `getMe`, disimpan terenkripsi AES-256-GCM di `bot_runtime_config`, lalu me-reload `apps/bot` via `/internal/telegram/reload` **tanpa restart kontainer**), mengatur **Mini App URL HTTPS** (otomatis diizinkan oleh CORS/CSRF + `setChatMenuButton`), serta tombol **Reset ke .env** (`DELETE /api/admin/telegram/config`).
+   - Antrean **Pengguna Telegram Menunggu Persetujuan** yang baru mengirim `/start` atau membuka Mini App (dengan editor nama operator/role/izin dan tombol 1-klik **Setujui** atau **Abaikan**), formulir tambah manual `Telegram User ID` (angka 4–20 digit), serta tabel `telegram_bindings`.
+4. **Telegram Mini App Auto-Login (`apps/web/src/telegramWebApp.ts` + `authStore.ts`):**
+   - Memuat SDK resmi `https://telegram.org/js/telegram-web-app.js` di `index.html`, memanggil `WebApp.ready()` & `expand()`, lalu mengirim `window.Telegram.WebApp.initData` ke `POST /api/auth/telegram-webapp` bila sesi web belum login. Server memverifikasi tanda tangan HMAC-SHA256 (`"WebAppData"`) serta kesegaran `auth_date` (300 detik) dan mengecek keaktifan operator pada tabel `telegram_bindings`.
+5. **Sinkronisasi Master WPL:** menampilkan tautan & waktu sync terakhir Master Eksternal (`wpl.master.config`) dan tombol `"Jalankan Sync Master Sekarang"` (`wpl.master.sync`).
+6. **Kelola FAQ SOP & Impor Pengadaan Material:** tambah/edit/hapus entri SOP (`faq_sop_items`) dan unggah CSV pengadaan untuk memperbarui `procurement_items` (melayani `/faq` dan `!faq`/`/faq`).
+7. **Modal About (`AboutModal.vue`):** menampilkan informasi aplikasi `app/`, versi `Opname GAS`, versi `WPL GAS`, serta atribusi PKL:
    `Setyo Guntur Samudro · SMK Negeri 1 Madiun · T.I.T.L (Teknik Instalasi Tenaga Listrik) · 2026`.

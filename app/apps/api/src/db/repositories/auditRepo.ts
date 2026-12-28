@@ -1,6 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 
-export type AuditChannel = 'web' | 'whatsapp' | 'cli' | 'system';
+export type AuditChannel = 'web' | 'whatsapp' | 'telegram' | 'cli' | 'system';
 
 export interface AuditEventInput {
   actor: string;
@@ -57,7 +57,7 @@ export function listAuditEvents(db: DatabaseSync, limit = 100): AuditEventRecord
 
     const ch = String(row.channel);
     const channel: AuditChannel =
-      ch === 'web' || ch === 'whatsapp' || ch === 'cli' ? ch : 'system';
+      ch === 'web' || ch === 'whatsapp' || ch === 'telegram' || ch === 'cli' ? ch : 'system';
 
     return {
       id: Number(row.id),

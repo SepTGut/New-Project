@@ -390,3 +390,112 @@ function opnameInspectIds() {
     });
   });
 }
+
+/**
+ * Checks whether both Main-Interface and Log-Interface have zero non-empty
+ * data rows at or below DATA_START_ROW (row 6).
+ *
+ * @return {{clean: boolean, mainRows: number, logRows: number}}
+ */
+function checkSheetsCleanForIdReset_() {
+  var mainBlock = readDataBlock_(getMainSheet_());
+  var logBlock = readDataBlock_(getLogSheet_());
+
+  var mainRows = 0;
+  for (var i = 0; i < mainBlock.length; i++) {
+    if (!isEmptyRowEntirely_(mainBlock[i])) mainRows++;
+  }
+
+  var logRows = 0;
+  for (var j = 0; j < logBlock.length; j++) {
+    if (!isEmptyRowEntirely_(logBlock[j])) logRows++;
+  }
+
+  return {
+    clean: mainRows === 0 && logRows === 0,
+    mainRows: mainRows,
+    logRows: logRows
+  };
+}
+
+/**
+ * Resets the monotonic Id counter back to -1 so the next newly created item
+ * starts at "00000". Strictly refuses unless BOTH Main-Interface and
+ * Log-Interface are completely empty from row 6 downwards.
+ *
+ * @return {Object} result envelope
+ */
+function opnameResetIdCounter() {
+  return guarded_('opnameResetIdCounter', function () {
+    return withLock_(function () {
+      var check = checkSheetsCleanForIdReset_();
+      if (!check.clean) {
+        var details = [];
+        if (check.mainRows > 0) details.push(SHEET_MAIN + ': ' + check.mainRows + ' baris');
+        if (check.logRows > 0) details.push(SHEET_LOG + ': ' + check.logRows + ' baris');
+        return failResult_(
+          'SHEET_NOT_CLEAN',
+          'Counter Id hanya bisa direset saat sheet bersih (kosong dari baris ' +
+            DATA_START_ROW + ' ke bawah). Data tersisa — ' + details.join(', ') +
+            '. Kosongkan baris data di kedua sheet terlebih dahulu.'
+        );
+      }
+
+      var prev = readIdCounter_();
+      writeIdCounter_(-1);
+
+      if (typeof clearPendingEdit_ === 'function') clearPendingEdit_();
+      if (typeof clearAllPendingCreations_ === 'function') clearAllPendingCreations_();
+
+      var nextId = padId_(ID_MIN);
+      return okResult_({
+        reset: true,
+        previousCounter: prev < 0 ? '' : padId_(prev),
+        nextId: nextId,
+        remaining: remainingIdCapacity_(),
+        message: 'Counter Id berhasil direset. Id berikutnya akan dimulai dari ' + nextId + '.'
+      });
+    });
+  });
+}
+
+/**
+ * Menu action: resets the Id counter to 00000 after verifying both sheets are
+ * clean and receiving explicit operator confirmation.
+ *
+ * @return {Object} result envelope
+ */
+function opnameResetIdCounterPrompt() {
+  return guarded_('opnameResetIdCounterPrompt', function () {
+    var check = checkSheetsCleanForIdReset_();
+    if (!check.clean) {
+      var details = [];
+      if (check.mainRows > 0) details.push('• ' + SHEET_MAIN + ': ' + check.mainRows + ' baris');
+      if (check.logRows > 0) details.push('• ' + SHEET_LOG + ': ' + check.logRows + ' baris');
+      var blockedMsg =
+        'Counter Id tidak dapat direset karena masih ada data di baris ' + DATA_START_ROW + '+:\n\n' +
+        details.join('\n') +
+        '\n\nKosongkan seluruh baris data di kedua sheet terlebih dahulu.';
+      alertUser_('Reset Counter Id Ditolak', blockedMsg);
+      return failResult_('SHEET_NOT_CLEAN', blockedMsg);
+    }
+
+    var prev = readIdCounter_();
+    var nextId = padId_(ID_MIN);
+    var proceed = confirmUser_(
+      'Reset Counter Id',
+      'Reset counter Id ke awal (' + nextId + ')?\n\n' +
+      'Id terakhir tercatat: ' + (prev < 0 ? '(belum ada)' : padId_(prev)) + '\n' +
+      'Id berikutnya akan dimulai dari: ' + nextId
+    );
+    if (!proceed) return failResult_('CANCELLED', 'Dibatalkan.');
+
+    var result = opnameResetIdCounter();
+    if (result.success) {
+      alertUser_('Reset Counter Id ✅', result.data.message);
+    } else {
+      alertUser_('Gagal', result.error.message);
+    }
+    return result;
+  });
+}

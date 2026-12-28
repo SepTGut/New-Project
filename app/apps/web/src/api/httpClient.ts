@@ -74,16 +74,72 @@ export interface AuditEventItem {
 }
 
 export interface WahaBotStatusData {
+  enabled?: boolean | undefined;
   name: string;
   status: string;
   me?: { id?: string; pushName?: string } | null;
+}
+
+export interface TelegramStatusData {
+  enabled: boolean;
+  mode: 'polling' | 'webhook';
+  ok: boolean;
+  bot: {
+    id: number;
+    username: string | null;
+    firstName: string;
+  } | null;
+  webhookUrl: string | null;
+  pendingUpdateCount?: number | undefined;
+  error?: string | undefined;
+  source?: 'admin_db' | 'env' | undefined;
+  hasToken?: boolean | undefined;
+  maskedToken?: string | null | undefined;
+  allowGroups?: boolean | undefined;
+  miniAppUrl?: string | null | undefined;
+  updatedAt?: string | null | undefined;
+  updatedBy?: string | null | undefined;
+}
+
+export interface TelegramConfigSaveResult {
+  status: TelegramStatusData;
+  botReloaded: boolean;
+  botReloadError?: string | undefined;
+}
+
+export interface TelegramConfigResetResult extends TelegramConfigSaveResult {
+  reset: boolean;
+}
+
+export interface TelegramBindingItem {
+  telegramUserId: string;
+  username: string | null;
+  displayName: string | null;
+  operatorName: string;
+  role: AppRole;
+  allowOpname: boolean;
+  allowWpl: boolean;
+  active: boolean;
+  boundBy: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PendingTelegramUserItem {
+  telegramUserId: string;
+  chatId: string;
+  username: string | null;
+  displayName: string | null;
+  seenAt: string;
+  updatedAt: string;
 }
 
 export interface DeepHealthData {
   sqlite: { ok: boolean };
   opname: { ok: boolean; data?: unknown; error?: { code?: string; message?: string } | null };
   wpl: { ok: boolean; data?: unknown; error?: { code?: string; message?: string } | null };
-  waha: { ok: boolean; status: string; me?: { id?: string; pushName?: string } | null };
+  waha: { enabled?: boolean; ok: boolean; status: string; me?: { id?: string; pushName?: string } | null };
+  telegram?: TelegramStatusData | undefined;
 }
 
 function makeClientErrorEnvelope(code: 'OFFLINE' | 'TIMEOUT' | 'INTERNAL_ERROR', message: string): ApiEnvelope<never> {
@@ -218,6 +274,17 @@ export class ApiHttpClient {
       body: { username, password },
       skipAuthRefresh: true
     });
+  }
+
+  loginWithTelegramWebApp(initData: string) {
+    return this.request<{ user: PublicUser; accessToken: string }>(
+      'POST',
+      '/api/auth/telegram-webapp',
+      {
+        body: { initData },
+        skipAuthRefresh: true
+      }
+    );
   }
 
   logout() {
@@ -408,6 +475,95 @@ export class ApiHttpClient {
     return this.request<{ restarted: boolean; status?: string }>('POST', '/api/admin/bot/reset-session', {
       body: {}
     });
+  }
+
+  getTelegramStatus() {
+    return this.request<TelegramStatusData>('GET', '/api/admin/telegram/status');
+  }
+
+  updateTelegramConfig(input: {
+    enabled: boolean;
+    botToken?: string;
+    allowGroups?: boolean;
+    miniAppUrl?: string;
+  }) {
+    return this.request<TelegramConfigSaveResult>('PUT', '/api/admin/telegram/config', {
+      body: input
+    });
+  }
+
+  resetTelegramConfig() {
+    return this.request<TelegramConfigResetResult>('DELETE', '/api/admin/telegram/config');
+  }
+
+  listTelegramBindings() {
+    return this.request<TelegramBindingItem[]>('GET', '/api/admin/telegram/bindings');
+  }
+
+  upsertTelegramBinding(input: {
+    telegramUserId: string;
+    operatorName: string;
+    role: AppRole;
+    allowOpname: boolean;
+    allowWpl: boolean;
+    active: boolean;
+    username?: string | null;
+    displayName?: string | null;
+  }) {
+    return this.request<TelegramBindingItem>('POST', '/api/admin/telegram/bindings', {
+      body: input
+    });
+  }
+
+  updateTelegramBinding(
+    telegramUserId: string,
+    patch: Partial<{
+      operatorName: string;
+      role: AppRole;
+      allowOpname: boolean;
+      allowWpl: boolean;
+      active: boolean;
+    }>
+  ) {
+    return this.request<TelegramBindingItem>(
+      'PATCH',
+      `/api/admin/telegram/bindings/${encodeURIComponent(telegramUserId)}`,
+      { body: patch }
+    );
+  }
+
+  deleteTelegramBinding(telegramUserId: string) {
+    return this.request<{ deleted: boolean; telegramUserId: string }>(
+      'DELETE',
+      `/api/admin/telegram/bindings/${encodeURIComponent(telegramUserId)}`
+    );
+  }
+
+  listPendingTelegramUsers() {
+    return this.request<PendingTelegramUserItem[]>('GET', '/api/admin/telegram/pending');
+  }
+
+  approvePendingTelegramUser(
+    telegramUserId: string,
+    input: {
+      operatorName?: string;
+      role: AppRole;
+      allowOpname: boolean;
+      allowWpl: boolean;
+    }
+  ) {
+    return this.request<TelegramBindingItem>(
+      'POST',
+      `/api/admin/telegram/pending/${encodeURIComponent(telegramUserId)}/approve`,
+      { body: input }
+    );
+  }
+
+  dismissPendingTelegramUser(telegramUserId: string) {
+    return this.request<{ deleted: boolean; telegramUserId: string }>(
+      'DELETE',
+      `/api/admin/telegram/pending/${encodeURIComponent(telegramUserId)}`
+    );
   }
 
   getDeepHealth() {

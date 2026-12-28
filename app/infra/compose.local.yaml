@@ -10,10 +10,9 @@
 
 services:
   web:
-    # Hanya dibuka di komputer ini sendiri (loopback), tidak ke jaringan publik.
-    # waha, api, dan bot tetap 100% tertutup di jaringan internal.
+    # Dibuka untuk loopback / WSL2 Podman relay ke localhost:8080; waha, api, bot tetap tertutup.
     ports:
-      - "127.0.0.1:8080:8080"
+      - "8080:8080"
 
   cloudflared:
     # Nonaktifkan tunnel ber-domain secara default agar tidak error saat CLOUDFLARED_TOKEN kosong.

@@ -1,6 +1,6 @@
 # Master Plan Implementasi — `app/` (`wabot` + Web/Mobile PWA Companion)
 
-> **Fase Saat Ini:** `Phase 0–7 Selesai & Terverifikasi ✅` · **Langkah Operator Host:** Setup Windows Docker/Podman tanpa domain via [`set-up.md`](set-up.md), atau deploy produksi Linux/Cloudflare via [`docs/06-runbook.md`](docs/06-runbook.md)  
+> **Fase Saat Ini:** `Phase 0–8 Selesai & Terverifikasi ✅` · **Langkah Operator Host:** Setup Windows Docker/Podman tanpa domain via [`set-up.md`](set-up.md), atau deploy produksi Linux/Cloudflare via [`docs/06-runbook.md`](docs/06-runbook.md)  
 > **Target Integrasi:** Backend GAS [`Opname/`](../Opname/README.md) (`1Eokj-PrYT1tXshQznLV4Qpc6PMEpnfqkfXG-RFk99ZIvfwENGG0SEkg9`) dan [`WPL/`](../WPL/apps-script/README.md) (`1siIruRfNeCskJer3x0AC9Rq6RAaiVSmpXPS7IfUE2bQjh3DcUEtUURIh`)  
 > **Dokumen Pendukung:** [`set-up.md`](set-up.md) · [`IMPLEMENTATION_GUIDE.md`](IMPLEMENTATION_GUIDE.md) · [`01-architecture.md`](docs/01-architecture.md) · [`02-gas-integration-contract.md`](docs/02-gas-integration-contract.md) · [`03-wabot-spec.md`](docs/03-wabot-spec.md) · [`04-web-companion-spec.md`](docs/04-web-companion-spec.md) · [`05-security-and-deployment.md`](docs/05-security-and-deployment.md) · [`06-runbook.md`](docs/06-runbook.md) · [`07-windows-beginner-setup.md`](docs/07-windows-beginner-setup.md) · [`08-phase7-print-card-and-faq.md`](docs/08-phase7-print-card-and-faq.md)
 
@@ -8,7 +8,7 @@
 
 ## Ringkasan Eksekutif Rencana
 
-Implementasi `app/` telah diselesaikan dalam **7 fase berurutan** agar setiap lapisan dapat diuji secara terpisah sebelum digabungkan:
+Implementasi `app/` telah diselesaikan dalam **8 fase berurutan** agar setiap lapisan dapat diuji secara terpisah sebelum digabungkan:
 
 1. **Phase 0 (Decision Gate):** Mengunci 5 keputusan operasional (termasuk runtime **rootless Podman** + nomor khusus + **WAHA `GOWS`**).
 2. **Phase 1 (GAS Webhook Bridges):** Menambahkan adaptor `Webhook.gs` tipis dan bertanda tangan HMAC ke proyek Apps Script `Opname` dan `WPL`, lalu men-deploy keduanya sebagai GAS Web App tanpa mengganggu operasional Google Sheets yang sudah berjalan.
@@ -16,7 +16,9 @@ Implementasi `app/` telah diselesaikan dalam **7 fase berurutan** agar setiap la
 4. **Phase 3 (Unified BFF API — `apps/api`):** Membangun gateway Fastify + SQLite untuk autentikasi JWT + RBAC, *binding* nomor WhatsApp ke identitas operator, proxy admin ke internal WAHA API (pairing QR/code & status sesi), serta proxy aman ke kedua GAS.
 5. **Phase 4 (WhatsApp Gateway `waha` + Bot Worker `apps/bot`):** Menjalankan kontainer `devlikeapro/waha` (`GOWS`) secara internal dan membangun `apps/bot` dengan `WhatsAppTransport`, penerima signed webhook + `X-Api-Key`, resolusi LID, router non-trapping, modul Stock Opname (termasuk pipeline foto barcode/OCR), modul WPL (baru/lanjut/rekap/volume→%), dan view murni yang dapat di-snapshot test.
 6. **Phase 5 (Web & Mobile PWA — `apps/web`):** Membangun antarmuka Vue 3 + TS (*Warm Stone & Ivory*) dengan Service Worker offline-first, IndexedDB Outbox, scanner kamera barcode, kalkulator volume WPL, panel Admin pairing WA, dan modal About PKL.
+7. **Phase 6 (Security Audit & Packaging):** Audit S1–S11, Playwright E2E, Compose Docker/Podman, Quadlet systemd, & Runbook produksi.
 8. **Phase 7 (A4 Print Cards & Dual-Engine FAQ):** Menambahkan Kartu Material A4 (`4/A4` Code128B pure TS di PWA `/opname/print` dan GAS `PrintCard.gs`) serta Dual-Engine FAQ + Tracker Pengadaan (`!faq` non-destruktif di bot & `/faq` di PWA).
+9. **Phase 8 (Dual-Channel Telegram Bot, Rich Menus & Optional Mini Apps):** Menambahkan channel **Telegram Bot (`@BotFather`)** dengan `TelegramTransport` (`polling` & `webhook`), sub-menu inline bertingkat (`menu:stock`, `menu:wpl`, `menu:faq`), **Panel Kontrol Admin** di bot (`/admin`, approval pending 1-ketuk, kelola operator TG/WA, audit log), pengaturan **Token Bot & Mini App URL secara *live* dari Admin Web (`/admin`)** (`004_bot_runtime_config.sql` terenkripsi AES-256-GCM + hot-reload `POST /internal/telegram/reload` tanpa restart), serta dukungan opsional **Telegram Mini Apps** (`/app`, tombol menu `Buka App`, auto-login `initData` HMAC-SHA256) dengan WAHA tetap opsional via `COMPOSE_PROFILES`.
 
 ---
 
@@ -37,7 +39,9 @@ Phase 0 (Decision Gate — D0.1..D0.5 Terkunci)
            │
            ├──▶ Phase 6 (Security Audit S1–S11 + E2E + Rootless Podman/Cloudflared)
            │
-           └──▶ Phase 7 (A4 Material Print Cards + Dual-Engine FAQ !faq & /faq)
+           ├──▶ Phase 7 (A4 Material Print Cards + Dual-Engine FAQ !faq & /faq)
+           │
+           └──▶ Phase 8 (Dual-Channel Telegram Bot + Optional WAHA Compose Profile)
 ```
 
 ---
@@ -241,6 +245,32 @@ Status keputusan pra-implementasi untuk menjalankan `app/`:
 
 ---
 
+## Phase 8 — Dual-Channel Telegram Bot Integration *(Selesai & Terverifikasi ✅)*
+
+> **Tujuan:** Memungkinkan bot operasional berjalan melalui **WhatsApp (`waha` GOWS)**, **Telegram (`@BotFather`)**, atau **keduanya secara bersamaan** tanpa menduplikasi logika router/wizard dan tanpa memaksa operator menyalakan WAHA saat memilih Telegram saja.
+
+### Ruang Lingkup Pekerjaan
+1. **`@app/shared` (`env.ts`, `types/common.ts`):**
+   - Menambahkan `BOT_CHANNELS = ['whatsapp', 'telegram']`, `MUTATION_SOURCES = ['whatsapp', 'telegram', 'web']`, serta `telegramBindingSchema` / `BotOperatorBinding`.
+   - Menambahkan validasi conditional Zod untuk `WA_ENABLED`, `TELEGRAM_ENABLED`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_MODE` (`polling` | `webhook`), `TELEGRAM_WEBHOOK_URL`, `TELEGRAM_WEBHOOK_SECRET`, dan `TELEGRAM_ALLOW_GROUPS` (wajib minimal satu channel aktif).
+2. **`apps/api` (`003_telegram_integration.sql`, `telegramBindingRepo.ts`, `telegramAdminClient.ts`, `routes/admin.ts`, `routes/internalBot.ts`):**
+   - Migrasi SQLite `003` menambahkan `telegram_bindings`, `telegram_pending_users`, dan dukungan `channel = 'telegram'` di `audit_events`.
+   - Endpoint Admin baru: `GET /api/admin/telegram/status`, `GET/POST/PATCH/DELETE /api/admin/telegram/bindings`, dan `GET/POST/DELETE /api/admin/telegram/pending` (persetujuan 1-klik `/start`).
+   - Penanganan `WA_ENABLED=false` secara anggun pada endpoint admin WAHA tanpa error 500.
+3. **`apps/bot` (`BotTransport`, `transport/telegram/`, `views/keyboards.ts`, `router/commandRouter.ts`):**
+   - Refactor `WhatsAppTransport` menjadi `BotTransport` (tetap menyediakan alias kompatibel) dengan dukungan multi-transport (`transports: Partial<Record<BotChannel, BotTransport>>`).
+   - Implementasi `TelegramTransport` (`client.ts`, `parser.ts`, `poller.ts`, `webhook.ts`) termasuk endpoint `POST /webhook/telegram` dengan verifikasi header `X-Telegram-Bot-Api-Secret-Token` (disensor di log Pino) dan *inline keyboard* (`views/keyboards.ts`).
+   - `CommandRouter` menerima perintah `!cmd` maupun `/cmd` (termasuk `/menu@Bot` dan `/start`).
+4. **`apps/web` (`AdminView.vue`) & `infra/` (`compose.yaml`, `compose.local.yaml`, `nginx.conf`, `init-env.ps1`, `run-demo.ps1`):**
+   - Panel **Telegram Bot & Binding Operator Telegram** di `/admin` (status bot, antrean `/start` dengan tombol **Setujui / Abaikan**, formulir tambah manual, serta tabel binding aktif).
+   - Service `waha` dipindahkan ke `profiles: ["waha"]` di `compose.yaml`, `nginx.conf` meneruskan `/webhook/telegram`, `compose.local.yaml` membuka `8080:8080` untuk loopback/WSL2 Podman relay, serta `init-env.ps1` / `run-demo.ps1` mendukung pemilihan `-Channels whatsapp|telegram|both`.
+
+### Exit Criteria & Verifikasi Phase 8 *(Selesai & Terverifikasi ✅)*
+- ✅ **99 / 99** tes Vitest monorepo lulus (`@app/shared`: 39, `apps/api`: 25, `apps/bot`: 20 termasuk `telegram-transport.test.ts`, `apps/web`: 15).
+- ✅ Mode `WA_ENABLED=false` + `TELEGRAM_ENABLED=true` terverifikasi berjalan tanpa memblokir startup API maupun admin panel.
+
+---
+
 ## Ringkasan Tugas Manual User per Fase
 
 | Fase | Aksi yang Hanya Bisa Dilakukan Pemilik Akun / Admin |
@@ -251,3 +281,4 @@ Status keputusan pra-implementasi untuk menjalankan `app/`:
 | **Phase 4** | Scan QR / masukkan Pairing Code dari halaman **Web Admin ▸ WhatsApp Bot** (`/admin`, di-proxy ke WAHA) menggunakan HP bot bernomor khusus (`WHATSAPP_START_SESSION=default` & `WHATSAPP_RESTART_ALL_SESSIONS=true` otomatis menyambung ulang setelah PC restart), lalu daftarkan nomor HP petugas gudang & teknisi. |
 | **Phase 6** | Windows tanpa domain: ikuti [`set-up.md`](set-up.md) (`--env-file infra/.env` + `infra/compose.local.yaml`, opsional Quick Tunnel). Server Linux + domain: ikuti [`docs/06-runbook.md`](docs/06-runbook.md) (`enable-linger`, `infra/compose.yaml` / `infra/quadlet/`, `CLOUDFLARED_TOKEN`, jadwal backup `app.db`). |
 | **Phase 7** | `Opname/` sudah di-push via `clasp push --force` (27 file). Impor data pengadaan `faq.xlsx` melalui upload CSV di `/admin` atau `importFaqXlsx.js`. |
+| **Phase 8** | Pilih channel saat menjalankan `init-env.ps1` (`whatsapp`, `telegram`, atau `both`). Jika memakai Telegram, buat bot di `@BotFather`, isi `TELEGRAM_BOT_TOKEN`, lalu kirim `/start` ke bot dan setujui 1-klik di `/admin` → **Binding Operator Telegram**. |

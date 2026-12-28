@@ -12,13 +12,13 @@ Aplikasi [`Opname/`](../../Opname/README.md) dan [`WPL/`](../../WPL/README.md) t
 `app/` berfungsi sebagai **antarmuka lapangan cepat** (WhatsApp Bot & PWA Mobile/Desktop) di atas kedua GAS tersebut tanpa mengulang empat kesalahan fatal sistem lama (`BLUEPRINT.md` §1 & §4):
 
 1. **Pemisahan Proses (*Process Isolation*) di Rootless Podman:**
-   - Gateway protokol WhatsApp diserahkan ke kontainer **`waha`** (`devlikeapro/waha`, engine `GOWS`), terpisah dari **`apps/bot`** (state machine, wizard, Barcode/OCR), **`apps/api`** (HTTP auth + SQLite), dan **`apps/web`** (aset statis PWA Nginx).
-   - Tidak ada pembacaan sinkron XLSX (`XLSX.readFile`) yang pernah memblokir *event loop* WhatsApp seperti di sistem lama.
+   - Gateway protokol pesan diserahkan ke kontainer opsional **`waha`** (`devlikeapro/waha`, engine `GOWS`, aktif via `COMPOSE_PROFILES=waha` bila `WA_ENABLED=true`) dan/atau modul **Telegram Bot (`@BotFather`)**, terpisah dari **`apps/bot`** (router, wizard, Barcode/OCR), **`apps/api`** (HTTP auth + SQLite), dan **`apps/web`** (aset statis PWA Nginx).
+   - Tidak ada pembacaan sinkron XLSX (`XLSX.readFile`) yang pernah memblokir *event loop* bot seperti di sistem lama.
 2. **Tidak Ada Dua Penulis ke Satu Excel Lokal:**
    - Semua penulisan data operasional **langsung** memanggil GAS melalui `LockService.getScriptLock()` ke spreadsheet `OpName` (`Opname/`) dan `WaBot` (`WPL/`).
    - Tidak ada file `laporan-progress.xlsx` sebagai basis data bersama (`D1` tereliminasi total).
-3. **Satu Sumber Identitas & Otorisasi Nomor WhatsApp:**
-   - *Binding* nomor WhatsApp (`phone_e164` & `lid`) dikelola di database SQLite milik `apps/api` — tidak disimpan di sheet User yang dapat terhapus oleh `setupUsersSheet()` (`B3`, `B4`).
+3. **Satu Sumber Identitas & Otorisasi Bot (WhatsApp & Telegram):**
+   - *Binding* operator WhatsApp (`phone_bindings` + `lid_mappings`) maupun Telegram (`telegram_bindings` + `telegram_pending_users`) dikelola di database SQLite milik `apps/api` — tidak disimpan di sheet User yang dapat terhapus oleh `setupUsersSheet()` (`B3`, `B4`).
 4. **Satu Adaptor & Satu Model Kanonik (`packages/shared`):**
    - Antarmuka Web dan Bot memakai DTO kanonik yang sama sehingga tidak ada lagi "empat bentuk item berbeda" (`BLUEPRINT.md` §5.1).
 
@@ -29,16 +29,18 @@ Aplikasi [`Opname/`](../../Opname/README.md) dan [`WPL/`](../../WPL/README.md) t
 ```mermaid
 flowchart TD
     WA["Petugas Gudang & Teknisi<br/>WhatsApp (HP)"]
+    TG["Petugas Gudang & Teknisi<br/>Telegram Bot (@BotFather)"]
     PWA["Petugas & Koordinator<br/>Web / Mobile PWA<br/>(Service Worker + IndexedDB)"]
     SHEET_USER["Admin / Operator Sheet<br/>Google Sheets Langsung<br/>(Dialog Modal + onEdit)"]
 
     CF["Cloudflare Tunnel<br/>(cloudflared)"]
     WEB["apps/web<br/>Nginx unprivileged + Vue 3 PWA"]
     API["apps/api<br/>Fastify BFF + Auth JWT + SQLite<br/>(:4000 internal)"]
-    BOT["apps/bot<br/>Router · Wizard · ZXing/Sharp/OCR<br/>WhatsAppTransport (:4100 internal)"]
-    WAHA["waha (devlikeapro/waha)<br/>Engine: GOWS · :3000 internal<br/>(0 port publik)"]
+    BOT["apps/bot<br/>Router · Wizard · ZXing/Sharp/OCR<br/>BotTransport (WAHA & Telegram) (:4100 internal)"]
+    WAHA["waha (profile: waha, opsional)<br/>Engine: GOWS · :3000 internal<br/>(0 port publik)"]
+    TG_API["Telegram Bot API<br/>(polling outbound / HTTPS webhook)"]
 
-    DB[("SQLite app.db<br/>users · refresh_tokens<br/>phone_bindings · lid_mappings<br/>audit_events")]
+    DB[("SQLite app.db<br/>users · refresh_tokens<br/>phone_bindings · lid_mappings<br/>telegram_bindings · telegram_pending_users<br/>bot_runtime_config · faq_sop_items · procurement_items · audit_events")]
     AUTH[("Volume waha_sessions/<br/>Sesi WhatsApp WAHA<br/>(gitignored)")]
 
     GAS_OPN["Opname GAS Web App<br/>Webhook.gs (HMAC-SHA256)<br/>Script ID: 1Eokj-Pr..."]
@@ -52,8 +54,11 @@ flowchart TD
     PWA -->|HTTPS| CF
     CF --> WEB
     WEB -->|/api/* proxy| API
+    WEB -->|/webhook/telegram| BOT
     WA <-->|WhatsApp WebSocket| WAHA
+    TG <-->|Telegram HTTPS| TG_API
     WAHA <-->|Webhook HMAC & REST X-Api-Key| BOT
+    TG_API <-->|getUpdates polling / Webhook| BOT
     API <-->|Proxy Pairing/Status X-Api-Key| WAHA
     BOT <-->|IPC Internal Ber-Secret<br/>& Identity / GAS Bridge| API
 
@@ -95,10 +100,10 @@ Agar tidak pernah terjadi split-brain data, setiap entitas hanya memiliki **satu
 | **Master Titik Lokasi WPL (1.050+ titik)** | Google Sheet Eksternal milik User/Operator | Tab `Master` di sheet `WaBot` (disync via `svcSyncMaster`) | `app/` hanya membaca `Master` dari WPL GAS atau memicu `wpl.master.sync` (khusus Admin). |
 | **Daftar Pekerjaan Terbuka (`WI-0001..`)** | Sheet `WaBot` → tab tersembunyi `_Pekerjaan` | — | Diperbarui otomatis oleh `svcSubmitReport`. |
 | **Laporan Progres Harian** | Sheet `WaBot` → tab `Laporan` (17 kolom, col G `Workshop`) | — | *Append-only*, dilengkapi `Progres` numerik `0–100`. |
-| **Jejak Audit & Hash Foto WPL** | Sheet `WaBot` → tab tersembunyi `_Audit` | — | Menyimpan `Txn ID`, `Source` (`whatsapp`/`web`/`dialog`/`manual`), dan `Foto Mulai/Selesai SHA256`. |
+| **Jejak Audit & Hash Foto WPL** | Sheet `WaBot` → tab tersembunyi `_Audit` | — | Menyimpan `Txn ID`, `Source` (`whatsapp`/`telegram`/`web`/`dialog`/`manual`), dan `Foto Mulai/Selesai SHA256`. |
 | **Foto Bukti Kerja WPL** | Google Drive folder `WPL-Foto-Laporan` | — | Wajib diverifikasi read-back SHA-256 (`Photos.gs` WPL). |
-| **Daftar Operator (`Astatus ✅`)** | Sheet `WaBot` → tab `Operator` | `phone_bindings.operator_name` di SQLite | Menentukan penandaan otomatis `✅` di sheet `Laporan`. |
-| **Akun Web, Sesi JWT, Binding Nomor WA, Map LID** | SQLite `app.db` (`apps/api`) | — | Tidak pernah ditaruh di Google Sheets agar bebas dari modifikasi tak sengaja di editor sheet. |
+| **Daftar Operator (`Astatus ✅`)** | Sheet `WaBot` → tab `Operator` | `phone_bindings.operator_name` & `telegram_bindings.operator_name` di SQLite | Menentukan penandaan otomatis `✅` di sheet `Laporan`. |
+| **Akun Web, JWT, Binding WA & Telegram, Konfigurasi Runtime Bot, Map LID, FAQ** | SQLite `app.db` (`apps/api`) | — | Migrasi `001`–`004` (`users`, `phone_bindings`, `lid_mappings`, `telegram_bindings`, `telegram_pending_users`, `bot_runtime_config` terenkripsi AES-256-GCM untuk token & Mini App URL Telegram dari `/admin`, `faq_sop_items`, `procurement_items`, `audit_events`). |
 | **Antrean Submit Offline Browser** | IndexedDB per perangkat (`apps/web`) | — | Bersifat sementara sampai ter-replay sukses (atau terkonfirmasi duplikat aman `DUPLICATE_*`). |
 | **Sesi Autentikasi WhatsApp** | Volume `waha_sessions/` (`waha`) | — | Hanya dibaca & ditulis oleh kontainer `waha`; dikelola secara aman via Web Admin proxy di `apps/api`. |
 
@@ -113,7 +118,9 @@ Seluruh `apps/api`, `apps/bot`, dan `apps/web` mengimpor tipe ini dari `@app/sha
 
 export type AppRole = 'admin' | 'gudang' | 'teknisi' | 'viewer';
 
-export type MutationSource = 'whatsapp' | 'web';
+export type BotChannel = 'whatsapp' | 'telegram';
+
+export type MutationSource = 'whatsapp' | 'telegram' | 'web';
 
 export type ApiErrorCode =
   | 'UNAUTHORIZED'
@@ -151,6 +158,23 @@ export interface OperatorBinding {
   allowOpname: boolean;
   allowWpl: boolean;
   active: boolean;
+}
+
+export interface TelegramBinding {
+  telegramUserId: string;   // angka 4-20 digit
+  username?: string | null;
+  displayName?: string | null;
+  operatorName: string;
+  role: AppRole;
+  allowOpname: boolean;
+  allowWpl: boolean;
+  active: boolean;
+}
+
+export interface BotOperatorBinding extends OperatorBinding {
+  channel?: BotChannel;
+  telegramUserId?: string;
+  telegramUsername?: string | null;
 }
 ```
 
@@ -251,7 +275,7 @@ export interface WplReportInput {
   jobStatus: WplJobStatus;
   fotoMulai?: string;       // base64 data URL JPEG terkompresi
   fotoSelesai?: string;     // base64 data URL JPEG terkompresi
-  source: MutationSource;   // 'whatsapp' | 'web'
+  source: MutationSource;   // 'whatsapp' | 'telegram' | 'web'
 }
 
 export interface WplBuildingRekap {
@@ -353,24 +377,25 @@ app/
 │   │   ├── package.json
 │   │   └── src/
 │   │       ├── server.ts
-│   │       ├── db/migrations/          # 001_init.sql (users, tokens, phone_bindings, lid, audit)
+│   │       ├── db/migrations/          # 001_init.sql, 002_faq_and_procurement.sql, 003_telegram_integration.sql
 │   │       ├── modules/auth/           # login, refresh, argon2id, jwt
 │   │       ├── modules/gas/            # bridge ke Opname & WPL + idempotency cache
-│   │       ├── modules/bot-bridge/     # internal IPC + proxy status/QR ke WAHA REST API
-│   │       └── routes/                 # /api/opname, /api/wpl, /api/admin, /internal/bot
+│   │       ├── modules/bot-bridge/     # internal IPC, wahaClient.ts, telegramAdminClient.ts
+│   │       └── routes/                 # /api/opname, /api/wpl, /api/faq, /api/admin, /internal/bot
 │   ├── bot/
 │   │   ├── Containerfile
 │   │   ├── package.json
 │   │   └── src/
-│   │       ├── main.ts                 # dns.setDefaultResultOrder('ipv4first') + server webhook
+│   │       ├── main.ts                 # dns.setDefaultResultOrder('ipv4first') + WAHA/Telegram startup
 │   │       ├── transport/
-│   │       │   ├── interface.ts        # WhatsAppTransport (siap WAHA sekarang / Meta Cloud API nanti)
-│   │       │   └── waha/               # webhook.ts (HMAC), client.ts (X-Api-Key), lidResolver.ts
-│   │       ├── router/                 # commandRouter.ts (global escapes first)
+│   │       │   ├── interface.ts        # BotTransport (+ alias WhatsAppTransport) & buildBotTxnId()
+│   │       │   ├── waha/               # webhook.ts (HMAC), client.ts (X-Api-Key), lidResolver.ts
+│   │       │   └── telegram/           # client.ts, parser.ts, poller.ts, webhook.ts
+│   │       ├── router/                 # commandRouter.ts (global escapes first, !cmd & /cmd)
 │   │       ├── session/                # wizardStore.ts (persisten + TTL 15m)
 │   │       ├── modules/stock/          # opnameFlow.ts, barcodePipeline.ts (ZXing+Sharp+OCR)
 │   │       ├── modules/wpl/            # wplLaporFlow.ts, wplLanjutFlow.ts, wplRekapFlow.ts
-│   │       └── views/                  # opnameView.ts, wplView.ts, menuView.ts (PURE functions)
+│   │       └── views/                  # opnameView.ts, wplView.ts, menuView.ts, faqView.ts, keyboards.ts
 │   └── web/
 │       ├── Containerfile
 │       ├── package.json

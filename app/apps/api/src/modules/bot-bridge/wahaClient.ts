@@ -318,3 +318,30 @@ export class HttpWahaClient implements WahaClient {
     }
   }
 }
+
+export class DisabledWahaClient implements WahaClient {
+  constructor(private readonly session = 'default') {}
+
+  async getStatus(): Promise<WahaSessionStatus> {
+    return {
+      name: this.session,
+      status: 'DISABLED'
+    };
+  }
+
+  async getQr(): Promise<WahaQrResult> {
+    throw new WahaHttpError(400, 'Channel WhatsApp (WAHA) sedang dinonaktifkan.');
+  }
+
+  async requestPairingCode(): Promise<{ code: string }> {
+    throw new WahaHttpError(400, 'Channel WhatsApp (WAHA) sedang dinonaktifkan.');
+  }
+
+  async resetSession(): Promise<{ restarted: boolean; status?: string | undefined }> {
+    throw new WahaHttpError(400, 'Channel WhatsApp (WAHA) sedang dinonaktifkan.');
+  }
+
+  async resolveLid(): Promise<string | null> {
+    return null;
+  }
+}

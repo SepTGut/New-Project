@@ -161,7 +161,7 @@ Dan saat gagal:
 | `wpl.jobs.list` | `svcGetPekerjaanList(onlyOpen)` | `{ onlyOpen?: boolean }` *(default `true`)* | `WplWorkItem[]` | `SIGNATURE_INVALID` |
 | `wpl.jobs.detail` | `svcGetPekerjaanDetail(idPekerjaan)` | `{ idPekerjaan: string }` | `{ pekerjaan: WplWorkItem, laporan: WplReportRow[] }` | `PEKERJAAN_UNKNOWN` |
 | `wpl.volume.calc` | `svcComputeVolumePercent(done, target)` | `{ done: number\|string, target: number\|string }` | `{ percent, done, target, rawRatio, clamped }` | `VOLUME_INVALID`, `TARGET_INVALID` |
-| `wpl.report.submit` | `svcSubmitReport(payload)` | `{ txnId, idPekerjaan?, user, astatus?, lokasi, pekerjaan?, tanggalMulai, tanggalSelesai?, progres, statusPerday, keterangan?, jobStatus, fotoMulai?, fotoSelesai?, source: "whatsapp"\|"web" }` | `{ idLaporan, idPekerjaan, row, no, tanggal, user, astatus, progres, fotoMulaiTersimpan, fotoSelesaiTersimpan, fotoMulaiUrl, fotoSelesaiUrl, fotoMulaiSha, fotoSelesaiSha, totalLaporan, warnings }` | `DUPLICATE_SUBMIT`, `USER_REQUIRED`, `STATUS_INVALID`, `JOB_STATUS_INVALID`, `ASTATUS_INVALID`, `LOKASI_REQUIRED`, `MASTER_EMPTY`, `LOKASI_UNKNOWN`, `PROGRES_REQUIRED`, `PROGRES_OUT_OF_RANGE`, `TANGGAL_MULAI_REQUIRED`, `WAKTU_TIDAK_VALID`, `PEKERJAAN_UNKNOWN`, `LOCK_TIMEOUT`, `PHOTO_*`, `DRIVE_UNAVAILABLE` |
+| `wpl.report.submit` | `svcSubmitReport(payload)` | `{ txnId, idPekerjaan?, user, astatus?, lokasi, pekerjaan?, tanggalMulai, tanggalSelesai?, progres, statusPerday, keterangan?, jobStatus, fotoMulai?, fotoSelesai?, source: "whatsapp"\|"telegram"\|"web" }` | `{ idLaporan, idPekerjaan, row, no, tanggal, user, astatus, progres, fotoMulaiTersimpan, fotoSelesaiTersimpan, fotoMulaiUrl, fotoSelesaiUrl, fotoMulaiSha, fotoSelesaiSha, totalLaporan, warnings }` | `DUPLICATE_SUBMIT`, `USER_REQUIRED`, `STATUS_INVALID`, `JOB_STATUS_INVALID`, `ASTATUS_INVALID`, `LOKASI_REQUIRED`, `MASTER_EMPTY`, `LOKASI_UNKNOWN`, `PROGRES_REQUIRED`, `PROGRES_OUT_OF_RANGE`, `TANGGAL_MULAI_REQUIRED`, `WAKTU_TIDAK_VALID`, `PEKERJAAN_UNKNOWN`, `LOCK_TIMEOUT`, `PHOTO_*`, `DRIVE_UNAVAILABLE` |
 | `wpl.report.recent` | `svcGetRecentReports(limit)` | `{ limit?: number }` *(default `50`)* | `WplReportRow[]` *(diperkaya `idPekerjaan`, `source`, `fotoMulaiSha`, `fotoSelesaiSha`, `inputAt`)* | `SIGNATURE_INVALID` |
 | `wpl.report.search` | `svcSearchLaporan(query, limit)` | `{ query: string, limit?: number }` | `WplReportRow[]` | `SIGNATURE_INVALID` |
 | `wpl.rekap` | `svcGetRekapGedung()` | `{}` | `WplBuildingRekap[]` | `SIGNATURE_INVALID` |
@@ -172,7 +172,7 @@ Dan saat gagal:
 
 Untuk menutup temuan `BLUEPRINT.md` `S4` dan §7.2 #2, `Webhook.gs` **wajib menolak** dengan error `ACTION_FORBIDDEN` untuk segala pemanggilan fungsi administrasi destruktif maupun pengujian:
 
-- **Opname (Hanya Menu Sheet):** `opnameSetup`, `opnameFormat`, `opnameRunTests`, `clean_sheets`, `setup_user_sheet`, `setup_log_sheet`, `opnameAbout`.
+- **Opname (Hanya Menu Sheet):** `opnameSetup`, `opnameFormat`, `opnameRunTests`, `opnamePrintCards`, `opname.print`, `opnameResetIdCounter`, `opnameResetIdCounterPrompt`, `opname.resetId`, `opnameBackfillIds`, `opnameInspectIds`, `opnameGenerateDummy`, `opnameRemoveDummy`, `opname.tests`, `opname.dummy`, `opname.clean`, `clean_sheets`, `setup_user_sheet`, `setup_log_sheet`, `opnameAbout`.
 - **WPL (Hanya Menu Sheet):** `wplSetup`, `wplFormatSheet`, `wplSeedDummyData`, `wplClearDummyData`, `wplRunTests`, `svcCreateMasterTemplate`.
 
 ---

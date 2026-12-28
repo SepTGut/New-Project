@@ -1,7 +1,11 @@
 import { OpnameGasClient, WplGasClient, parseApiEnv } from '@app/shared';
 import { buildApp } from './app.js';
 import { openDatabase } from './db/sqlite.js';
-import { HttpWahaClient } from './modules/bot-bridge/wahaClient.js';
+import {
+  DisabledTelegramAdminClient,
+  HttpTelegramAdminClient
+} from './modules/bot-bridge/telegramAdminClient.js';
+import { DisabledWahaClient, HttpWahaClient } from './modules/bot-bridge/wahaClient.js';
 
 async function main(): Promise<void> {
   const env = parseApiEnv();
@@ -17,18 +21,30 @@ async function main(): Promise<void> {
     secret: env.WPL_WEBHOOK_SECRET
   });
 
-  const wahaClient = new HttpWahaClient({
-    baseUrl: env.WAHA_BASE_URL,
-    apiKey: env.WAHA_API_KEY,
-    session: env.WAHA_SESSION
-  });
+  const wahaClient = env.WA_ENABLED
+    ? new HttpWahaClient({
+        baseUrl: env.WAHA_BASE_URL,
+        apiKey: env.WAHA_API_KEY,
+        session: env.WAHA_SESSION
+      })
+    : new DisabledWahaClient(env.WAHA_SESSION);
+
+  const telegramClient = env.TELEGRAM_ENABLED
+    ? new HttpTelegramAdminClient({
+        token: env.TELEGRAM_BOT_TOKEN,
+        mode: env.TELEGRAM_MODE,
+        webhookUrl: env.TELEGRAM_WEBHOOK_URL
+      })
+    : new DisabledTelegramAdminClient();
 
   const app = await buildApp({
     db,
     env,
     opnameClient,
     wplClient,
-    wahaClient
+    wahaClient,
+    waEnabled: env.WA_ENABLED,
+    telegramClient
   });
 
   let shuttingDown = false;

@@ -10,6 +10,7 @@ export interface AuthUser {
   allowOpname: boolean;
   allowWpl: boolean;
   isSharedKiosk: boolean;
+  telegramUserId?: string | undefined;
 }
 
 export interface RefreshTokenPayload {
@@ -60,7 +61,8 @@ export async function signAccessToken(
     role: user.role,
     allowOpname: user.allowOpname,
     allowWpl: user.allowWpl,
-    isSharedKiosk: user.isSharedKiosk
+    isSharedKiosk: user.isSharedKiosk,
+    ...(user.telegramUserId ? { telegramUserId: user.telegramUserId } : {})
   })
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject(String(user.id))
@@ -81,7 +83,11 @@ export async function verifyAccessToken(
 
     const id = Number(payload.sub);
     const role = typeof payload.role === 'string' ? payload.role : '';
-    if (!Number.isInteger(id) || id <= 0) return null;
+    const telegramUserId =
+      typeof payload.telegramUserId === 'string' && payload.telegramUserId.trim() !== ''
+        ? payload.telegramUserId.trim()
+        : undefined;
+    if (!Number.isInteger(id) || (telegramUserId ? id < 0 : id <= 0)) return null;
     if (!(APP_ROLES as readonly string[]).includes(role)) return null;
     if (typeof payload.username !== 'string' || typeof payload.displayName !== 'string') {
       return null;
@@ -94,7 +100,8 @@ export async function verifyAccessToken(
       role: role as AppRole,
       allowOpname: Boolean(payload.allowOpname),
       allowWpl: Boolean(payload.allowWpl),
-      isSharedKiosk: Boolean(payload.isSharedKiosk)
+      isSharedKiosk: Boolean(payload.isSharedKiosk),
+      ...(telegramUserId ? { telegramUserId } : {})
     };
   } catch {
     return null;

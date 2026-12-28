@@ -32,6 +32,7 @@ function onOpen() {
       .addSeparator()
       .addItem('🔢 Isi Id yang Kosong', 'opnameBackfillIds')
       .addItem('🔍 Status Id Item', 'opnameInspectIds')
+      .addItem('🔄 Reset Counter Id (00000)', 'opnameResetIdCounterPrompt')
       .addSeparator()
       .addItem('✨ Format & Rapikan Sheet', 'opnameFormat')
       .addItem('🔃 Urutkan Main-Interface', 'opnameSortMain')
@@ -45,11 +46,11 @@ function onOpen() {
       .addItem('📁 Cek Folder Foto', 'opnameShowPhotoFolder')
       .addItem('⌨️ Input Manual: Aktif/Nonaktif', 'opnameToggleManualEdit')
       .addSeparator()
-      .addItem('🎲 Buat Data Dummy', 'opnameGenerateDummyPrompt')
-      .addItem('🔍 Lihat Data Dummy', 'opnameInspectDummy')
-      .addItem('🗑️ Hapus Data Dummy', 'opnameRemoveDummyPrompt')
+      .addItem('🔴 𝗗𝗔𝗡𝗚𝗘𝗥 · 🎲 Buat Data Dummy', 'opnameGenerateDummyPrompt')
+      .addItem('🔴 𝗗𝗔𝗡𝗚𝗘𝗥 · 🔍 Lihat Data Dummy', 'opnameInspectDummy')
+      .addItem('🔴 𝗗𝗔𝗡𝗚𝗘𝗥 · 🗑️ Hapus Data Dummy', 'opnameRemoveDummyPrompt')
       .addSeparator()
-      .addItem('🧪 Jalankan Tes', 'opnameRunTests')
+      .addItem('🔴 𝗗𝗔𝗡𝗚𝗘𝗥 · 🧪 Jalankan Tes', 'opnameRunTests')
       .addSeparator()
       .addItem('ℹ️ Tentang Sistem & Developer', 'opnameAbout');
 

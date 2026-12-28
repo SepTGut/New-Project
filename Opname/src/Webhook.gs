@@ -39,6 +39,8 @@ var WEBHOOK_FORBIDDEN_OPNAME = Object.freeze({
   opnameRemoveDummyPrompt: true,
   opnameBackfillIds: true,
   opnameInspectIds: true,
+  opnameResetIdCounter: true,
+  opnameResetIdCounterPrompt: true,
   opnameSetManualEdit: true,
   opnameSetLogManualQty: true,
   opnameToggleManualEdit: true,
@@ -53,7 +55,8 @@ var WEBHOOK_FORBIDDEN_OPNAME = Object.freeze({
   'opname.tests': true,
   'opname.dummy': true,
   'opname.clean': true,
-  'opname.print': true
+  'opname.print': true,
+  'opname.resetId': true
 });
 
 /**

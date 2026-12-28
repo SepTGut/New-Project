@@ -1,10 +1,12 @@
 import dns from 'node:dns';
 dns.setDefaultResultOrder('ipv4first');
 
-import { parseBotEnv } from '@app/shared';
+import { BotChannel, parseBotEnv } from '@app/shared';
 import { HttpBotApiClient } from './apiClient.js';
 import { buildBotApp } from './app.js';
 import { CommandRouter } from './router/commandRouter.js';
+import { BotTransport } from './transport/interface.js';
+import { TelegramRuntimeManager } from './transport/telegram/runtimeManager.js';
 import { WahaTransport } from './transport/waha/client.js';
 
 async function main(): Promise<void> {
@@ -15,22 +17,43 @@ async function main(): Promise<void> {
     internalSecret: env.INTERNAL_BOT_SECRET
   });
 
-  const transport = new WahaTransport({
-    baseUrl: env.WAHA_BASE_URL,
-    apiKey: env.WAHA_API_KEY,
-    session: env.WAHA_SESSION
-  });
+  const transports: Partial<Record<BotChannel, BotTransport>> = {};
+
+  if (env.WA_ENABLED) {
+    transports.whatsapp = new WahaTransport({
+      baseUrl: env.WAHA_BASE_URL,
+      apiKey: env.WAHA_API_KEY,
+      session: env.WAHA_SESSION
+    });
+  }
 
   const router = new CommandRouter({
     apiClient,
-    transport
+    transports,
+    allowNoInitialTransport: true
   });
+
+  let telegramManager: TelegramRuntimeManager;
 
   const app = await buildBotApp({
     router,
+    waEnabled: env.WA_ENABLED,
     hookHmacKey: env.WHATSAPP_HOOK_HMAC_KEY,
     allowGroups: env.WA_ALLOW_GROUPS,
+    telegramEnabled: env.TELEGRAM_ENABLED,
+    telegramMode: env.TELEGRAM_MODE,
+    telegramWebhookSecret: env.TELEGRAM_WEBHOOK_SECRET,
+    telegramAllowGroups: env.TELEGRAM_ALLOW_GROUPS,
+    internalSecret: env.INTERNAL_BOT_SECRET,
+    getTelegramState: () => telegramManager.getState(),
+    onTelegramReload: () => telegramManager.syncFromApi({ retries: 0 }),
     logLevel: env.LOG_LEVEL
+  });
+
+  telegramManager = new TelegramRuntimeManager({
+    apiClient,
+    router,
+    logger: app.log
   });
 
   let shuttingDown = false;
@@ -38,6 +61,7 @@ async function main(): Promise<void> {
     if (shuttingDown) return;
     shuttingDown = true;
     app.log.info({ signal }, 'Shutting down bot worker...');
+    await telegramManager.stop();
     await app.close();
     process.exit(0);
   };
@@ -49,6 +73,25 @@ async function main(): Promise<void> {
     host: env.BOT_HOST,
     port: env.BOT_PORT
   });
+
+  try {
+    await telegramManager.syncFromApi({ retries: 5, retryDelayMs: 1_500 });
+  } catch (err) {
+    app.log.warn(
+      { err: err instanceof Error ? err.message : String(err) },
+      'Failed to sync Telegram config from API on startup; falling back to env config'
+    );
+    await telegramManager.applyConfig({
+      enabled: env.TELEGRAM_ENABLED,
+      botToken: env.TELEGRAM_BOT_TOKEN,
+      mode: env.TELEGRAM_MODE,
+      webhookUrl: env.TELEGRAM_WEBHOOK_URL,
+      webhookSecret: env.TELEGRAM_WEBHOOK_SECRET,
+      allowGroups: env.TELEGRAM_ALLOW_GROUPS,
+      miniAppUrl: env.TELEGRAM_MINI_APP_URL,
+      source: 'env'
+    });
+  }
 }
 
 main().catch((err) => {

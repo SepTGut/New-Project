@@ -10,8 +10,17 @@ import {
 } from '@app/shared';
 import { WizardSession } from '../../apiClient.js';
 import { compressPhotoForGas } from '../../media/compressImage.js';
-import { buildWaTxnId } from '../../transport/interface.js';
+import { buildBotTxnId } from '../../transport/interface.js';
 import { renderPermissionDeniedView } from '../../views/menuView.js';
+import {
+  buildCancelKeyboard,
+  buildConfirmKeyboard,
+  buildDoneKeyboard,
+  buildOpnameActionKeyboard,
+  buildOpnameItemsKeyboard,
+  buildSkipOrCancelKeyboard,
+  buildUomKeyboard
+} from '../../views/keyboards.js';
 import {
   renderBarcodeScanResultView,
   renderOpnameActionPromptView,
@@ -60,9 +69,11 @@ async function runSearchAndPresent(
   }
 
   const body = renderOpnameSearchView({ query, items });
+  const canAdd = ctx.binding.role === 'admin' || ctx.binding.role === 'gudang';
   await ctx.transport.sendText(
     ctx.envelope.rawFrom,
-    bannerPrefix ? `${bannerPrefix}\n\n${body}` : body
+    bannerPrefix ? `${bannerPrefix}\n\n${body}` : body,
+    { buttons: buildOpnameItemsKeyboard(items, canAdd) }
   );
 }
 
@@ -72,7 +83,8 @@ export async function startCari(ctx: BotFlowContext, query: string): Promise<voi
     await ctx.apiClient.putSession(ctx.envelope.rawFrom, 'stock', 'OPNAME_AWAIT_QUERY', {});
     await ctx.transport.sendText(
       ctx.envelope.rawFrom,
-      '🔎 Ketik *nama barang*, *kode material*, atau *ID 5-digit* yang ingin dicari (atau kirim *foto label/barcode*). Ketik `!batal` untuk batal.'
+      '🔎 Ketik *nama barang*, *kode material*, atau *ID 5-digit* yang ingin dicari (atau kirim *foto label/barcode*). Ketik `!batal` untuk batal.',
+      { buttons: buildCancelKeyboard() }
     );
     return;
   }
@@ -128,7 +140,8 @@ export async function startOpname(ctx: BotFlowContext, argText: string): Promise
               afterQty: preview.newQty,
               clamped: preview.clamped,
               operatorName: ctx.binding.operatorName
-            })
+            }),
+            { buttons: buildConfirmKeyboard('✅ Ya, Simpan Mutasi') }
           );
           return;
         }
@@ -138,9 +151,11 @@ export async function startOpname(ctx: BotFlowContext, argText: string): Promise
             items
           });
         }
+        const canAdd = ctx.binding.role === 'admin' || ctx.binding.role === 'gudang';
         await ctx.transport.sendText(
           ctx.envelope.rawFrom,
-          renderOpnameSearchView({ query: queryPart, items })
+          renderOpnameSearchView({ query: queryPart, items }),
+          { buttons: buildOpnameItemsKeyboard(items, canAdd) }
         );
         return;
       }
@@ -159,7 +174,8 @@ export async function startTambah(ctx: BotFlowContext): Promise<void> {
   await ctx.apiClient.putSession(ctx.envelope.rawFrom, 'stock', 'ADD_LOKASI', {});
   await ctx.transport.sendText(
     ctx.envelope.rawFrom,
-    renderOpnameAddPromptView({ step: 'LOKASI' })
+    renderOpnameAddPromptView({ step: 'LOKASI' }),
+    { buttons: buildCancelKeyboard() }
   );
 }
 
@@ -171,7 +187,8 @@ export async function handlePhotoScan(ctx: BotFlowContext): Promise<void> {
     if (scan.strategy === 'none') {
       await ctx.transport.sendText(
         ctx.envelope.rawFrom,
-        renderBarcodeScanResultView({ strategy: 'none', query: '', items: [] })
+        renderBarcodeScanResultView({ strategy: 'none', query: '', items: [] }),
+        { buttons: buildDoneKeyboard('opname') }
       );
       return;
     }
@@ -197,13 +214,15 @@ export async function handlePhotoScan(ctx: BotFlowContext): Promise<void> {
       await ctx.apiClient.deleteSession(ctx.envelope.rawFrom);
     }
 
+    const canAdd = ctx.binding.role === 'admin' || ctx.binding.role === 'gudang';
     await ctx.transport.sendText(
       ctx.envelope.rawFrom,
       renderBarcodeScanResultView({
         strategy: scan.strategy,
         query: scan.query,
         items
-      })
+      }),
+      { buttons: buildOpnameItemsKeyboard(items, canAdd) }
     );
   } catch (err) {
     await ctx.transport.sendText(
@@ -223,7 +242,7 @@ async function submitMove(
     id: item.id,
     qty: String(state.qtyRaw),
     by: ctx.binding.operatorName,
-    txnId: buildWaTxnId(ctx.envelope.messageId)
+    txnId: buildBotTxnId(ctx.envelope.channel ?? 'whatsapp', ctx.envelope.messageId)
   };
   if (typeof state.note === 'string' && state.note !== '') {
     payload.note = state.note;
@@ -245,7 +264,8 @@ async function submitMove(
   await ctx.apiClient.deleteSession(ctx.envelope.rawFrom);
   await ctx.transport.sendText(
     ctx.envelope.rawFrom,
-    renderOpnameResultView({ result: res.data })
+    renderOpnameResultView({ result: res.data }),
+    { buttons: buildDoneKeyboard('opname') }
   );
 }
 
@@ -284,14 +304,16 @@ export async function handleStockStep(
           });
           await ctx.transport.sendText(
             ctx.envelope.rawFrom,
-            renderOpnameActionPromptView({ item: chosen })
+            renderOpnameActionPromptView({ item: chosen }),
+            { buttons: buildOpnameActionKeyboard() }
           );
           return;
         }
       }
       await ctx.transport.sendText(
         ctx.envelope.rawFrom,
-        `Pilih angka *1-${items.length}* dari daftar, atau ketik \`!batal\`.`
+        `Pilih angka *1-${items.length}* dari daftar, atau ketik \`!batal\`.`,
+        { buttons: buildCancelKeyboard() }
       );
       return;
     }
@@ -312,7 +334,8 @@ export async function handleStockStep(
             item,
             bad,
             operatorName: ctx.binding.operatorName
-          })
+          }),
+          { buttons: buildConfirmKeyboard('✅ Ya, Ubah Status') }
         );
         return;
       }
@@ -322,7 +345,9 @@ export async function handleStockStep(
       const note = commaIdx >= 0 ? collapseWhitespace(text.slice(commaIdx + 1)) : '';
       const parsed = parseQuantityInput(rawQty);
       if (!parsed.ok) {
-        await ctx.transport.sendText(ctx.envelope.rawFrom, `⚠️ ${parsed.error}`);
+        await ctx.transport.sendText(ctx.envelope.rawFrom, `⚠️ ${parsed.error}`, {
+          buttons: buildOpnameActionKeyboard()
+        });
         return;
       }
 
@@ -348,7 +373,8 @@ export async function handleStockStep(
           clamped: preview.clamped,
           note: note || undefined,
           operatorName: ctx.binding.operatorName
-        })
+        }),
+        { buttons: buildConfirmKeyboard('✅ Ya, Simpan Mutasi') }
       );
       return;
     }
@@ -369,7 +395,8 @@ export async function handleStockStep(
 
       await ctx.transport.sendText(
         ctx.envelope.rawFrom,
-        'Kirim *foto bukti* atau balas *YA* untuk menyimpan, atau `!batal` untuk batal.'
+        'Kirim *foto bukti* atau balas *YA* untuk menyimpan, atau `!batal` untuk batal.',
+        { buttons: buildConfirmKeyboard('✅ Ya, Simpan Mutasi') }
       );
       return;
     }
@@ -379,7 +406,8 @@ export async function handleStockStep(
       if (upper !== 'YA' && upper !== 'Y' && upper !== 'OK') {
         await ctx.transport.sendText(
           ctx.envelope.rawFrom,
-          'Balas *YA* untuk simpan atau `!batal` untuk membatalkan.'
+          'Balas *YA* untuk simpan atau `!batal` untuk membatalkan.',
+          { buttons: buildConfirmKeyboard('✅ Ya, Ubah Status') }
         );
         return;
       }
@@ -389,7 +417,7 @@ export async function handleStockStep(
         id: item.id,
         by: ctx.binding.operatorName,
         bad: Boolean(state.bad),
-        txnId: buildWaTxnId(ctx.envelope.messageId)
+        txnId: buildBotTxnId(ctx.envelope.channel ?? 'whatsapp', ctx.envelope.messageId)
       });
 
       if (!res.ok || !res.data) {
@@ -403,7 +431,8 @@ export async function handleStockStep(
       await ctx.apiClient.deleteSession(ctx.envelope.rawFrom);
       await ctx.transport.sendText(
         ctx.envelope.rawFrom,
-        renderOpnameBadResultView({ result: res.data })
+        renderOpnameBadResultView({ result: res.data }),
+        { buttons: buildDoneKeyboard('opname') }
       );
       return;
     }
@@ -411,7 +440,9 @@ export async function handleStockStep(
     case 'ADD_LOKASI': {
       const lokasi = collapseWhitespace(text);
       if (!lokasi) {
-        await ctx.transport.sendText(ctx.envelope.rawFrom, 'Lokasi / Rak tidak boleh kosong.');
+        await ctx.transport.sendText(ctx.envelope.rawFrom, 'Lokasi / Rak tidak boleh kosong.', {
+          buttons: buildCancelKeyboard()
+        });
         return;
       }
       await ctx.apiClient.putSession(ctx.envelope.rawFrom, 'stock', 'ADD_SPEC', {
@@ -420,7 +451,8 @@ export async function handleStockStep(
       });
       await ctx.transport.sendText(
         ctx.envelope.rawFrom,
-        renderOpnameAddPromptView({ step: 'SPEC' })
+        renderOpnameAddPromptView({ step: 'SPEC' }),
+        { buttons: buildCancelKeyboard() }
       );
       return;
     }
@@ -430,7 +462,8 @@ export async function handleStockStep(
       if (!spesification) {
         await ctx.transport.sendText(
           ctx.envelope.rawFrom,
-          'Spesifikasi / Nama barang tidak boleh kosong.'
+          'Spesifikasi / Nama barang tidak boleh kosong.',
+          { buttons: buildCancelKeyboard() }
         );
         return;
       }
@@ -440,7 +473,8 @@ export async function handleStockStep(
       });
       await ctx.transport.sendText(
         ctx.envelope.rawFrom,
-        renderOpnameAddPromptView({ step: 'KODE' })
+        renderOpnameAddPromptView({ step: 'KODE' }),
+        { buttons: buildSkipOrCancelKeyboard('⏭️ Lewati Kode (-)', '-') }
       );
       return;
     }
@@ -454,7 +488,8 @@ export async function handleStockStep(
       });
       await ctx.transport.sendText(
         ctx.envelope.rawFrom,
-        renderOpnameAddPromptView({ step: 'QTY' })
+        renderOpnameAddPromptView({ step: 'QTY' }),
+        { buttons: buildCancelKeyboard() }
       );
       return;
     }
@@ -464,7 +499,8 @@ export async function handleStockStep(
       if (!/^-?\d+(?:\.\d+)?$/.test(normalized)) {
         await ctx.transport.sendText(
           ctx.envelope.rawFrom,
-          '⚠️ Qty awal wajib berupa angka >= 0 (contoh: `12`). Coba lagi atau `!batal`.'
+          '⚠️ Qty awal wajib berupa angka >= 0 (contoh: `12`). Coba lagi atau `!batal`.',
+          { buttons: buildCancelKeyboard() }
         );
         return;
       }
@@ -472,7 +508,8 @@ export async function handleStockStep(
       if (!Number.isFinite(qty) || qty < 0) {
         await ctx.transport.sendText(
           ctx.envelope.rawFrom,
-          '⚠️ Qty awal tidak boleh negatif (>= 0). Coba lagi atau `!batal`.'
+          '⚠️ Qty awal tidak boleh negatif (>= 0). Coba lagi atau `!batal`.',
+          { buttons: buildCancelKeyboard() }
         );
         return;
       }
@@ -482,7 +519,8 @@ export async function handleStockStep(
       });
       await ctx.transport.sendText(
         ctx.envelope.rawFrom,
-        renderOpnameAddPromptView({ step: 'UOM' })
+        renderOpnameAddPromptView({ step: 'UOM' }),
+        { buttons: buildUomKeyboard() }
       );
       return;
     }
@@ -496,7 +534,8 @@ export async function handleStockStep(
       });
       await ctx.transport.sendText(
         ctx.envelope.rawFrom,
-        renderOpnameAddPromptView({ step: 'NOTE_PHOTO' })
+        renderOpnameAddPromptView({ step: 'NOTE_PHOTO' }),
+        { buttons: buildSkipOrCancelKeyboard('⏭️ Lewati Foto / Catatan', '-') }
       );
       return;
     }
@@ -528,7 +567,8 @@ export async function handleStockStep(
           description,
           hasPhoto: Boolean(photo),
           operatorName: ctx.binding.operatorName
-        })
+        }),
+        { buttons: buildConfirmKeyboard('✅ Ya, Tambahkan Item') }
       );
       return;
     }
@@ -538,7 +578,8 @@ export async function handleStockStep(
       if (upper !== 'YA' && upper !== 'Y' && upper !== 'OK') {
         await ctx.transport.sendText(
           ctx.envelope.rawFrom,
-          'Balas *YA* untuk menyimpan item baru atau `!batal` untuk membatalkan.'
+          'Balas *YA* untuk menyimpan item baru atau `!batal` untuk membatalkan.',
+          { buttons: buildConfirmKeyboard('✅ Ya, Tambahkan Item') }
         );
         return;
       }
@@ -550,7 +591,7 @@ export async function handleStockStep(
         qty: Number(state.qty),
         uom: String(state.uom ?? 'Pcs'),
         by: ctx.binding.operatorName,
-        txnId: buildWaTxnId(ctx.envelope.messageId)
+        txnId: buildBotTxnId(ctx.envelope.channel ?? 'whatsapp', ctx.envelope.messageId)
       };
       if (typeof state.description === 'string' && state.description !== '') {
         payload.description = state.description;
@@ -572,7 +613,8 @@ export async function handleStockStep(
       await ctx.apiClient.deleteSession(ctx.envelope.rawFrom);
       await ctx.transport.sendText(
         ctx.envelope.rawFrom,
-        renderOpnameAddResultView({ result: res.data })
+        renderOpnameAddResultView({ result: res.data }),
+        { buttons: buildDoneKeyboard('opname') }
       );
       return;
     }

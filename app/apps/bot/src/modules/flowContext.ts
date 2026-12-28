@@ -1,12 +1,13 @@
-import { OperatorBinding } from '@app/shared';
+import { BotOperatorBinding } from '@app/shared';
 import { BotApiClient } from '../apiClient.js';
 import { ScanProductPhotoDeps } from './stock/barcodePipeline.js';
-import { InboundEnvelope, WhatsAppTransport } from '../transport/interface.js';
+import { BotTransport, InboundEnvelope } from '../transport/interface.js';
 
 export interface BotFlowContext {
   envelope: InboundEnvelope;
-  binding: OperatorBinding;
+  binding: BotOperatorBinding;
   apiClient: BotApiClient;
-  transport: WhatsAppTransport;
+  transport: BotTransport;
+  miniAppUrl?: string | null | undefined;
   barcodeDeps?: ScanProductPhotoDeps | undefined;
 }

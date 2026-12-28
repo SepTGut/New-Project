@@ -1,16 +1,16 @@
-# 03 — Spesifikasi WhatsApp Bot (`waha` + `apps/bot` / `wabot`)
+# 03 — Spesifikasi Bot Multi-Channel (`waha` + Telegram Bot + `apps/bot`)
 
-> **Cakupan:** Integrasi **WAHA (`devlikeapro/waha`, `2026.6.1+` unified free image, engine `GOWS`)** dalam **rootless Podman**, abstraksi `WhatsAppTransport`, resolusi LID ↔ telepon, manajemen *binding* identitas operator, *non-trapping command router*, alur lengkap Stock Opname & WPL, pipeline foto barcode→OCR, dan pemetaan perbaikan seluruh bug sistem lama.  
+> **Cakupan:** Integrasi **WAHA (`devlikeapro/waha`, `2026.6.1+` unified free image, engine `GOWS`)** (opsional via `COMPOSE_PROFILES=waha`) dan **Telegram Bot (`@BotFather`)** (*polling* lokal atau HTTPS *webhook* + *inline keyboard*), abstraksi `BotTransport`, resolusi LID ↔ telepon, manajemen *binding* identitas operator (WA & Telegram), *non-trapping command router* (`!cmd` & `/cmd`), alur lengkap Stock Opname & WPL, pipeline foto barcode→OCR, dan pemetaan perbaikan seluruh bug sistem lama.  
 > **Rujukan Utama:** [`../../BLUEPRINT.md`](../../BLUEPRINT.md) §2.3, §6.1–6.4, §6.6, dan [`02-gas-integration-contract.md`](02-gas-integration-contract.md).
 
 ---
 
 ## 1. Tujuan & Posisi di Arsitektur
 
-Kombinasi kontainer **`waha`** + worker **`apps/bot`** melayani petugas gudang dan teknisi lapangan melalui **satu kontak WhatsApp khusus operasional**:
-- **Pemisahan Gateway vs Logika Bisnis:** Kontainer **`waha`** mengurus protokol WhatsApp (koneksi Multi-Device, enkripsi sesi, upload/download media), sementara **`apps/bot`** fokus pada logika bisnis murni (`router`, `wizard`, `barcode/OCR`, `views`).
-- **Siap Tukar Transport (`WhatsAppTransport`):** Semua modul (`stock` dan `wpl`) berbicara lewat antarmuka `WhatsAppTransport` — saat ini memakai **`WahaTransport` (`GOWS`)** gratis tanpa batas per-pesan, dan kapan pun siap ditukar ke **`MetaCloudApiTransport`** tanpa mengubah wizard atau GAS.
-- **Bot tidak menyimpan data bisnis secara permanen:** Mutasi stok langsung menuju Google Sheet `OpName` (`Opname/`), dan laporan progres menuju Google Sheet `WaBot` (`WPL/`) dengan `source: 'whatsapp'`.
+Worker **`apps/bot`** melayani petugas gudang dan teknisi lapangan secara simultan melalui **WhatsApp** (`waha`, bila `WA_ENABLED=true`) dan/atau **Telegram Bot** (`@BotFather`, bila `TELEGRAM_ENABLED=true`):
+- **Pemisahan Gateway vs Logika Bisnis:** Protokol pesan ditangani adapter transport masing-masing (`WahaTransport` via kontainer `waha` atau `TelegramTransport` via Bot API HTTPS), sementara **`apps/bot`** berbagi satu *engine* logika bisnis murni (`CommandRouter`, `wizardStore`, `barcodePipeline`, `views`).
+- **Transport Agnostik (`BotTransport`):** Semua modul (`stock`, `wpl`, `faq`) berbicara lewat antarmuka `BotTransport` (dengan alias `WhatsAppTransport` untuk kompatibilitas balik). Minimal satu dari `WA_ENABLED` atau `TELEGRAM_ENABLED` wajib aktif.
+- **Bot tidak menyimpan data bisnis secara permanen:** Mutasi stok langsung menuju Google Sheet `OpName` (`Opname/`), dan laporan progres menuju Google Sheet `WaBot` (`WPL/`) dengan `source: 'whatsapp' | 'telegram'`.
 
 ---
 
@@ -28,21 +28,48 @@ Sejak **WAHA `2026.6.1`**, *WAHA Plus* telah dilebur ke image gratis terpadu **`
 | **IPv4-First & Ketahanan Jaringan** | `apps/bot` memanggil `dns.setDefaultResultOrder('ipv4first')` di baris paling awal `main.ts` untuk kestabilan networking container rootless Podman (`pasta`/`slirp4netns`). | Mencegah *stall* koneksi jaringan Linux/WSL2 (`BLUEPRINT.md` §6.6 #10). |
 | **Filter Chat Bawaan WAHA** | Abaikan pesan `fromMe === true`, broadcast `status@broadcast`, dan pesan grup (`@g.us`) kecuali allowlist grup diaktifkan eksplisit (`WA_ALLOW_GROUPS=false`). | Mencegah feedback loop bot membalas pesannya sendiri. |
 
-### 2.1 Kontrak Antarmuka `WhatsAppTransport`
+### 2.1 Kontrak Antarmuka `BotTransport` & `TelegramTransport`
 
 ```ts
 // apps/bot/src/transport/interface.ts
-export interface WhatsAppTransport {
-  sendText(chatId: string, text: string): Promise<void>;
+export interface InlineButton {
+  text: string;
+  data?: string | undefined;
+  webAppUrl?: string | undefined;
+}
+
+export interface SendTextOptions {
+  buttons?: InlineButton[][] | undefined;
+}
+
+export interface BotTransport {
+  sendText(chatId: string, text: string, options?: SendTextOptions): Promise<void>;
   sendImage(chatId: string, buffer: Buffer, mime: string, caption?: string): Promise<void>;
   downloadMedia(envelope: InboundEnvelope): Promise<{ buffer: Buffer; mime: string }>;
   resolvePhoneFromLid(lid: string): Promise<string | null>;
+  answerCallback?(callbackQueryId: string, text?: string): Promise<void>;
 }
+
+export type WhatsAppTransport = BotTransport;
 ```
-- **Implementasi Aktif (`WahaTransport`):**
-  - Inbound: Fastify endpoint `POST /webhook/waha` menerima event `message` (hanya memproses `payload.from` bukan `fromMe`), memvalidasi `X-Webhook-Hmac`, lalu memetakan payload WAHA ke `InboundEnvelope`.
+- **`WahaTransport` (WhatsApp, `WA_ENABLED=true`):**
+  - Inbound: Fastify endpoint `POST /webhook/waha` menerima event `message` (hanya memproses `payload.from` bukan `fromMe`), memvalidasi `X-Webhook-Hmac`, lalu memetakan payload WAHA ke `InboundEnvelope` (`txnId` berawalan `WA_`).
   - Outbound: memanggil `POST http://waha:3000/api/sendText` dan `POST http://waha:3000/api/sendImage` dengan header `X-Api-Key`.
   - Media: jika `payload.hasMedia === true`, mengambil `payload.media.url` melalui HTTP internal WAHA (`X-Api-Key`) ke buffer memori (maks 10 MB sebelum dikompresi `sharp`).
+- **`TelegramTransport` (Telegram Bot API, `TELEGRAM_ENABLED=true`):**
+  - **Dua Mode Operasi (`TELEGRAM_MODE`):**
+    1. **`polling` (Default / Lokal Windows tanpa domain):** `TelegramPoller` memanggil `deleteWebhook` sekali saat start agar tidak bentrok, lalu melakukan *long polling* `getUpdates` outbound (aman tanpa domain & tanpa port masuk).
+    2. **`webhook` (Produksi HTTPS):** `main.ts` memanggil `setWebhook(TELEGRAM_WEBHOOK_URL, TELEGRAM_WEBHOOK_SECRET)` dan mendaftarkan endpoint `POST /webhook/telegram` (diteruskan oleh `nginx.conf`). Setiap request memverifikasi header `X-Telegram-Bot-Api-Secret-Token` dengan perbandingan *constant-time* SHA-256 (`verifyTelegramSecretToken`) dan disensor di log Pino.
+  - **Parsing, Sub-Menu Bertingkat, Admin Control Center & Mini App (`transport/telegram/parser.ts`, `runtimeManager.ts`, `views/keyboards.ts`):**
+    - Mendukung pesan teks, foto (`pickBestPhoto()` batas 8 MB -> `getFile` download), serta `callback_query` tombol *inline keyboard* (`answerCallback` menjawab toast dan memicu perintah).
+    - **Hot-Reload Token & Mini App Live (`TelegramRuntimeManager`):** Bot worker menarik konfigurasi terenkripsi dari `GET /internal/bot/telegram/config` saat startup dan setiap dipanggil `POST /internal/telegram/reload` (dari Web `/admin`), mengganti token bot tanpa restart kontainer dan menyetel tombol menu chat (`setChatMenuButton` → **Buka App** atau `commands`).
+    - **Sub-Menu Interaktif:**
+      - Stock Opname (`menu:stock`): `stock:low` (stok menipis 1-ketuk ke `/opname <id>`), `stock:bad`, `stock:logs`/`/logs`, `stock:scan`.
+      - WPL (`menu:wpl`): `wpl:rekap_pick` (per gedung), `wpl:jobs_all`, `wpl:recent`.
+      - FAQ & Pengadaan (`menu:faq`): shortcut SOP + `faq:proc`.
+    - **Admin Control Center (`/admin` / `menu:admin`, khusus `role=admin`):** Ringkasan eksekutif (`admin:summary`), health & masked token (`admin:health`), antrean pending Telegram 1-ketuk (`admin:pending`: setujui Teknisi/Gudang/Admin atau tolak), kelola operator Telegram/WA (`admin:tg_users`, `admin:wa_users`), dan 15 audit log terbaru (`admin:audit`) — divalidasi ulang di backend `/internal/bot/admin/*` + proteksi *anti self-lockout*.
+    - **Telegram Mini Apps (`/app`, opsional):** Bila **Mini App URL HTTPS** diisi di `/admin`, tombol deep-link `web_app` otomatis muncul di menu utama, sub-menu, panel admin, dan tombol **Buka App** (`/`, `/opname`, `/opname/print`, `/wpl/lapor`, `/wpl/rekap`, `/faq`, `/admin`).
+    - Memfilter chat grup kecuali `TELEGRAM_ALLOW_GROUPS=true`, otomatis menghapus akhiran `@BotUsername`, dan `buildBotTxnId('telegram', messageId)` menghasilkan `txnId` idempoten berawalan `TG_`.
 
 ---
 
@@ -75,20 +102,25 @@ export interface InboundEnvelope {
   2. Jika berakhiran `@lid`: cek cache SQLite `lid_mappings` di `apps/api`; bila belum ada, panggil API resmi WAHA **`GET /api/{session}/lids/{lid}`** (atau `payload._data` bila membawa nomor) dan simpan hasilnya ke `lid_mappings`.
   3. Jika tetap belum ter-resolve → tolak akses tulis dengan sopan dan catat di audit log untuk di-bind Admin (**zero hardcoded LID/nomor admin di kode**, menutup `S2`, `S3`).
 
-### 3.2 Tabel Otorisasi `phone_bindings` (Menggantikan `setupUsersSheet()`)
-Untuk setiap pesan yang meminta aksi Opname atau WPL, bot menanyakan identitas ke `apps/api`:
+### 3.2 Tabel Otorisasi `phone_bindings` & `telegram_bindings` (Menggantikan `setupUsersSheet()`)
+Untuk setiap pesan yang meminta aksi Opname atau WPL, bot menanyakan identitas ke `apps/api` (`POST /internal/bot/identity/resolve` dengan `channel: 'whatsapp' | 'telegram'`):
 
-| Kolom `phone_bindings` | Arti & Penggunaan |
+- **WhatsApp (`phone_bindings`):** `phone_e164` (`628...`), `operator_name`, `role`, `allow_opname`, `allow_wpl`, `active`.
+- **Telegram (`telegram_bindings` + `telegram_pending_users`):**
+  - Jika user Telegram belum terdaftar dan mengirim `/start` atau pesan pertama, `apps/api` otomatis mencatat `telegram_user_id`, `chat_id`, `username`, dan `display_name` ke tabel `telegram_pending_users`.
+  - Admin cukup membuka Web Admin (`/admin`) -> **Telegram Bot & Binding Operator Telegram** lalu klik **Setujui** 1-klik (atau memasukkan `telegramUserId` manual).
+
+| Kolom Binding (`phone_bindings` / `telegram_bindings`) | Arti & Penggunaan |
 |---|---|
-| `phone_e164` | Nomor WhatsApp baku (misal `6281234567890`). |
-| `operator_name` | Nama resmi operator (misal `"Ahmad Fauzi"`); dikirim sebagai `by` (Opname) dan `user` (WPL) — bukan `"Web Simulator User"` atau nomor mentah. |
+| `phone_e164` / `telegram_user_id` | Pengenal akun WA (`6281234567890`) atau ID numerik Telegram (4–20 digit). |
+| `operator_name` | Nama resmi operator (misal `"Ahmad Fauzi"`); dikirim sebagai `by` (Opname) dan `user` (WPL). |
 | `role` | `admin \| gudang \| teknisi \| viewer`. |
-| `allow_opname` | `boolean` — izin menjalankan `!opname`, `!cari`, `!tambah`, foto barcode. |
-| `allow_wpl` | `boolean` — izin menjalankan `!lapor`, `!lanjut`, `!rekap`. |
+| `allow_opname` | `boolean` — izin menjalankan `!opname`/`/opname`, `!cari`/`/cari`, `!tambah`/`/tambah`, foto barcode. |
+| `allow_wpl` | `boolean` — izin menjalankan `!lapor`/`/lapor`, `!lanjut`/`/lanjut`, `!rekap`/`/rekap`. |
 | `active` | `boolean` — mudah dinonaktifkan admin bila petugas selesai tugas tanpa menghapus jejak laporan lama. |
 
 **Prinsip Keras (`S5`):**
-- Jika nomor tidak terdaftar atau `active === false`: bot membalas sopan bahwa nomor belum diotorisasi dan menampilkan **nomor yang terdeteksi** (`resolvedPhone` / status LID belum terikat) agar Admin bisa mendaftarkannya lewat Web Admin.
+- Jika pengirim tidak terdaftar atau `active === false`: bot membalas sopan bahwa akun belum diotorisasi (menampilkan nomor/`@lid` WA atau Telegram User ID agar Admin mudah menyetujui di `/admin`).
 - **Baik Opname maupun WPL sama-sama membutuhkan otorisasi** (menutup kesenjangan sistem lama di mana jalur laporan lapangan bisa ditembak siapa saja).
 
 ---
@@ -118,18 +150,23 @@ stateDiagram-v2
 ```
 
 ### Aturan Evaluasi Router (`commandRouter.ts`)
-Setiap pesan teks masuk dievaluasi sesuai urutan prioritas ketat berikut:
+`splitCommand()` menormalisasi perintah WhatsApp (`!...`) maupun perintah slash Telegram (`/...`, termasuk `/menu@Bot`) ke format kanonik yang sama, dan mengevaluasinya sesuai urutan prioritas ketat berikut:
 1. **Perintah Global Darurat (Selalu Menang di Langkah Mana Pun):**
-   - `!menu` / `!start` / `menu` → batalkan draft wizard aktif (jika ada), tampilkan menu utama sesuai hak modul pengguna (`allow_opname` / `allow_wpl`).
-   - `!batal` / `batal` / `!cancel` → hentikan wizard aktif dan kembali ke `IDLE`.
-   - `!help` → tampilkan panduan singkat perintah.
-   - `!status` → tampilkan identitas akun terikat (`operator_name`, `role`), status koneksi GAS Opname & WPL, serta informasi sesi aktif bila ada.
-2. **Perintah Pindah Modul Eksplisit (`!opname`, `!cari`, `!tambah`, `!lapor`, `!lanjut`, `!rekap`):**
+   - `!menu` / `/menu` / `!start` / `/start` / `menu` → batalkan draft wizard aktif (jika ada), tampilkan menu utama sesuai hak modul & peran (`admin` melihat baris Panel Admin) + inline keyboard di Telegram.
+   - `!app` / `/app` → tampilkan peluncur Mini App `web_app` (bila URL HTTPS terkonfigurasi) atau petunjuk pengisian di `/admin`.
+   - `!batal` / `/batal` / `batal` / `!cancel` → hentikan wizard aktif dan kembali ke `IDLE`.
+   - `!help` / `/help` → tampilkan panduan singkat perintah.
+   - `!status` / `/status` → tampilkan identitas akun terikat (`operator_name`, `role`), status koneksi GAS Opname & WPL, serta informasi sesi aktif bila ada.
+2. **Lookup Non-Destruktif (`!faq` / `/faq`):**
+   - Menjawab pencarian SOP & Pengadaan tanpa menghapus draft wizard yang sedang berjalan.
+3. **Sub-Menu Interaktif & Admin Control Center (`menu:*`, `stock:*`, `wpl:*`, `faq:*`, `/logs`, `/admin`, `admin:*`, `adm:*`):**
+   - Keluar bersih dari wizard aktif lalu menampilkan hub Opname/WPL/FAQ atau operasi Admin ber-RBAC (`/internal/bot/admin/*`).
+4. **Perintah Pindah Modul Eksplisit (`!opname`/`/opname`, `!cari`/`/cari`, `!tambah`/`/tambah`, `!lapor`/`/lapor`, `!lanjut`/`/lanjut`, `!rekap`/`/rekap`):**
    - Jika sedang berada di wizard lain, tutup draft lama dan beritahu ringkas (`"Sesi sebelumnya dibatalkan. Membuka modul baru..."`), lalu masuk ke perintah yang diminta.
-3. **Handler Langkah Wizard Aktif:**
+5. **Handler Langkah Wizard Aktif:**
    - Hanya dijalankan jika pengguna sedang dalam sesi `session !== null` dan pesan bukan perintah global.
    - Setiap sesi menyimpan `updatedAt`, `expiresAt` (`+15 menit`), dan `step` di store persisten SQLite sehingga jika kontainer bot restart, posisi wizard tidak hilang begitu saja (`D2`), sementara jika sudah lewat 15 menit akan direset otomatis ke `IDLE`.
-4. **Input Bebas di `IDLE`:**
+6. **Input Bebas di `IDLE`:**
    - Foto tanpa caption di `IDLE` → otomatis masuk **Pipeline Scan Barcode / OCR Opname** *(atau bertanya singkat jika user hanya punya akses WPL)*.
    - Teks angka/kode di `IDLE` → tidak memicu aksi merusak; diarahkan ke `!cari <teks>` (jika punya akses Opname) atau menayangkan menu singkat.
 
@@ -245,10 +282,12 @@ Seluruh formatting teks balasan dipisahkan ke fungsi murni di `src/views/`:
 - `views/menuView.ts`: menu utama & bantuan dinamis sesuai izin `allow_opname` / `allow_wpl`.
 - `views/opnameView.ts`: render hasil pencarian, pratinjau konfirmasi, hasil mutasi, dan kartu detail.
 - `views/wplView.ts`: render daftar bernomor gedung/sub/titik, pekerjaan terbuka `WI-xxxx`, konfirmasi submit, dan rekap gedung.
+- `views/faqView.ts`: render hasil Dual-Engine FAQ (`SOP` & `Pengadaan BOM/PR/PO`).
+- `views/keyboards.ts`: pembentuk tombol `InlineButton[][]` untuk interaksi satu ketuk pada Telegram.
 
 Karena fungsi view adalah `(data) => string`, pengujian Vitest dapat memverifikasi:
-1. Snapshot seluruh format pesan balasan tanpa menyentuh jaringan atau nomor WhatsApp live.
-2. *Webhook Simulator / Harness Tests* (`tests/simulator.test.ts`): mengirim payload event webhook WAHA tiruan dengan signature `X-Webhook-Hmac` valid (termasuk kasus `@lid`, timeout, retry `id` pesan sama, serta ketik `!menu` di tengah wizard) ke router + mock API server.
+1. Snapshot seluruh format pesan balasan tanpa menyentuh jaringan atau akun bot live.
+2. *Webhook Simulator / Harness Tests* (`tests/simulator.test.ts` & `tests/telegram-transport.test.ts`): mengirim payload event webhook WAHA dan Telegram tiruan dengan signature `X-Webhook-Hmac` / `X-Telegram-Bot-Api-Secret-Token` valid (termasuk kasus `@lid`, `callback_query`, routing simultan WA + Telegram, retry `id` pesan sama, serta ketik `!menu`/`/menu` di tengah wizard) ke router + mock API server.
 
 ---
 

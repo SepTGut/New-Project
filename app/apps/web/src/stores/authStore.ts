@@ -1,6 +1,7 @@
 import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
 import { httpClient, PublicUser } from '../api/httpClient';
+import { getTelegramInitData } from '../telegramWebApp';
 
 export const useAuthStore = defineStore('auth', () => {
   const user = ref<PublicUser | null>(null);
@@ -54,6 +55,19 @@ export const useAuthStore = defineStore('auth', () => {
         user.value = res.data.user;
         return true;
       }
+
+      const initData = getTelegramInitData();
+      if (initData) {
+        const tgRes = await httpClient.loginWithTelegramWebApp(initData);
+        if (tgRes.ok && tgRes.data?.user) {
+          httpClient.setAccessToken(tgRes.data.accessToken);
+          user.value = tgRes.data.user;
+          error.value = null;
+          return true;
+        }
+        error.value = tgRes.error?.message ?? 'Login otomatis Telegram Mini App gagal.';
+      }
+
       user.value = null;
       return false;
     } finally {

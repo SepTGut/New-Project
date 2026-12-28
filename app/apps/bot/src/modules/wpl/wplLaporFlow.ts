@@ -12,7 +12,7 @@ import {
 } from '@app/shared';
 import { WizardSession } from '../../apiClient.js';
 import { compressPhotoForGas } from '../../media/compressImage.js';
-import { buildWaTxnId } from '../../transport/interface.js';
+import { buildBotTxnId } from '../../transport/interface.js';
 import {
   renderWplConfirmView,
   renderWplFotoPromptView,
@@ -26,6 +26,17 @@ import {
   renderWplTitikListView
 } from '../../views/wplView.js';
 import { BotFlowContext } from '../flowContext.js';
+import {
+  buildCancelKeyboard,
+  buildConfirmKeyboard,
+  buildDoneKeyboard,
+  buildSkipOrCancelKeyboard,
+  buildWplBuildingsKeyboard,
+  buildWplProgresKeyboard,
+  buildWplStatusKeyboard,
+  buildWplSubJobsKeyboard,
+  buildWplTitikKeyboard
+} from '../../views/keyboards.js';
 
 export async function startWplLapor(ctx: BotFlowContext): Promise<void> {
   const res = await ctx.apiClient.callWpl<WplBootstrapData>('bootstrap', {});
@@ -54,7 +65,8 @@ export async function startWplLapor(ctx: BotFlowContext): Promise<void> {
 
   await ctx.transport.sendText(
     ctx.envelope.rawFrom,
-    renderWplGedungListView({ buildings })
+    renderWplGedungListView({ buildings }),
+    { buttons: buildWplBuildingsKeyboard(buildings) }
   );
 }
 
@@ -80,7 +92,8 @@ export async function startWplProgresStep(
     renderWplProgresPromptView({
       point: input.point,
       job: input.job
-    })
+    }),
+    { buttons: buildWplProgresKeyboard() }
   );
 }
 
@@ -114,7 +127,8 @@ async function advanceAfterGedung(
 
   await ctx.transport.sendText(
     ctx.envelope.rawFrom,
-    renderWplSubListView({ gedung, subJobs })
+    renderWplSubListView({ gedung, subJobs }),
+    { buttons: buildWplSubJobsKeyboard(subJobs) }
   );
 }
 
@@ -145,7 +159,8 @@ export async function handleWplStep(
         }
         await ctx.transport.sendText(
           ctx.envelope.rawFrom,
-          `Pilih angka *1-${buildings.length}* atau ketik nama gedung.`
+          `Pilih angka *1-${buildings.length}* atau ketik nama gedung.`,
+          { buttons: buildWplBuildingsKeyboard(buildings) }
         );
         return;
       }
@@ -163,14 +178,16 @@ export async function handleWplStep(
         });
         await ctx.transport.sendText(
           ctx.envelope.rawFrom,
-          renderWplGedungListView({ buildings: filtered })
+          renderWplGedungListView({ buildings: filtered }),
+          { buttons: buildWplBuildingsKeyboard(filtered) }
         );
         return;
       }
 
       await ctx.transport.sendText(
         ctx.envelope.rawFrom,
-        `Gedung "${text}" tidak cocok. Balas angka *1-${buildings.length}* atau ketik kata kunci lain.`
+        `Gedung "${text}" tidak cocok. Balas angka *1-${buildings.length}* atau ketik kata kunci lain.`,
+        { buttons: buildCancelKeyboard() }
       );
       return;
     }
@@ -200,7 +217,8 @@ export async function handleWplStep(
       if (!chosenSub) {
         await ctx.transport.sendText(
           ctx.envelope.rawFrom,
-          `Balas angka *1-${subJobs.length}* untuk memilih Sub Pekerjaan, atau \`!batal\`.`
+          `Balas angka *1-${subJobs.length}* untuk memilih Sub Pekerjaan, atau \`!batal\`.`,
+          { buttons: buildWplSubJobsKeyboard(subJobs) }
         );
         return;
       }
@@ -222,7 +240,8 @@ export async function handleWplStep(
           sub: chosenSub,
           points: shownPoints,
           totalAvailable: subPoints.length
-        })
+        }),
+        { buttons: buildWplTitikKeyboard(shownPoints) }
       );
       return;
     }
@@ -249,13 +268,15 @@ export async function handleWplStep(
           });
           await ctx.transport.sendText(
             ctx.envelope.rawFrom,
-            renderWplPekerjaanPromptView({ point })
+            renderWplPekerjaanPromptView({ point }),
+            { buttons: buildSkipOrCancelKeyboard('⏭️ Pakai Nama Titik', '-') }
           );
           return;
         }
         await ctx.transport.sendText(
           ctx.envelope.rawFrom,
-          `Pilih angka *1-${shownPoints.length}* atau ketik kata kunci filter.`
+          `Pilih angka *1-${shownPoints.length}* atau ketik kata kunci filter.`,
+          { buttons: buildWplTitikKeyboard(shownPoints) }
         );
         return;
       }
@@ -270,7 +291,8 @@ export async function handleWplStep(
       if (filtered.length === 0) {
         await ctx.transport.sendText(
           ctx.envelope.rawFrom,
-          `Titik dengan kata "${text}" tidak ditemukan. Coba kata kunci lain atau ketik angka 1-${shownPoints.length}.`
+          `Titik dengan kata "${text}" tidak ditemukan. Coba kata kunci lain atau ketik angka 1-${shownPoints.length}.`,
+          { buttons: buildCancelKeyboard() }
         );
         return;
       }
@@ -288,7 +310,8 @@ export async function handleWplStep(
           points: nextShown,
           totalAvailable: filtered.length,
           filterQuery: text
-        })
+        }),
+        { buttons: buildWplTitikKeyboard(nextShown) }
       );
       return;
     }
@@ -355,7 +378,8 @@ export async function handleWplStep(
       });
       await ctx.transport.sendText(
         ctx.envelope.rawFrom,
-        renderWplStatusPromptView({ progres })
+        renderWplStatusPromptView({ progres }),
+        { buttons: buildWplStatusKeyboard() }
       );
       return;
     }
@@ -381,7 +405,8 @@ export async function handleWplStep(
       } else {
         await ctx.transport.sendText(
           ctx.envelope.rawFrom,
-          'Balas angka *1*, *2*, *3*, atau *4*, atau ketik `!batal`.'
+          'Balas angka *1*, *2*, *3*, atau *4*, atau ketik `!batal`.',
+          { buttons: buildWplStatusKeyboard() }
         );
         return;
       }
@@ -392,7 +417,9 @@ export async function handleWplStep(
         statusPerday,
         jobStatus
       });
-      await ctx.transport.sendText(ctx.envelope.rawFrom, renderWplKeteranganPromptView());
+      await ctx.transport.sendText(ctx.envelope.rawFrom, renderWplKeteranganPromptView(), {
+        buttons: buildSkipOrCancelKeyboard('⏭️ Tidak Ada Kendala / Lewati', '-')
+      });
       return;
     }
 
@@ -408,7 +435,8 @@ export async function handleWplStep(
       });
       await ctx.transport.sendText(
         ctx.envelope.rawFrom,
-        renderWplFotoPromptView({ hasMulai: false, hasSelesai: false })
+        renderWplFotoPromptView({ hasMulai: false, hasSelesai: false }),
+        { buttons: buildSkipOrCancelKeyboard('⏭️ Lewati Foto / Lanjut Konfirmasi', 'selesai') }
       );
       return;
     }
@@ -446,7 +474,8 @@ export async function handleWplStep(
               hasFotoMulai: true,
               hasFotoSelesai: true,
               operatorName: ctx.binding.operatorName
-            })
+            }),
+            { buttons: buildConfirmKeyboard('✅ Ya, Kirim Laporan') }
           );
           return;
         }
@@ -461,7 +490,8 @@ export async function handleWplStep(
           renderWplFotoPromptView({
             hasMulai: Boolean(fotoMulai),
             hasSelesai: Boolean(fotoSelesai)
-          })
+          }),
+          { buttons: buildSkipOrCancelKeyboard('⏭️ Selesai Upload Foto / Lanjut', 'selesai') }
         );
         return;
       }
@@ -484,14 +514,16 @@ export async function handleWplStep(
             hasFotoMulai: Boolean(fotoMulai),
             hasFotoSelesai: Boolean(fotoSelesai),
             operatorName: ctx.binding.operatorName
-          })
+          }),
+          { buttons: buildConfirmKeyboard('✅ Ya, Kirim Laporan') }
         );
         return;
       }
 
       await ctx.transport.sendText(
         ctx.envelope.rawFrom,
-        'Kirim foto bukti atau ketik `selesai` / `lewati` untuk lanjut ke konfirmasi.'
+        'Kirim foto bukti atau ketik `selesai` / `lewati` untuk lanjut ke konfirmasi.',
+        { buttons: buildSkipOrCancelKeyboard('⏭️ Lewati Foto / Lanjut Konfirmasi', 'selesai') }
       );
       return;
     }
@@ -501,7 +533,8 @@ export async function handleWplStep(
       if (upper !== 'YA' && upper !== 'Y' && upper !== 'OK') {
         await ctx.transport.sendText(
           ctx.envelope.rawFrom,
-          'Balas *YA* untuk mengirim laporan atau `!batal` untuk membatalkan.'
+          'Balas *YA* untuk mengirim laporan atau `!batal` untuk membatalkan.',
+          { buttons: buildConfirmKeyboard('✅ Ya, Kirim Laporan') }
         );
         return;
       }
@@ -515,7 +548,7 @@ export async function handleWplStep(
       ).toISOString();
 
       const payload: Record<string, unknown> = {
-        txnId: buildWaTxnId(ctx.envelope.messageId),
+        txnId: buildBotTxnId(ctx.envelope.channel ?? 'whatsapp', ctx.envelope.messageId),
         user: ctx.binding.operatorName,
         lokasi: point.id,
         pekerjaan: String(state.pekerjaan ?? point.titik),
@@ -524,7 +557,7 @@ export async function handleWplStep(
         progres: Number(state.progres),
         statusPerday: String(state.statusPerday),
         jobStatus: String(state.jobStatus),
-        source: 'whatsapp'
+        source: ctx.envelope.channel ?? 'whatsapp'
       };
 
       if (typeof state.idPekerjaan === 'string' && state.idPekerjaan !== '') {
@@ -553,7 +586,8 @@ export async function handleWplStep(
       await ctx.apiClient.deleteSession(ctx.envelope.rawFrom);
       await ctx.transport.sendText(
         ctx.envelope.rawFrom,
-        renderWplSubmitSuccessView({ result: res.data })
+        renderWplSubmitSuccessView({ result: res.data }),
+        { buttons: buildDoneKeyboard('wpl') }
       );
       return;
     }

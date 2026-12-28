@@ -1,5 +1,6 @@
 import { WplBuildingRekap, collapseWhitespace } from '@app/shared';
 import { renderWplRekapView } from '../../views/wplView.js';
+import { buildDoneKeyboard } from '../../views/keyboards.js';
 import { BotFlowContext } from '../flowContext.js';
 
 export async function runWplRekap(
@@ -25,6 +26,7 @@ export async function runWplRekap(
     renderWplRekapView({
       rows,
       filterGedung: filter || undefined
-    })
+    }),
+    { buttons: buildDoneKeyboard('wpl') }
   );
 }

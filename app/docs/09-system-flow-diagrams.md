@@ -10,13 +10,13 @@ tags:
   - architecture
   - flow-diagram
   - mermaid
-updated: 2026-12-16
+updated: 2026-12-23
 ---
 
 # System Flow Diagrams — `Opname/` + `WPL/` + `app/`
 
 > [!info] Obsidian Flow Reference (Diagram-Only)
-> Dokumen ini berisi **12 diagram alur teknis lengkap** untuk seluruh ekosistem **Stock Opname**, **Work Progress Log (WPL)**, **WhatsApp Bot (`waha` + `apps/bot`)**, **PWA Companion (`apps/web`)**, **BFF API Gateway (`apps/api`)**, dan **Google Apps Script (`Opname/` & `WPL/`)**.
+> Dokumen ini berisi **14 diagram alur teknis lengkap** untuk seluruh ekosistem **Stock Opname**, **Work Progress Log (WPL)**, **Multi-Channel Bot (WhatsApp WAHA + Telegram Bot + Mini Apps + `apps/bot`)**, **PWA Companion (`apps/web`)**, **BFF API Gateway (`apps/api`)**, dan **Google Apps Script (`Opname/` & `WPL/`)**.
 > Disusun khusus untuk **Obsidian Canvas / Mermaid Viewer** (tema terang maupun gelap).
 
 > [!tip] Quick Navigation
@@ -25,13 +25,15 @@ updated: 2026-12-16
 > 3. [[#3. Web PWA Authentication, JWT Rotation & RBAC Enforcement]]
 > 4. [[#4. Signed GAS Webhook Bridge, Idempotency & Read-Cache Fallback]]
 > 5. [[#5. WhatsApp Inbound Pipeline, HMAC, Deduplication & @lid Resolution]]
-> 6. [[#6. WhatsApp Non-Trapping Command Router (U1)]]
-> 7. [[#7. WhatsApp Stock Opname Wizard & Barcode/OCR Photo Pipeline]]
-> 8. [[#8. WhatsApp WPL Progress Wizard (!lapor, !lanjut, !rekap)]]
+> 6. [[#6. Multi-Channel Non-Trapping Command Router (U1)]]
+> 7. [[#7. WhatsApp & Telegram Stock Opname Wizard & Barcode/OCR Photo Pipeline]]
+> 8. [[#8. WhatsApp & Telegram WPL Progress Wizard (!lapor, !lanjut, !rekap)]]
 > 9. [[#9. PWA Offline-First IndexedDB Outbox & Auto-Sync Replay]]
 > 10. [[#10. A4 Material Print Cards (4/A4 T-Card) Dual-Path Flow]]
 > 11. [[#11. Dual-Engine FAQ & Procurement Tracker (!faq + /faq)]]
 > 12. [[#12. Google Sheets Sheet-Native onEdit, Batch Lock & Integrity Seal]]
+> 13. [[#13. Telegram Bot Inbound, /start Approval & Dual-Channel Routing]]
+> 14. [[#14. Telegram Live Token Hot-Reload, Bot Admin Control Center & Mini App Auth]]
 
 ---
 
@@ -47,23 +49,23 @@ flowchart LR
 
   subgraph sg_clients["1. Clients & Field Devices"]
     WA_USER["Operator WhatsApp Phone - Any Network"]:::client
+    TG_USER["Operator Telegram App - Any Network"]:::client
     PC_BROWSER["Office PC Chrome / Edge - localhost:8080"]:::client
     PHONE_PWA["Field Phone PWA Browser"]:::client
     SHEET_UI["Google Sheets UI - Desktop"]:::client
   end
 
   subgraph sg_access["2. Host Ingress Options - Windows Docker or Podman"]
-    MODE_LOCAL["Mode 1: Loopback 127.0.0.1:8080 - No Domain"]:::access
-    MODE_LAN["Mode 1B: Office Wi-Fi LAN 0.0.0.0:8080 - HTTP Only"]:::access
+    MODE_LOCAL["Mode 1: Port 8080:8080 Localhost & LAN - No Domain"]:::access
     MODE_QT["Mode 2: quicktunnel - trycloudflare.com Free HTTPS"]:::access
     MODE_CF["Mode 3: Custom Domain - CLOUDFLARED_TOKEN Zero Trust"]:::access
   end
 
   subgraph sg_docker["3. Isolated Container Bridge Network - app_net"]
-    WEB["web - Nginx Unprivileged :8080 + Strict CSP"]:::svc
-    API["api - Fastify Node 26 :4000 + Auth + GasBridge"]:::svc
-    BOT["bot - Node 26 :4100 + Router + Sharp + ZXing + OCR"]:::svc
-    WAHA["waha - devlikeapro/waha GOWS :3000 - No Dashboard"]:::svc
+    WEB["web - Nginx Unprivileged :8080 + /api + /webhook/telegram"]:::svc
+    API["api - Fastify Node 26 :4000 + Migrations 001..004 + GasBridge"]:::svc
+    BOT["bot - Node 26 :4100 + BotTransport WA & TG + Router + OCR"]:::svc
+    WAHA["waha - profile: waha Optional - GOWS :3000 - No Dashboard"]:::svc
   end
 
   subgraph sg_vols["4. Persistent Volumes - Survives Off/On Cycles"]
@@ -73,6 +75,7 @@ flowchart LR
 
   subgraph sg_cloud["5. External Cloud Services - Outbound HTTPS Only"]
     WA_SERVERS["WhatsApp Web / Multi-Device Servers"]:::cloud
+    TG_API["Telegram Bot API - Polling or Webhook"]:::cloud
     GAS_OPN["Opname GAS Web App /exec + Webhook.gs"]:::cloud
     GAS_WPL["WPL GAS Web App /exec + Webhook.gs"]:::cloud
     GS_OPN["Google Sheet OpName + Drive Opname Foto"]:::cloud
@@ -81,14 +84,17 @@ flowchart LR
 
   WA_USER <-->|"Encrypted WA Chat"| WA_SERVERS
   WA_SERVERS <-->|"Outbound Socket"| WAHA
+  TG_USER <-->|"Telegram Chat & Inline Keyboards"| TG_API
 
   PC_BROWSER -->|"HTTP"| MODE_LOCAL --> WEB
-  PHONE_PWA -->|"HTTP LAN"| MODE_LAN --> WEB
+  PHONE_PWA -->|"HTTP LAN"| MODE_LOCAL
   PHONE_PWA -->|"HTTPS"| MODE_QT --> WEB
   PHONE_PWA -->|"HTTPS Domain"| MODE_CF --> WEB
 
   WEB -->|"/api/* Reverse Proxy"| API
+  WEB -->|"/webhook/telegram Proxy"| BOT
   WAHA -->|"POST /webhook/waha + X-Webhook-Hmac"| BOT
+  TG_API <-->|"getUpdates Polling or Webhook"| BOT
   BOT <-->|"Internal HTTP + X-Internal-Bot-Secret"| API
   BOT -->|"Send Reply + WAHA_API_KEY"| WAHA
   API -->|"QR / Status / LID Lookup + WAHA_API_KEY"| WAHA
@@ -281,7 +287,7 @@ flowchart TD
 
 ---
 
-## 6. WhatsApp Non-Trapping Command Router (`U1`)
+## 6. Multi-Channel Non-Trapping Command Router (`U1`)
 
 ```mermaid
 flowchart TD
@@ -290,9 +296,10 @@ flowchart TD
   classDef route fill:#1e3a5f,stroke:#60a5fa,color:#ffffff
   classDef wizard fill:#4c1d95,stroke:#c4b5fd,color:#ffffff
 
-  START["Authorized Message -> CommandRouter.handleEnvelope(envelope)"]:::route --> STEP1{"Step 1: Global Escape Command? !menu / !start / !batal / !help / !status"}
+  START["Authorized Message - WhatsApp or Telegram -> CommandRouter.handleEnvelope"]:::route --> NORM["Normalize !cmd and /cmd@Bot -> Canonical !cmd"]:::route
+  NORM --> STEP1{"Step 1: Global Escape Command? !menu / !start / !batal / !help / !status"}
 
-  STEP1 -->|"!menu or !start"| DO_MENU["Delete Active Wizard Session -> Send Main Menu View"]:::win
+  STEP1 -->|"!menu or !start"| DO_MENU["Delete Active Wizard Session -> Send Main Menu + Keyboards"]:::win
   STEP1 -->|"!batal or !cancel"| DO_CANCEL["Delete Active Wizard Session -> Send Cancel Confirmation"]:::win
   STEP1 -->|"!help or !bantuan"| DO_HELP["Keep Session -> Send Help View"]:::win
   STEP1 -->|"!status"| DO_STATUS["Probe Opname + WPL + Active Session -> Send Status View"]:::win
@@ -316,7 +323,7 @@ flowchart TD
 
 ---
 
-## 7. WhatsApp Stock Opname Wizard & Barcode/OCR Photo Pipeline
+## 7. WhatsApp & Telegram Stock Opname Wizard & Barcode/OCR Photo Pipeline
 
 ### 7A. Opname Wizard State Machine
 
@@ -381,7 +388,7 @@ flowchart LR
 
 ---
 
-## 8. WhatsApp WPL Progress Wizard (`!lapor`, `!lanjut`, `!rekap`)
+## 8. WhatsApp & Telegram WPL Progress Wizard (`!lapor`, `!lanjut`, `!rekap`)
 
 ```mermaid
 stateDiagram-v2
@@ -559,5 +566,80 @@ flowchart TD
     SEAL_CHECK["verifyAppSignature(): SHA-256 of ABOUT_CONFIG + Seed Chunks vs _SYSTEM_SEAL + AboutDialog"]:::seal
     SEAL_CHECK -->|"Mismatch"| LOCK_ALL["Lock Dialogs, Menus & All Webhook.gs HTTP Endpoints (SIGNATURE_INVALID)"]:::seal
     SEAL_CHECK -->|"Verified"| ALLOW_ALL["Permit Normal Execution Across Sheet UI & Webhooks"]:::ok
+  end
+```
+
+---
+
+## 13. Telegram Bot Inbound, `/start` Approval & Dual-Channel Routing
+
+```mermaid
+flowchart TD
+  classDef sec fill:#7f1d1d,stroke:#f87171,color:#ffffff
+  classDef ok fill:#065f46,stroke:#34d399,color:#ffffff
+  classDef proc fill:#1e3a5f,stroke:#60a5fa,color:#ffffff
+  classDef store fill:#4c1d95,stroke:#c4b5fd,color:#ffffff
+
+  TG_MODE{"TELEGRAM_MODE?"}
+  TG_MODE -->|"polling (No Domain)"| POLL["TelegramPoller: deleteWebhook -> getUpdates Loop"]:::proc
+  TG_MODE -->|"webhook (HTTPS)"| WH["Nginx /webhook/telegram -> POST bot:4100/webhook/telegram"]:::proc
+  WH --> WH_SEC{"verifyTelegramSecretToken\nX-Telegram-Bot-Api-Secret-Token?"}
+  WH_SEC -->|"Invalid"| REJ_401["Return HTTP 401 Invalid Secret"]:::sec
+  WH_SEC -->|"Valid"| PARSE
+
+  POLL --> PARSE["parseTelegramUpdate: Text, Photo <=8MB, callback_query, Strip @Bot"]:::proc
+  PARSE --> DEDUP{"claimMessageOnce(channel + messageId)?"}
+  DEDUP -->|"Duplicate"| SKIP["Skip Double Reply"]:::ok
+  DEDUP -->|"First Seen"| RESOLVE["API POST /internal/bot/identity/resolve { channel: 'telegram', telegramUserId }"]:::proc
+
+  RESOLVE --> CHK_TG{"In SQLite telegram_bindings\nAND active=1?"}
+  CHK_TG -->|"Yes"| ROUTE["CommandRouter (transports.telegram) + Inline Keyboards -> Reply & GAS (TG_ txnId)"]:::ok
+  CHK_TG -->|"No"| PENDING["Upsert telegram_pending_users -> Admin /admin 1-Click Setujui"]:::store
+  PENDING --> UNAUTH["Send Polite Unauthorized Notice with Telegram User ID"]:::sec
+```
+
+---
+
+## 14. Telegram Live Token Hot-Reload, Bot Admin Control Center & Mini App Auth
+
+```mermaid
+flowchart TD
+  classDef sec fill:#7f1d1d,stroke:#f87171,color:#ffffff
+  classDef ok fill:#065f46,stroke:#34d399,color:#ffffff
+  classDef proc fill:#1e3a5f,stroke:#60a5fa,color:#ffffff
+  classDef store fill:#4c1d95,stroke:#c4b5fd,color:#ffffff
+
+  subgraph sg_live_token["1. Live Telegram Token & Mini App Config (Zero Container Restart)"]
+    ADM_WEB["Admin Opens Web /admin -> Saves Token / HTTPS Mini App URL"]:::proc
+    PUT_CFG["API PUT /api/admin/telegram/config -> Live Telegram getMe Verification"]:::proc
+    ENC_DB[("SQLite bot_runtime_config\nAES-256-GCM Encrypted\n(Migration 004)")]:::store
+    RELOAD["API POST bot:4100/internal/telegram/reload + X-Internal-Bot-Secret"]:::proc
+    HOT_SWAP["TelegramRuntimeManager: Stop Old Poller -> Start New Token + setChatMenuButton"]:::ok
+
+    ADM_WEB --> PUT_CFG --> ENC_DB --> RELOAD --> HOT_SWAP
+  end
+
+  subgraph sg_bot_admin["2. Bot Admin Control Center (/admin & Multi-Level Sub-Menus)"]
+    BOT_CMD["Admin Taps Panel Admin / Pending Approval / Stock & WPL Sub-Menus"]:::proc
+    BOT_RBAC{"Verify binding.role === admin\nin Bot AND API verifyAdminBotActor?"}:::sec
+    BOT_ACT["Summary · Health (Masked Token) · 1-Tap Approve/Dismiss · TG/WA Bindings · Audit Log"]:::ok
+
+    BOT_CMD --> BOT_RBAC
+    BOT_RBAC -->|"Non-Admin"| DENY_ADM["HTTP 403 / Polite Denial"]:::sec
+    BOT_RBAC -->|"Active Admin"| BOT_ACT
+  end
+
+  subgraph sg_miniapp["3. Optional Telegram Mini App 1-Tap Login (/app & Buka App Button)"]
+    TG_OPEN["User Opens Mini App Web (HTTPS URL Required by Telegram)"]:::proc
+    INIT_DATA["Web SDK Sends window.Telegram.WebApp.initData -> POST /api/auth/telegram-webapp"]:::proc
+    VERIFY_HMAC{"HMAC-SHA256 WebAppData\n& auth_date <= 300s?"}:::sec
+    CHK_BIND{"Active in telegram_bindings?"}:::store
+    ISSUE_JWT["Issue Access JWT + Set HttpOnly Cookie + Live Binding Check on Requests"]:::ok
+
+    TG_OPEN --> INIT_DATA --> VERIFY_HMAC
+    VERIFY_HMAC -->|"Invalid / Expired"| REJ_401["HTTP 401 Rejected"]:::sec
+    VERIFY_HMAC -->|"Valid"| CHK_BIND
+    CHK_BIND -->|"Bound & Active"| ISSUE_JWT
+    CHK_BIND -->|"Unbound"| PEND_CAP["Capture to telegram_pending_users + HTTP 403"]:::sec
   end
 ```

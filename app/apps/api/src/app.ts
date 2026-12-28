@@ -5,7 +5,13 @@ import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import { ApiEnv, OpnameGasClient, WplGasClient } from '@app/shared';
 import Fastify, { FastifyInstance } from 'fastify';
+import { resolveEffectiveTelegramConfig } from './db/repositories/telegramConfigRepo.js';
 import { createAuthGuards } from './modules/auth/middleware.js';
+import {
+  DisabledTelegramAdminClient,
+  TelegramAdminClient
+} from './modules/bot-bridge/telegramAdminClient.js';
+import { getEnvTelegramDefaults } from './modules/bot-bridge/telegramStatusHelper.js';
 import { WahaClient } from './modules/bot-bridge/wahaClient.js';
 import { errEnvelope } from './modules/envelope.js';
 import { GasBridge } from './modules/gas/gasBridge.js';
@@ -23,6 +29,10 @@ export interface BuildAppDeps {
   opnameClient: OpnameGasClient;
   wplClient: WplGasClient;
   wahaClient: WahaClient;
+  waEnabled?: boolean | undefined;
+  telegramClient?: TelegramAdminClient | undefined;
+  telegramFetchImpl?: typeof fetch | undefined;
+  botReloadFetchImpl?: typeof fetch | undefined;
   logger?: boolean | undefined;
 }
 
@@ -30,14 +40,29 @@ export const PINO_REDACT_PATHS = [
   'req.headers.authorization',
   'req.headers.cookie',
   'req.headers["x-internal-bot-secret"]',
+  'req.headers["x-telegram-bot-api-secret-token"]',
   '*.password',
   '*.passwordHash',
   '*.token',
+  '*.botToken',
+  '*.initData',
   '*.accessToken',
   '*.refreshToken',
   '*.*secret*',
   '*.*Secret*'
 ];
+
+function extractOriginSafely(rawUrl: string): string | null {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:') return null;
+    return parsed.origin;
+  } catch {
+    return null;
+  }
+}
 
 export async function buildApp(deps: BuildAppDeps): Promise<FastifyInstance> {
   const loggerOption =
@@ -61,9 +86,26 @@ export async function buildApp(deps: BuildAppDeps): Promise<FastifyInstance> {
     .map((o) => o.trim())
     .filter(Boolean);
 
+  const isAllowedOrigin = (origin: string): boolean => {
+    if (allowedOrigins.includes(origin)) return true;
+    const effective = resolveEffectiveTelegramConfig(
+      deps.db,
+      getEnvTelegramDefaults(deps.env),
+      deps.env.INTERNAL_BOT_SECRET
+    );
+    const miniAppOrigin = extractOriginSafely(effective.miniAppUrl);
+    return miniAppOrigin !== null && miniAppOrigin === origin;
+  };
+
   await app.register(helmet);
   await app.register(cors, {
-    origin: allowedOrigins,
+    origin: (origin, cb) => {
+      if (!origin || isAllowedOrigin(origin)) {
+        cb(null, true);
+        return;
+      }
+      cb(null, false);
+    },
     credentials: true,
     methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
@@ -96,7 +138,7 @@ export async function buildApp(deps: BuildAppDeps): Promise<FastifyInstance> {
     }
 
     const origin = typeof request.headers.origin === 'string' ? request.headers.origin.trim() : '';
-    if (origin !== '' && !allowedOrigins.includes(origin)) {
+    if (origin !== '' && !isAllowedOrigin(origin)) {
       return reply
         .code(403)
         .send(errEnvelope('FORBIDDEN', 'Origin permintaan tidak diizinkan (CSRF).', request.id));
@@ -181,18 +223,27 @@ export async function buildApp(deps: BuildAppDeps): Promise<FastifyInstance> {
   await app.register(
     createAdminRoutes({
       db: deps.db,
+      env: deps.env,
       opnameClient: deps.opnameClient,
       wplClient: deps.wplClient,
       wahaClient: deps.wahaClient,
+      waEnabled: deps.waEnabled ?? deps.env.WA_ENABLED,
+      telegramClient: deps.telegramClient ?? new DisabledTelegramAdminClient(),
+      telegramFetchImpl: deps.telegramFetchImpl,
+      botReloadFetchImpl: deps.botReloadFetchImpl,
       guards
     })
   );
   await app.register(
     createInternalBotRoutes({
       db: deps.db,
+      env: deps.env,
       opnameClient: deps.opnameClient,
       wplClient: deps.wplClient,
       wahaClient: deps.wahaClient,
+      waEnabled: deps.waEnabled ?? deps.env.WA_ENABLED,
+      telegramClient: deps.telegramClient,
+      telegramFetchImpl: deps.telegramFetchImpl,
       gasBridge,
       guards
     })

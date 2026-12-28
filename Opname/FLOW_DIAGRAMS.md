@@ -9,7 +9,7 @@ tags:
   - architecture
   - flow-diagrams
   - obsidian
-updated: 2026-12-17
+updated: 2026-12-22
 ---
 
 # Opname — System Flow Diagrams (Google Apps Script)
@@ -47,7 +47,7 @@ flowchart LR
     classDef io fill:#0f766e,stroke:#2dd4bf,color:#ffffff
 
     subgraph sg_entry["Operator & External Entry Points"]
-        U_MENU["Menu ⚡ Opname\nonOpen() Menu.gs"]:::entry
+        U_MENU["Menu ⚡ Opname\nonOpen() Menu.gs\n(termasuk Reset Counter Id & 🔴 DANGER)"]:::entry
         U_DRAW["Sheet Drawing Buttons\nFIND D3:E4 / Quick Buttons"]:::entry
         U_MODALS["HTML Modals\nMainDialog / LogDialog\nPrintCardDialog / AboutDialog"]:::entry
         U_EDIT["Simple Trigger\nonEdit(e) ManualEdit.gs"]:::entry
@@ -177,6 +177,16 @@ flowchart TD
     SORT["Append item -> sortItems_ + renumberItems_\nBatch writeAllItems_(Main-Interface)"]:::store
     LOG["buildCreateLogEntry_ -> appendLogEntries_(Log-Interface)\nrememberOperator_(by)"]:::store
     DONE(["Return okResult_\nplaced item, placedAtRow, txnId"]):::ok
+
+    subgraph sg_reset["Safe ID Counter Reset (opnameResetIdCounter)"]
+        R_CALL(["Menu: 🔄 Reset Counter Id (00000)\nopnameResetIdCounterPrompt()"]):::entry
+        R_CHK{"checkSheetsCleanForIdReset_()\nMain & Log empty at row 6+?"}:::guard
+        R_DENY(["Fail: SHEET_NOT_CLEAN\nRefuses reset while data exists"]):::err
+        R_OK["writeIdCounter_(-1) + clear pending state\nNext Id starts at '00000'"]:::ok
+        R_CALL --> R_CHK
+        R_CHK -- "Rows exist" --> R_DENY
+        R_CHK -- "Both clean" --> R_OK
+    end
 
     START --> VAL
     VAL -- "Invalid" --> ERR_VAL
@@ -390,6 +400,7 @@ flowchart TD
         B_IN["Select barcode source:\n5-digit 'id' OR 'kodeMaterial'"]:::ok
         B_ENC["encodeCode128SvgData_():\nStrip non-ASCII (keep 32..126),\nStart B (104) + symbols + Mod-103 checksum + Stop (106)"]:::ok
         B_SVG["Emit declarative SVG bar coords\nQuiet zone: 10 modules, width, height"]:::io
+        B_LOGO["getPrintLogoSafe_() — Logo #2 (Company)\nPRINT_LOGO_ID / OPNAME_LOGO_ID / KPM_LOGO_ID\n-> Drive/CDN -> REKA INKA PNG\n(Never falls back to About Logo #1)"]:::store
     end
 
     PAGE["normalizeTCardPages_(cards, 4)\nChunk into 2x2 A4 pages + pad blank T-cards"]:::store
@@ -401,7 +412,7 @@ flowchart TD
     MENU --> SIG
     SIG -- "Tampered" --> LOCKED
     SIG -- "Valid" --> FLUSH --> READ --> B_IN
-    B_IN --> B_ENC --> B_SVG --> PAGE --> HTML
+    B_IN --> B_ENC --> B_SVG --> B_LOGO --> PAGE --> HTML
     HTML -. "Filter / Mode Toggle" .-> REQUERY -.-> READ
     HTML --> PRINT
 ```
@@ -477,7 +488,7 @@ sequenceDiagram
                 Cache-->>WH: false -> NONCE_REPLAYED
             else Fresh nonce
                 WH->>WH: 7. Check WEBHOOK_FORBIDDEN_OPNAME blocklist
-                note over WH: Forbidden via HTTP include opnameSetup, opnameFormat, opnameRunTests, opnamePrintCards, opname.print, clean_sheets
+                note over WH: Forbidden via HTTP include opnameSetup, opnameFormat, opnameRunTests, opnamePrintCards, opnameResetIdCounter, opname.print, opname.resetId, clean_sheets
                 alt Action forbidden over HTTP
                     WH-->>App: { v: 1, ok: false, code: ACTION_FORBIDDEN }
                 else Action permitted

@@ -11,14 +11,14 @@ Follow this guide step by step on a clean **Windows 10 / Windows 11** computer �
 
 **No — neither a domain nor a Cloudflare account is required.** Pick the mode that matches how your office works:
 
-| Mode | Needs Domain? | Needs Cloudflare? | WhatsApp Bot (`!cari`, `!opname`, `!lapor`, `!faq`, photo barcode) | Web PWA (`http://...`) |
+| Mode | Needs Domain? | Needs Cloudflare? | WhatsApp / Telegram Bot (`!cari`, `!opname`, `!lapor`, `!faq`, photo barcode) | Web PWA (`http://...`) |
 | --- | --- | --- | --- | --- |
-| **1. Local Office PC Only (Default)** | No | No | Works from **any phone anywhere** | Opens on host PC at `http://localhost:8080` |
+| **1. Local Office PC Only (Default)** | No | No | WhatsApp **and/or** Telegram (`polling` mode) work from **any phone anywhere** | Opens on host PC at `http://localhost:8080` |
 | **1B. Office Wi-Fi LAN** *(Optional)* | No | No | Works from **any phone anywhere** | Opens on phones/PCs on office Wi-Fi (`http://<PC-LAN-IP>:8080`, phone camera scanner disabled by browser HTTP rule) |
 | **2. Free Temporary HTTPS (`quicktunnel`)** | No | No account needed | Works from **any phone anywhere** | Opens anywhere with phone camera barcode scanner (`https://...trycloudflare.com`, URL changes on restart) |
 | **3. Permanent Custom Domain** | Yes | Yes (free Zero Trust) | Works from **any phone anywhere** | Permanent `https://opname.yourcompany.com` ([`docs/06-runbook.md`](docs/06-runbook.md)) |
 
-> **Why WhatsApp works anywhere with zero domain:** `waha` makes an **outbound** connection to WhatsApp servers after QR pairing, just like WhatsApp Web on a browser. Operators can send messages and barcode photos from any mobile data or Wi-Fi connection without opening router ports or using Cloudflare.
+> **Why WhatsApp and Telegram polling work anywhere with zero domain:** Both `waha` and Telegram `polling` make **outbound** connections to messaging servers, so operators can send messages and barcode photos from any mobile data or Wi-Fi connection without opening router ports or buying a domain. (Telegram **only** needs a public HTTPS domain if you explicitly switch `TELEGRAM_MODE=webhook`.)
 
 ---
 
@@ -56,7 +56,9 @@ Read this carefully **before Step 3** if you previously deployed **OpName** and 
 1. A Windows 10 or Windows 11 PC (64-bit, **8 GB RAM+** recommended) connected to the internet.
 2. This `app` folder on your PC (for example `D:\opname-wpl-app` extracted from `opname-wpl-app.zip`, or `D:\MyCode\PKL\Opname\app`).
 3. Both deployed **Google Sheets Web App `/exec` URLs** (`https://script.google.com/macros/s/.../exec`) for **OpName** and **WPL (WaBot)**, plus Editor/Owner access to save `WEBHOOK_HMAC_SECRET`.
-4. A smartphone with **WhatsApp** installed to use as the **bot number** (`Linked Devices`).
+4. At least one bot channel:
+   - **WhatsApp (`waha`):** a smartphone with WhatsApp installed to use as the dedicated bot number (`Linked Devices`).
+   - **Telegram (`@BotFather`, optional or standalone):** a bot token created with `@BotFather` *(needs no dedicated SIM/phone and skips the `waha` container when running Telegram-only in `polling` mode)*.
 *(Host Node.js is **optional** when using Docker — `init-env.ps1` uses built-in Windows PowerShell and webhook verification can run via `node:26-slim` inside Docker.)*
 
 ---
@@ -100,7 +102,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File infra\scripts\init-env.ps1
 
 1. Paste your **OpName** Web App `/exec` URL (`https://script.google.com/macros/s/.../exec`) and press **Enter**.
 2. Paste your **WPL (WaBot)** Web App `/exec` URL (`https://script.google.com/macros/s/.../exec`) and press **Enter**.
-3. The script writes `infra\.env` with 7 strong 64-character hex secrets and prints **`OPNAME_WEBHOOK_SECRET`** and **`WPL_WEBHOOK_SECRET`**. Keep PowerShell open for **Step 4**.
+3. Choose the bot channel(s) to enable (`[1] WhatsApp only`, `[2] Telegram only`, or `[3] WhatsApp + Telegram simultaneously`). If Telegram is enabled, paste your `TELEGRAM_BOT_TOKEN` from `@BotFather`. *(You can also pass `-Channels whatsapp|telegram|both -TelegramToken "<token>"` on the CLI.)*
+4. The script writes `infra\.env` with strong 64-character hex secrets, sets `COMPOSE_PROFILES=waha` when WhatsApp is enabled (empty when Telegram-only), and prints **`OPNAME_WEBHOOK_SECRET`** and **`WPL_WEBHOOK_SECRET`**. Keep PowerShell open for **Step 4**.
 
 *(Never commit `infra/.env` to Git or share it.)*
 
@@ -137,15 +140,15 @@ Confirm **`All 2 live GAS webhook endpoint(s) verified cleanly!`** (12/12 checks
 
 ---
 
-## Step 6 — Start All 4 Containers (Local Mode, No Domain Needed)
+## Step 6 — Start Containers (Local Mode, No Domain Needed)
 
-Always pass `--env-file infra/.env`:
+Always pass `--env-file infra/.env` (which automatically sets `COMPOSE_PROFILES=waha` if WhatsApp is enabled, or skips `waha` if Telegram-only):
 ```powershell
 docker compose --env-file infra/.env -f infra/compose.yaml -f infra/compose.local.yaml up -d --build
 ```
 *(You can safely ignore any Compose notice that `CLOUDFLARED_TOKEN` is blank — `cloudflared` stays disabled in local mode.)*
 
-First build takes ~3–8 minutes. Check that `waha`, `api`, `bot`, and `web` are **Up / healthy**:
+First build takes ~3–8 minutes. Check that `api`, `bot`, `web` (and `waha` if WhatsApp is enabled) are **Up / healthy**:
 ```powershell
 docker compose --env-file infra/.env -f infra/compose.yaml -f infra/compose.local.yaml ps
 ```
@@ -168,17 +171,18 @@ docker compose --env-file infra/.env -f infra/compose.yaml -f infra/compose.loca
 
 ---
 
-## Step 8 — Log In, Pair WhatsApp QR Code, Import FAQ & Add Operators
+## Step 8 — Log In, Pair WhatsApp / Approve Telegram, Import FAQ & Add Operators
 
 1. Open Google Chrome or Microsoft Edge and visit **<http://localhost:8080/admin>**.
 2. Sign in with the username and password from **Step 7**.
-3. **Link the WhatsApp Bot Phone:**
+3. **If WhatsApp (`WA_ENABLED=true`) is enabled:**
    - Under **Panel Admin — WhatsApp Bot (WAHA)**, wait until status shows `SCAN_QR_CODE` (Click **Refresh** if it says `STARTING`), then click **Tampilkan QR Pairing**.
-   - On your bot smartphone, open **WhatsApp -> Linked Devices -> Link a Device** and scan the QR code.
-   - Click **Refresh** until status displays **`Status: WORKING`**.
-4. **Whitelist Authorized Operator Phones:**
+   - On your bot smartphone, open **WhatsApp -> Linked Devices -> Link a Device** and scan the QR code, then click **Refresh** until status displays **`Status: WORKING`**.
    - Under **Binding Nomor Operator WhatsApp**, add each authorized phone in `628...` format (no `+` or spaces), operator name, role (`teknisi`, `gudang`, `admin`, or `viewer`), check **Opname** / **WPL**, and click **Simpan Binding**.
-5. **Import Material Procurement Data (`faq.xlsx` -> `/faq` & `!faq`):** *(Optional)*
+4. **If Telegram is enabled (or to change the token later without restarting containers):**
+   - **Manage / Change Token Directly From Web Admin:** Open `/admin` -> **Panel Admin — Telegram Bot**, check **Aktifkan Bot Telegram**, paste your `@BotFather` token (and optionally an **HTTPS Mini App URL**), then click **Simpan & Terapkan Token**. The API verifies the token with Telegram, saves it encrypted in SQLite, and hot-reloads `apps/bot` immediately with **zero container restarts**. (Use **Reset ke .env** anytime to revert to `.env` defaults.)
+   - **Approve Operators:** Have each operator open your bot in Telegram and send **`/start`**. Under **Pengguna Telegram Menunggu Persetujuan** in Web `/admin` — **or directly inside Telegram via `/admin` ▸ `Pending Telegram`** for approved admins — pick their role & permissions and click **Setujui** (1-click approval).
+5. **Import Material Procurement Data (`faq.xlsx` -> `/faq` & `!faq` / `/faq`):** *(Optional)*
    - Export your procurement Excel workbook (`faq.xlsx`) to CSV and upload it in **Admin -> Kelola FAQ SOP & Impor Pengadaan Material**, **or** run the built-in CLI importer directly inside the `api` container:
      ```powershell
      docker compose --env-file infra/.env -f infra/compose.yaml -f infra/compose.local.yaml cp path\to\faq.xlsx api:/tmp/faq.xlsx
@@ -190,7 +194,7 @@ docker compose --env-file infra/.env -f infra/compose.yaml -f infra/compose.loca
 
 ## Step 9 — Test Everything Live
 
-- **WhatsApp:** From a whitelisted number, send `!menu`, `!cari <nama>`, or `!faq 4 way` (also works mid-wizard without cancelling active steps).
+- **WhatsApp / Telegram:** From a whitelisted number or approved Telegram user, send `!menu` / `/menu`, `!cari <nama>` / `/cari <nama>`, `!logs` / `/logs`, or `!faq 4 way` / `/faq 4 way` (works mid-wizard without cancelling active steps). In Telegram, users also get categorized inline button sub-menus (**Stock Opname**, **WPL**, **FAQ**), and Telegram admins (`role=admin`) get **`/admin`** (Executive Summary, System Health, 1-tap Pending Approvals, Telegram/WA Operator toggles, and Audit Logs).
 - **Web PWA:** Open **<http://localhost:8080>** to verify **Stock Opname**, **Cetak Kartu A4** (`/opname/print`), **WPL Progress**, and **FAQ** (`/faq`).
 - **Google Sheet Menu:** Reload **OpName** in Chrome/Edge and verify **📋 Data Item -> 🏷️ Cetak Kartu Material (4/A4)**.
 
@@ -200,20 +204,23 @@ docker compose --env-file infra/.env -f infra/compose.yaml -f infra/compose.loca
 
 ### Option 10A — Same Office Wi-Fi LAN *(Best when PC turns off daily)*
 1. Find the PC's LAN IP via `ipconfig` (e.g. `192.168.1.50`).
-2. In [`infra/compose.local.yaml`](infra/compose.local.yaml), change `127.0.0.1:8080:8080` to `0.0.0.0:8080:8080`.
-3. Allow TCP port `8080` inbound in **Windows Defender Firewall** (**Private** profile).
-4. Append `,http://192.168.1.50:8080` to `CORS_ORIGIN=` in `infra/.env`, then run:
+2. [`infra/compose.local.yaml`](infra/compose.local.yaml) already binds port `8080:8080` so both `localhost:8080` (including Podman WSL2 relay) and Windows LAN clients can connect when allowed through **Windows Defender Firewall** (**Private** profile, TCP `8080`). *(Keep TCP `8080` blocked on public/untrusted networks or revert to `127.0.0.1:8080:8080` if LAN access is not needed.)*
+3. Append `,http://192.168.1.50:8080` to `CORS_ORIGIN=` in `infra/.env`, then run:
    ```powershell
    docker compose --env-file infra/.env -f infra/compose.yaml -f infra/compose.local.yaml up -d web api
    ```
    *(Phone browsers require HTTPS for live camera barcode scanning; typing, `/opname/print`, `/faq`, WPL forms, and WhatsApp barcode photo scanning all work on plain HTTP LAN.)*
 
-### Option 10B — Free Temporary HTTPS Anywhere (`quicktunnel`)
+### Option 10B — Free Temporary HTTPS Anywhere (`quicktunnel`) + Optional Telegram Mini Apps
 ```powershell
 docker compose --env-file infra/.env -f infra/compose.yaml -f infra/compose.local.yaml --profile quicktunnel up -d
 docker compose --env-file infra/.env -f infra/compose.yaml -f infra/compose.local.yaml logs quicktunnel
 ```
-Append the `https://...trycloudflare.com` URL to `CORS_ORIGIN=` in `infra/.env`, then run `up -d api` with `--env-file infra/.env`. *(Note: `trycloudflare.com` assigns a new random URL after every restart, so Option 10A or Localhost is more convenient if your office PC shuts down every night.)*
+Append the `https://...trycloudflare.com` URL to `CORS_ORIGIN=` in `infra/.env` and run `up -d api` with `--env-file infra/.env` for normal phone browser access.
+
+> **Using Telegram Mini Apps (`/app` & `Buka App` button):** Telegram **requires an `https://` URL** for Mini Apps (`localhost` HTTP cannot be opened inside Telegram).
+> - If you skip setting a **Mini App URL** in `/admin`, all standard Telegram bot features (`/menu`, inline sub-menus, `/admin`, `/opname`, `/lapor`, `/faq`) still work 100% with **no tunnel or domain**.
+> - Because `quicktunnel` (`trycloudflare.com`) generates a **new random HTTPS URL every time the PC/container restarts**, it is mainly suited for temporary demos. For permanent Telegram Mini Apps across PC off/on cycles, use **Tailscale Funnel** or a **Cloudflare Tunnel custom domain** (`docs/06-runbook.md`), paste that permanent `https://...` URL once into `/admin` -> **Mini App URL HTTPS**, and click **Simpan & Terapkan Token** (CORS + `setChatMenuButton` update live automatically).
 
 ---
 

@@ -53,6 +53,7 @@ function secretSchema(minLength = 32): z.ZodType<string> {
 export function envBoolean(defaultVal: boolean): z.ZodType<boolean> {
   return z
     .union([z.string(), z.boolean(), z.undefined()])
+    .optional()
     .transform((raw, ctx) => {
       if (typeof raw === 'boolean') return raw;
       if (raw === undefined) return defaultVal;
@@ -101,6 +102,124 @@ const nodeEnvSchema = z.enum(['development', 'test', 'production']).default('pro
 const logLevelSchema = z
   .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
   .default('info');
+const telegramModeSchema = z.enum(['polling', 'webhook']).default('polling');
+
+export const TELEGRAM_BOT_TOKEN_PATTERN = /^\d{5,20}:[A-Za-z0-9_-]{20,}$/;
+const TELEGRAM_WEBHOOK_SECRET_PATTERN = /^[A-Za-z0-9_-]{16,256}$/;
+
+function validateSecretValue(
+  val: string,
+  pathKey: string,
+  minLength: number,
+  ctx: z.RefinementCtx
+): void {
+  const trimmed = val.trim();
+  if (!trimmed) {
+    ctx.addIssue({
+      code: 'custom',
+      path: [pathKey],
+      message: 'Wajib diisi dan tidak boleh kosong.'
+    });
+    return;
+  }
+  if (trimmed.length < minLength) {
+    ctx.addIssue({
+      code: 'custom',
+      path: [pathKey],
+      message: `Panjang secret minimal ${minLength} karakter.`
+    });
+    return;
+  }
+  if (containsPlaceholder(trimmed)) {
+    ctx.addIssue({
+      code: 'custom',
+      path: [pathKey],
+      message: 'Secret masih berisi nilai placeholder atau contoh tidak aman.'
+    });
+  }
+}
+
+function validateWahaFields(
+  data: {
+    WA_ENABLED: boolean;
+    WAHA_BASE_URL: string;
+    WAHA_API_KEY: string;
+    WHATSAPP_HOOK_HMAC_KEY?: string | undefined;
+  },
+  ctx: z.RefinementCtx,
+  requireHookHmac: boolean
+): void {
+  if (!data.WA_ENABLED) return;
+
+  if (!isValidHttpUrl(data.WAHA_BASE_URL)) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['WAHA_BASE_URL'],
+      message: 'URL harus berupa HTTP/HTTPS valid tanpa placeholder.'
+    });
+  }
+  validateSecretValue(data.WAHA_API_KEY, 'WAHA_API_KEY', 32, ctx);
+  if (requireHookHmac) {
+    validateSecretValue(data.WHATSAPP_HOOK_HMAC_KEY ?? '', 'WHATSAPP_HOOK_HMAC_KEY', 32, ctx);
+  }
+}
+
+function validateTelegramFields(
+  data: {
+    NODE_ENV: string;
+    TELEGRAM_ENABLED: boolean;
+    TELEGRAM_BOT_TOKEN: string;
+    TELEGRAM_MODE: 'polling' | 'webhook';
+    TELEGRAM_WEBHOOK_URL: string;
+    TELEGRAM_WEBHOOK_SECRET?: string | undefined;
+  },
+  ctx: z.RefinementCtx,
+  requireWebhookSecret: boolean
+): void {
+  if (!data.TELEGRAM_ENABLED) return;
+
+  const token = data.TELEGRAM_BOT_TOKEN.trim();
+  if (!token || containsPlaceholder(token) || !TELEGRAM_BOT_TOKEN_PATTERN.test(token)) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['TELEGRAM_BOT_TOKEN'],
+      message: 'TELEGRAM_BOT_TOKEN tidak valid (gunakan token asli dari @BotFather).'
+    });
+  }
+
+  if (data.TELEGRAM_MODE === 'webhook') {
+    const webhookUrl = isValidHttpUrl(data.TELEGRAM_WEBHOOK_URL);
+    if (!webhookUrl) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['TELEGRAM_WEBHOOK_URL'],
+        message: 'TELEGRAM_WEBHOOK_URL wajib diisi URL valid saat TELEGRAM_MODE=webhook.'
+      });
+    } else if (data.NODE_ENV === 'production' && webhookUrl.protocol !== 'https:') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['TELEGRAM_WEBHOOK_URL'],
+        message: 'TELEGRAM_WEBHOOK_URL wajib menggunakan HTTPS saat NODE_ENV=production.'
+      });
+    }
+
+    if (requireWebhookSecret) {
+      const hookSecret = (data.TELEGRAM_WEBHOOK_SECRET ?? '').trim();
+      if (
+        !hookSecret ||
+        containsPlaceholder(hookSecret) ||
+        !TELEGRAM_WEBHOOK_SECRET_PATTERN.test(hookSecret)
+      ) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['TELEGRAM_WEBHOOK_SECRET'],
+          message:
+            'TELEGRAM_WEBHOOK_SECRET wajib 16-256 karakter [A-Za-z0-9_-] saat TELEGRAM_MODE=webhook.'
+        });
+      }
+    }
+  }
+}
 
 const portSchema = (defaultPort: number) =>
   z.preprocess(
@@ -153,9 +272,21 @@ export const apiEnvSchema = z
     JWT_ACCESS_TTL: z.string().trim().min(1).default('15m'),
     JWT_REFRESH_TTL: z.string().trim().min(1).default('7d'),
     INTERNAL_BOT_SECRET: secretSchema(32),
-    WAHA_BASE_URL: envUrl(),
-    WAHA_API_KEY: secretSchema(32),
+    BOT_INTERNAL_URL: z.preprocess(
+      (val) => (val === undefined || String(val).trim() === '' ? 'http://bot:4100' : String(val).trim()),
+      envUrl()
+    ),
+    WA_ENABLED: envBoolean(true),
+    WAHA_BASE_URL: z.string().trim().optional().default(''),
+    WAHA_API_KEY: z.string().trim().optional().default(''),
     WAHA_SESSION: z.string().trim().min(1).default('default'),
+    TELEGRAM_ENABLED: envBoolean(false),
+    TELEGRAM_BOT_TOKEN: z.string().trim().optional().default(''),
+    TELEGRAM_MODE: telegramModeSchema,
+    TELEGRAM_WEBHOOK_URL: z.string().trim().optional().default(''),
+    TELEGRAM_WEBHOOK_SECRET: z.string().trim().optional().default(''),
+    TELEGRAM_ALLOW_GROUPS: envBoolean(false),
+    TELEGRAM_MINI_APP_URL: z.string().trim().optional().default(''),
     OPNAME_GAS_EXEC_URL: envUrl({ requireHttpsInProd: true }),
     OPNAME_WEBHOOK_SECRET: secretSchema(32),
     WPL_GAS_EXEC_URL: envUrl({ requireHttpsInProd: true }),
@@ -185,24 +316,46 @@ export const apiEnvSchema = z
         });
       }
     }
+    validateWahaFields(data, ctx, false);
+    validateTelegramFields(data, ctx, false);
   });
 
 export type ApiEnv = z.infer<typeof apiEnvSchema>;
 
-export const botEnvSchema = z.object({
-  NODE_ENV: nodeEnvSchema,
-  TZ: z.string().trim().min(1).default('Asia/Jakarta'),
-  LOG_LEVEL: logLevelSchema,
-  BOT_HOST: z.string().trim().min(1).default('0.0.0.0'),
-  BOT_PORT: portSchema(4100),
-  API_INTERNAL_URL: envUrl(),
-  INTERNAL_BOT_SECRET: secretSchema(32),
-  WAHA_BASE_URL: envUrl(),
-  WAHA_API_KEY: secretSchema(32),
-  WAHA_SESSION: z.string().trim().min(1).default('default'),
-  WHATSAPP_HOOK_HMAC_KEY: secretSchema(32),
-  WA_ALLOW_GROUPS: envBoolean(false)
-});
+export const botEnvSchema = z
+  .object({
+    NODE_ENV: nodeEnvSchema,
+    TZ: z.string().trim().min(1).default('Asia/Jakarta'),
+    LOG_LEVEL: logLevelSchema,
+    BOT_HOST: z.string().trim().min(1).default('0.0.0.0'),
+    BOT_PORT: portSchema(4100),
+    API_INTERNAL_URL: envUrl(),
+    INTERNAL_BOT_SECRET: secretSchema(32),
+    WA_ENABLED: envBoolean(true),
+    WAHA_BASE_URL: z.string().trim().optional().default(''),
+    WAHA_API_KEY: z.string().trim().optional().default(''),
+    WAHA_SESSION: z.string().trim().min(1).default('default'),
+    WHATSAPP_HOOK_HMAC_KEY: z.string().trim().optional().default(''),
+    WA_ALLOW_GROUPS: envBoolean(false),
+    TELEGRAM_ENABLED: envBoolean(false),
+    TELEGRAM_BOT_TOKEN: z.string().trim().optional().default(''),
+    TELEGRAM_MODE: telegramModeSchema,
+    TELEGRAM_WEBHOOK_URL: z.string().trim().optional().default(''),
+    TELEGRAM_WEBHOOK_SECRET: z.string().trim().optional().default(''),
+    TELEGRAM_ALLOW_GROUPS: envBoolean(false),
+    TELEGRAM_MINI_APP_URL: z.string().trim().optional().default('')
+  })
+  .superRefine((data, ctx) => {
+    if (!data.WA_ENABLED && !data.TELEGRAM_ENABLED) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['TELEGRAM_ENABLED'],
+        message: 'Minimal satu channel bot (WA_ENABLED atau TELEGRAM_ENABLED) wajib aktif.'
+      });
+    }
+    validateWahaFields(data, ctx, true);
+    validateTelegramFields(data, ctx, true);
+  });
 
 export type BotEnv = z.infer<typeof botEnvSchema>;
 

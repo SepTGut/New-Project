@@ -1,6 +1,7 @@
 import { WplMasterPoint, WplWorkItem } from '@app/shared';
 import { WizardSession } from '../../apiClient.js';
 import { renderWplOpenJobsView } from '../../views/wplView.js';
+import { buildWplOpenJobsKeyboard } from '../../views/keyboards.js';
 import { BotFlowContext } from '../flowContext.js';
 import { startWplProgresStep } from './wplLaporFlow.js';
 
@@ -19,14 +20,18 @@ export async function startWplLanjut(ctx: BotFlowContext): Promise<void> {
   const jobs = res.data.slice(0, 15);
   if (jobs.length === 0) {
     await ctx.apiClient.deleteSession(ctx.envelope.rawFrom);
-    await ctx.transport.sendText(ctx.envelope.rawFrom, renderWplOpenJobsView({ jobs: [] }));
+    await ctx.transport.sendText(ctx.envelope.rawFrom, renderWplOpenJobsView({ jobs: [] }), {
+      buttons: buildWplOpenJobsKeyboard([])
+    });
     return;
   }
 
   await ctx.apiClient.putSession(ctx.envelope.rawFrom, 'wpl', 'WPL_LANJUT_PICK', {
     jobs
   });
-  await ctx.transport.sendText(ctx.envelope.rawFrom, renderWplOpenJobsView({ jobs }));
+  await ctx.transport.sendText(ctx.envelope.rawFrom, renderWplOpenJobsView({ jobs }), {
+    buttons: buildWplOpenJobsKeyboard(jobs)
+  });
 }
 
 export async function handleWplLanjutPick(
@@ -41,7 +46,8 @@ export async function handleWplLanjutPick(
   if (!/^\d+$/.test(text)) {
     await ctx.transport.sendText(
       ctx.envelope.rawFrom,
-      `Balas angka *1-${jobs.length}* untuk memilih pekerjaan, atau \`!batal\`.`
+      `Balas angka *1-${jobs.length}* untuk memilih pekerjaan, atau \`!batal\`.`,
+      { buttons: buildWplOpenJobsKeyboard(jobs) }
     );
     return;
   }
@@ -51,7 +57,8 @@ export async function handleWplLanjutPick(
   if (idx < 1 || idx > jobs.length || !job) {
     await ctx.transport.sendText(
       ctx.envelope.rawFrom,
-      `Pilihan harus antara *1-${jobs.length}*.`
+      `Pilihan harus antara *1-${jobs.length}*.`,
+      { buttons: buildWplOpenJobsKeyboard(jobs) }
     );
     return;
   }

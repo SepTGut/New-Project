@@ -202,7 +202,6 @@ if (!existsSync(nginxPath)) {
     'server_tokens off;',
     'Content-Security-Policy',
     "script-src 'self'",
-    "frame-ancestors 'none'",
     'X-Content-Type-Options',
     'X-Frame-Options',
     'Permissions-Policy'
@@ -210,6 +209,12 @@ if (!existsSync(nginxPath)) {
     if (!nginxText.includes(required)) {
       nginxIssues.push(`Header/direktif '${required}' hilang`);
     }
+  }
+  if (
+    !nginxText.includes("frame-ancestors 'none'") &&
+    !nginxText.includes("frame-ancestors 'self' https://web.telegram.org")
+  ) {
+    nginxIssues.push("frame-ancestors wajib ketat ('none' atau 'self' https://web.telegram.org)");
   }
   if (/unsafe-eval/i.test(nginxText) || /script-src[^;]*\*/.test(nginxText)) {
     nginxIssues.push('CSP terlalu permisif (unsafe-eval atau wildcard *)');

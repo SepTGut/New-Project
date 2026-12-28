@@ -13,7 +13,7 @@ Tidak ada satu pun temuan keamanan dari sistem lama yang dibiarkan terulang pada
 | **S1** | Backdoor plaintext (`admin/admin123`, `iit_lead/...`) aktif saat GAS timeout | Zero akun hardcoded di kode web maupun API. Password di-hash **Argon2id** di SQLite; jika GAS timeout, API mengembalikan `503/504 TIMEOUT`, bukan fallback login palsu. | Grep CI melarang literal kredensial; tes integrasi memverifikasi GAS timeout tidak membuat sesi admin. |
 | **S2** | Nomor admin hardcoded `6282139540559` saat env kosong | Config Zod **wajib gagal boot** bila env wajib kosong; seluruh operator & admin WA berasal dari tabel SQLite `phone_bindings`. | Unit test `env.test.ts` + boot check container. |
 | **S3** | Seed LID admin hardcoded di kode sumber | Zero hardcoded `@lid`; peta LID dibangun dinamis lewat pairing resmi di DB. | Code review & tes `lidResolver.test.ts`. |
-| **S4** | Stored XSS `kendala` → takeover `/api/request-pairing-code` | Vue dilarang memakai `v-html` untuk input user; CSP ketat `script-src 'self'`; semua route kontrol WAHA di balik `requireAuth` + `requireRole('admin')`; webhook WAHA dilindungi `X-Webhook-Hmac`. | ESLint rule larang `v-html`; tes Playwright payload `<img src=x onerror=...>`. |
+| **S4** | Stored XSS `kendala` → takeover `/api/request-pairing-code` | Vue dilarang memakai `v-html` untuk input user; CSP ketat (`script-src 'self' https://telegram.org`, `frame-ancestors 'self' https://web.telegram.org`, zero `unsafe-eval`/wildcard); semua route kontrol WAHA, konfigurasi live Telegram, & binding di balik `requireAuth` + `requireRole('admin')`; `/internal/bot/admin/*` & `/internal/telegram/reload` dilindungi `X-Internal-Bot-Secret` + validasi admin SQLite + proteksi anti *self-lockout*; token bot & Mini App URL dienkripsi AES-256-GCM; webhook WAHA dilindungi `X-Webhook-Hmac` & Telegram oleh `X-Telegram-Bot-Api-Secret-Token`. | `scripts/security-audit.mjs` larang `v-html`; tes Vitest & Playwright XSS + auth RBAC. |
 | **S5** | Password plaintext dikirim ke `api.qrserver.com` & dicetak ke QR badge | Tidak pernah membuat QR berisi password; QR pairing WAHA hanya diteruskan lewat endpoint `admin` ber-JWT (zero domain QR eksternal di CSP). | Security review & peniadaan panggilan domain QR eksternal di CSP. |
 | **S6** | Password plaintext di POST body & dibandingkan plaintext | Login hanya lewat HTTPS (Cloudflare Tunnel), diverifikasi server menggunakan `argon2.verify()` + cookie `HttpOnly; SameSite=Lax; Secure`. | Unit test hashing Argon2id. |
 | **S7** | Normalisasi role diam-diam mengangkat hak tulis (`IIT` → `staff`) | Role baku terbatas pada `admin \| gudang \| teknisi \| viewer`; enum tidak dikenal ditolak `403 FORBIDDEN`. | Unit test `rbac.test.ts`. |
@@ -28,14 +28,14 @@ Tidak ada satu pun temuan keamanan dari sistem lama yang dibiarkan terulang pada
 
 | Fitur / Endpoint | `admin` | `gudang` | `teknisi` | `viewer` | Catatan |
 |---|---|---|---|---|---|
-| **Login / Refresh / Logout / `/api/auth/me`** | Ya | Ya | Ya | Ya | Refresh token rotasi sekali pakai disimpan sebagai SHA-256 hash di SQLite. |
+| **Login / Refresh / Logout / Mini App `/api/auth/telegram-webapp`** | Ya | Ya | Ya | Ya | Refresh token rotasi SHA-256 untuk Web login; Mini App memverifikasi `initData` HMAC-SHA256 (`WebAppData`, maks 300 dtk) + cek live `telegram_bindings.active`. |
 | **Opname: Baca & Cari (`/api/opname/items*`)** | Ya | Ya | Opsional (`VIEW_ONLY`) | Ya | — |
 | **Opname: Mutasi `+`/`-`/`=` & Set Bad** | Ya | Ya | **Tidak** *(kecuali diizinkan eksplisit)* | Tidak | Wajib menyertakan `txnId` valid. |
 | **Opname: Tambah Item Baru (`/api/opname/items` POST)** | Ya | Ya | Tidak | Tidak | — |
 | **WPL: Baca Master, Pekerjaan, Rekap, Laporan** | Ya | Ya | Ya | Ya | — |
 | **WPL: Submit Laporan Progres (`/api/wpl/reports` POST)** | Ya | Tidak *(kecuali `allow_wpl`)* | Ya | Tidak | Mengirim `source: 'web'` dan `user` dari akun JWT terautentikasi *(bukan input bebas form)*. |
 | **WPL: Sync Master Eksternal (`/api/wpl/master/sync`)** | **Ya** | Tidak | Tidak | Tidak | Dicatat ke `audit_events`. |
-| **Admin: Binding Nomor WA, Pairing Bot, Reset Sesi WA** | **Ya** | Tidak | Tidak | Tidak | Semua aksi sensitif dicatat ke `audit_events`. |
+| **Admin: Binding WA & Telegram, Pairing Bot, Reset Sesi WA** | **Ya** | Tidak | Tidak | Tidak | Semua aksi sensitif dicatat ke `audit_events` (`channel: 'web' \| 'whatsapp' \| 'telegram'`). |
 | **GAS Admin Destruktif (`setup`, `format`, `dummy`, `clean`)** | **TIDAK ADA** | **TIDAK ADA** | **TIDAK ADA** | **TIDAK ADA** | Hanya boleh dijalankan manual dari menu Google Sheets (`02-gas-integration-contract.md` §6). |
 
 > **Aturan Atribusi Operator Jujur:** Pada jalur Web, kolom `by` (Opname) dan `user` (WPL) **diambil otomatis dari `req.user.displayName` hasil JWT**, bukan dari field teks yang bisa diketik palsu sebagai orang lain (`BLUEPRINT.md` §10 Fase 8 *"audit actor di setiap tulisan"*). Untuk akun mesin khusus di tablet gudang bersama yang bersifat shared, mode pemilih operator hanya aktif jika admin menandai akun sebagai `shared_kiosk` dan tetap mencatat ID kiosk + nama operator di `_Audit`/log.
@@ -69,7 +69,13 @@ INTERNAL_BOT_SECRET=<generate-64-hex-chars>
 API_INTERNAL_URL=http://api:4000
 BOT_INTERNAL_URL=http://bot:4100
 
-# === Gateway WAHA (devlikeapro/waha) ===
+# === Integrasi Channel Bot ===
+# Gunakan "waha" bila WA_ENABLED=true (atau kosongkan jika Telegram saja)
+COMPOSE_PROFILES=waha
+
+# === Channel WhatsApp (devlikeapro/waha) ===
+WA_ENABLED=true
+# compose.yaml otomatis memulai dan menyambungkan ulang sesi WAHA_SESSION saat PC/kontainer restart
 WAHA_BASE_URL=http://waha:3000
 WAHA_API_KEY=<generate-64-hex-chars>
 WAHA_SESSION=default
@@ -80,6 +86,14 @@ WHATSAPP_HOOK_HMAC_KEY=<generate-64-hex-chars>
 WAHA_DASHBOARD_ENABLED=false
 WAHA_SWAGGER_ENABLED=false
 
+# === Channel Telegram Bot (@BotFather) ===
+TELEGRAM_ENABLED=false
+TELEGRAM_BOT_TOKEN=
+# polling (rekomendasi lokal/Windows tanpa domain) | webhook (butuh HTTPS publik)
+TELEGRAM_MODE=polling
+TELEGRAM_WEBHOOK_URL=
+TELEGRAM_WEBHOOK_SECRET=<generate-64-hex-chars>
+
 # === Integrasi Google Apps Script Web Apps ===
 OPNAME_GAS_EXEC_URL=https://script.google.com/macros/s/<OPNAME_DEPLOYMENT_ID>/exec
 OPNAME_WEBHOOK_SECRET=<generate-64-hex-chars-sama-dengan-Script-Property-OpName>
@@ -87,19 +101,24 @@ OPNAME_WEBHOOK_SECRET=<generate-64-hex-chars-sama-dengan-Script-Property-OpName>
 WPL_GAS_EXEC_URL=https://script.google.com/macros/s/<WPL_DEPLOYMENT_ID>/exec
 WPL_WEBHOOK_SECRET=<generate-64-hex-chars-sama-dengan-Script-Property-WaBot>
 
-# === Kebijakan Bot Worker (apps/bot) ===
+# === Kebijakan Bot Worker (apps/bot) & Mini App (Opsional) ===
+BOT_HOST=0.0.0.0
 BOT_PORT=4100
 WA_ALLOW_GROUPS=false
+TELEGRAM_ALLOW_GROUPS=false
+TELEGRAM_MINI_APP_URL=
 
 # === Cloudflare Tunnel ===
 CLOUDFLARED_TOKEN=<token-tunnel-dari-cloudflare-zero-trust>
 ```
 
+*(Validasi channel di `env.ts` memastikan minimal satu channel aktif: `WA_ENABLED=true` atau `TELEGRAM_ENABLED=true`; bila `TELEGRAM_MODE=webhook`, `TELEGRAM_WEBHOOK_URL` wajib `https://` dan `TELEGRAM_WEBHOOK_SECRET` wajib `>= 32` karakter.)*
+
 ---
 
 ## 4. Topologi Rootless Podman (`infra/compose.yaml` & Quadlet)
 
-Berbeda dari sistem lama (`B2` — di mana bot tidak pernah masuk compose), seluruh layanan dijalankan menggunakan **rootless Podman** dalam 5 kontainer terpisah pada jaringan internal `app_net`:
+Berbeda dari sistem lama (`B2` — di mana bot tidak pernah masuk compose), seluruh layanan dijalankan menggunakan **rootless Podman** / **Docker Compose** dalam container terpisah pada jaringan internal `app_net` (service `waha` memakai `profiles: ["waha"]` agar hanya berjalan ketika `WA_ENABLED=true`, sedangkan Nginx `web` meneruskan `/api/` ke `api:4000` dan `/webhook/telegram` ke `bot:4100`):
 
 ```text
                     Internet (HTTPS)
@@ -150,7 +169,7 @@ Berbeda dari sistem lama (`B2` — di mana bot tidak pernah masuk compose), selu
 | **1. GAS Webhook Contract Tests** | Node test runner di `Opname/tests/` & `WPL/apps-script/tests/` | HMAC validasi, anti-replay nonce, clock skew ±300s, penolakan `opname.setup` / `wpl.setup` (`ACTION_FORBIDDEN`), normalisasi envelope. |
 | **2. Shared Domain Unit Tests** | Vitest (`packages/shared`) | `env.ts` fail-fast, HMAC signer deterministik, kalkulator progres & volume, `sanitizeCell` anti formula-injection, parser `+N`/`-N`/`=N`. |
 | **3. API Integration Tests** | Vitest + Fastify `inject()` + in-memory/temp SQLite | Login/refresh rotation, Argon2id, RBAC 401/403 per role, proxy Opname & WPL ke mock GAS server, idempotency cache untuk `DUPLICATE_TXN`. |
-| **4. Bot Router & View Tests** | Vitest + WAHA Webhook Mock + Snapshot (`apps/bot`) | Validasi signature `X-Webhook-Hmac`, global escape (`!menu`, `!batal` di tengah langkah 4), resolusi `@lid` & reply ke `rawFrom`, pipeline barcode ZXing + OCR pada sampel gambar uji, idempotency `envelope.messageId`, snapshot view WA. |
+| **4. Bot Router & View Tests** | Vitest + WAHA & Telegram Mocks + Snapshot (`apps/bot`) | Validasi signature `X-Webhook-Hmac` & `X-Telegram-Bot-Api-Secret-Token`, global escape (`!menu`/`/menu`, `!batal`/`/batal` di tengah langkah 4), resolusi `@lid` & reply ke `rawFrom`, `callback_query` inline keyboard, pipeline barcode ZXing + OCR pada sampel gambar uji, idempotency `envelope.messageId`, routing simultan WA + Telegram, snapshot view. |
 | **5. Web & E2E Tests** | Vitest + Vue Test Utils + Playwright (`apps/web`) | Search key isolation (`:key="item.id"`), XSS guard (`<script>`/`<img onerror>` di keterangan), offline outbox IndexedDB → replay otomatis saat online, alur admin proxy WAHA. |
 | **6. Security & Bundle Hygiene** | PowerShell/Bash check di CI | Verifikasi `.env.example` bebas secret asli, `git ls-files` bebas `.env` / `*.db` / `waha_sessions`, serta uji `podman compose -f infra/compose.yaml config`. |
 

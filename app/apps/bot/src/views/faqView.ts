@@ -1,25 +1,30 @@
-import { FaqSearchResult } from '@app/shared';
+import { BotChannel, FaqSearchResult } from '@app/shared';
 
-export function renderFaqPromptView(): string {
+export function renderFaqPromptView(channel: BotChannel = 'whatsapp'): string {
+  const p = channel === 'telegram' ? '/' : '!';
   return [
-    '💡 *Tanya SOP & Status Pengadaan Material (!faq)*',
+    `💡 *Tanya SOP & Status Pengadaan Material (${p}faq)*`,
     '',
     'Ketik kata kunci setelah perintah:',
-    '• `!faq lapor` — panduan mengisi laporan progres WPL',
-    '• `!faq opname` — panduan cek stok & mutasi barang',
-    '• `!faq 4 way dos` — cek PR, PO, & status kedatangan material',
-    '• `!faq kabel NYY` — cek material pengadaan per spesifikasi/gedung',
+    `• \`${p}faq lapor\` — panduan mengisi laporan progres WPL`,
+    `• \`${p}faq opname\` — panduan cek stok & mutasi barang`,
+    `• \`${p}faq 4 way dos\` — cek PR, PO, & status kedatangan material`,
+    `• \`${p}faq kabel NYY\` — cek material pengadaan per spesifikasi/gedung`,
     '',
-    '_Perintah !faq aman dipakai kapan saja tanpa membatalkan sesi aktif Anda._'
+    `_Perintah ${p}faq aman dipakai kapan saja tanpa membatalkan sesi aktif Anda._`
   ].join('\n');
 }
 
-export function renderFaqResultView(result: FaqSearchResult): string {
+export function renderFaqResultView(
+  result: FaqSearchResult,
+  channel: BotChannel = 'whatsapp'
+): string {
+  const p = channel === 'telegram' ? '/' : '!';
   const { query, sop, procurement } = result;
   if (sop.length === 0 && procurement.length === 0) {
     return [
       `❌ Tidak ditemukan SOP maupun material pengadaan untuk *"${query}"*.`,
-      'Coba kata kunci lebih singkat (mis. `!faq lapor` atau `!faq 4 way dos`).'
+      `Coba kata kunci lebih singkat (mis. \`${p}faq lapor\` atau \`${p}faq 4 way dos\`).`
     ].join('\n');
   }
 

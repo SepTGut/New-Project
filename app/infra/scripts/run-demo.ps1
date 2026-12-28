@@ -3,6 +3,9 @@ param(
     [switch]$CleanupOnly,
     [string]$OpnameUrl = "",
     [string]$WplUrl = "",
+    [ValidateSet("", "whatsapp", "telegram", "both")]
+    [string]$Channels = "",
+    [string]$TelegramToken = "",
     [ValidateSet("auto", "docker", "podman")]
     [string]$Engine = "auto"
 )
@@ -85,6 +88,23 @@ function Test-PortInUse {
     }
 }
 
+function Get-DemoEnvValue {
+    param(
+        [string]$Path,
+        [string]$Key,
+        [string]$DefaultValue = ""
+    )
+    if (-not (Test-Path -LiteralPath $Path)) {
+        return $DefaultValue
+    }
+    foreach ($line in (Get-Content -LiteralPath $Path)) {
+        if ($line -match "^\s*$Key=(.*)$") {
+            return $Matches[1].Trim()
+        }
+    }
+    return $DefaultValue
+}
+
 function Invoke-DemoCleanup {
     param([string]$CliPath)
 
@@ -93,27 +113,31 @@ function Invoke-DemoCleanup {
 
     $cleanupEnv = if (Test-Path -LiteralPath $DemoEnvPath) { $DemoEnvPath } else { $ExampleEnvPath }
     $env:APP_ENV_FILE = if (Test-Path -LiteralPath $DemoEnvPath) { ".env.demo" } else { ".env.example" }
+    $waWasEnabled = (Get-DemoEnvValue -Path $cleanupEnv -Key "WA_ENABLED" -DefaultValue "true").ToLowerInvariant() -eq "true"
 
     if (-not [string]::IsNullOrWhiteSpace($CliPath)) {
         if ((Invoke-QuietNative -Exe $CliPath -ArgList @("info")) -eq 0) {
-            try {
-                # Best-effort WhatsApp unlink so the demo device disconnects cleanly before wiping volumes.
-                [void](Invoke-QuietNative -Exe $CliPath -ArgList @(
-                    "compose", "-p", $DemoProject, "--env-file", $cleanupEnv,
-                    "-f", $ComposeMain, "-f", $ComposeLocal,
-                    "exec", "-T", "api", "node", "-e",
-                    "fetch('http://waha:3000/api/sessions/' + (process.env.WAHA_SESSION || 'default') + '/logout', { method: 'POST', headers: { 'X-Api-Key': process.env.WAHA_API_KEY || '' }, signal: AbortSignal.timeout(3000) }).catch(() => {})"
-                ))
-            }
-            catch {
-                # Ignore logout errors when api/waha is already stopped.
+            if ($waWasEnabled) {
+                try {
+                    # Best-effort WhatsApp unlink so the demo device disconnects cleanly before wiping volumes.
+                    [void](Invoke-QuietNative -Exe $CliPath -ArgList @(
+                        "compose", "-p", $DemoProject, "--env-file", $cleanupEnv,
+                        "--profile", "waha",
+                        "-f", $ComposeMain, "-f", $ComposeLocal,
+                        "exec", "-T", "api", "node", "-e",
+                        "fetch('http://waha:3000/api/sessions/' + (process.env.WAHA_SESSION || 'default') + '/logout', { method: 'POST', headers: { 'X-Api-Key': process.env.WAHA_API_KEY || '' }, signal: AbortSignal.timeout(3000) }).catch(() => {})"
+                    ))
+                }
+                catch {
+                    # Ignore logout errors when api/waha is already stopped.
+                }
             }
 
             try {
                 $prevPref = $ErrorActionPreference
                 $ErrorActionPreference = "Continue"
                 try {
-                    & $CliPath compose -p $DemoProject --env-file $cleanupEnv -f $ComposeMain -f $ComposeLocal down -v --remove-orphans
+                    & $CliPath compose -p $DemoProject --env-file $cleanupEnv --profile waha -f $ComposeMain -f $ComposeLocal down -v --remove-orphans
                 }
                 finally {
                     $ErrorActionPreference = $prevPref
@@ -134,7 +158,8 @@ function Invoke-DemoCleanup {
     }
 
     Remove-Item Env:APP_ENV_FILE -ErrorAction SilentlyContinue
-    Write-Host "[demo] Cleanup complete: temporary .env, SQLite DB volume, and WhatsApp session wiped."
+    Remove-Item Env:COMPOSE_PROFILES -ErrorAction SilentlyContinue
+    Write-Host "[demo] Cleanup complete: temporary .env, SQLite DB volume, and bot sessions wiped."
 }
 
 if ($CleanupOnly) {
@@ -164,10 +189,28 @@ $originalTreatCtrlC = [Console]::TreatControlCAsInput
 
 try {
     # 1. Generate isolated temporary infra/.env.demo (never overwrites infra/.env).
-    & powershell -NoProfile -ExecutionPolicy Bypass -File $InitEnvScript -OutputPath $DemoEnvPath -OpnameUrl $OpnameUrl -WplUrl $WplUrl -Force
+    $initArgs = @(
+        "-NoProfile", "-ExecutionPolicy", "Bypass",
+        "-File", $InitEnvScript,
+        "-OutputPath", $DemoEnvPath,
+        "-OpnameUrl", $OpnameUrl,
+        "-WplUrl", $WplUrl,
+        "-Force"
+    )
+    if (-not [string]::IsNullOrWhiteSpace($Channels)) {
+        $initArgs += @("-Channels", $Channels)
+    }
+    if (-not [string]::IsNullOrWhiteSpace($TelegramToken)) {
+        $initArgs += @("-TelegramToken", $TelegramToken)
+    }
+    & powershell @initArgs
     if ($LASTEXITCODE -ne 0) {
         throw "Failed to initialize temporary demo environment."
     }
+
+    $demoWaEnabled = (Get-DemoEnvValue -Path $DemoEnvPath -Key "WA_ENABLED" -DefaultValue "true").ToLowerInvariant() -eq "true"
+    $demoTgEnabled = (Get-DemoEnvValue -Path $DemoEnvPath -Key "TELEGRAM_ENABLED" -DefaultValue "false").ToLowerInvariant() -eq "true"
+    $env:COMPOSE_PROFILES = if ($demoWaEnabled) { "waha" } else { "" }
 
     Write-Host ""
     Write-Host "---------------------------------------------------------------------"
@@ -206,9 +249,10 @@ try {
 
     # 3. Boot ephemeral Compose project opname-demo with isolated volumes.
     $env:APP_ENV_FILE = ".env.demo"
+    $composeProfileArgs = if ($demoWaEnabled) { @("--profile", "waha") } else { @() }
     Write-Host ""
-    Write-Host "[demo] Building and starting ephemeral containers (project: $DemoProject)..."
-    & $Cli compose -p $DemoProject --env-file $DemoEnvPath -f $ComposeMain -f $ComposeLocal up -d --build
+    Write-Host "[demo] Building and starting ephemeral containers (project: $DemoProject, WA=$demoWaEnabled, Telegram=$demoTgEnabled)..."
+    & $Cli compose -p $DemoProject --env-file $DemoEnvPath @composeProfileArgs -f $ComposeMain -f $ComposeLocal up -d --build
     if ($LASTEXITCODE -ne 0) {
         throw "Failed to start demo containers."
     }

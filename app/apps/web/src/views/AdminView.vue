@@ -4,13 +4,33 @@ import { onMounted, reactive, ref } from 'vue';
 import {
   httpClient,
   PendingLidItem,
+  PendingTelegramUserItem,
   PhoneBindingItem,
   PublicUser,
+  TelegramBindingItem,
+  TelegramStatusData,
   WahaBotStatusData
 } from '../api/httpClient';
 import { parseProcurementCsv } from '../domain/parseProcurementCsv';
 
+interface PendingTelegramDraft {
+  operatorName: string;
+  role: AppRole;
+  allowOpname: boolean;
+  allowWpl: boolean;
+}
+
 const botStatus = ref<WahaBotStatusData | null>(null);
+const telegramStatus = ref<TelegramStatusData | null>(null);
+const telegramConfigForm = reactive({
+  enabled: false,
+  botToken: '',
+  allowGroups: false,
+  miniAppUrl: ''
+});
+const showTelegramToken = ref(false);
+const savingTelegramConfig = ref(false);
+const telegramConfigMessage = ref<string | null>(null);
 const botQrDataUrl = ref<string | null>(null);
 const pairingPhone = ref('');
 const pairingCodeResult = ref<string | null>(null);
@@ -19,11 +39,23 @@ const botMessage = ref<string | null>(null);
 
 const bindings = ref<PhoneBindingItem[]>([]);
 const pendingLids = ref<PendingLidItem[]>([]);
+const telegramBindings = ref<TelegramBindingItem[]>([]);
+const pendingTelegramUsers = ref<PendingTelegramUserItem[]>([]);
+const pendingTelegramDrafts = reactive<Record<string, PendingTelegramDraft>>({});
 const users = ref<PublicUser[]>([]);
 const lidPhoneInputs = reactive<Record<string, string>>({});
 
 const newBinding = reactive({
   phoneE164: '',
+  operatorName: '',
+  role: 'teknisi' as AppRole,
+  allowOpname: false,
+  allowWpl: true,
+  active: true
+});
+
+const newTelegramBinding = reactive({
+  telegramUserId: '',
   operatorName: '',
   role: 'teknisi' as AppRole,
   allowOpname: false,
@@ -59,17 +91,41 @@ const procurementPreview = ref<ProcurementImportRow[]>([]);
 
 async function loadAll(): Promise<void> {
   errorBanner.value = null;
-  const [statusRes, bindRes, lidRes, userRes, sopRes] = await Promise.all([
-    httpClient.getBotStatus(),
-    httpClient.listPhoneBindings(),
-    httpClient.listPendingLids(),
-    httpClient.listUsers(),
-    httpClient.listAdminSopFaqs()
-  ]);
+  const [statusRes, tgStatusRes, bindRes, tgBindRes, lidRes, tgPendingRes, userRes, sopRes] =
+    await Promise.all([
+      httpClient.getBotStatus(),
+      httpClient.getTelegramStatus(),
+      httpClient.listPhoneBindings(),
+      httpClient.listTelegramBindings(),
+      httpClient.listPendingLids(),
+      httpClient.listPendingTelegramUsers(),
+      httpClient.listUsers(),
+      httpClient.listAdminSopFaqs()
+    ]);
 
   if (statusRes.ok && statusRes.data) botStatus.value = statusRes.data;
+  if (tgStatusRes.ok && tgStatusRes.data) {
+    telegramStatus.value = tgStatusRes.data;
+    telegramConfigForm.enabled = tgStatusRes.data.enabled;
+    telegramConfigForm.allowGroups = Boolean(tgStatusRes.data.allowGroups);
+    telegramConfigForm.miniAppUrl = tgStatusRes.data.miniAppUrl ?? '';
+  }
   if (bindRes.ok && bindRes.data) bindings.value = bindRes.data;
+  if (tgBindRes.ok && tgBindRes.data) telegramBindings.value = tgBindRes.data;
   if (lidRes.ok && lidRes.data) pendingLids.value = lidRes.data;
+  if (tgPendingRes.ok && tgPendingRes.data) {
+    pendingTelegramUsers.value = tgPendingRes.data;
+    for (const p of tgPendingRes.data) {
+      if (!pendingTelegramDrafts[p.telegramUserId]) {
+        pendingTelegramDrafts[p.telegramUserId] = {
+          operatorName: p.displayName || (p.username ? `@${p.username}` : `Telegram ${p.telegramUserId}`),
+          role: 'teknisi',
+          allowOpname: false,
+          allowWpl: true
+        };
+      }
+    }
+  }
   if (userRes.ok && userRes.data) users.value = userRes.data;
   if (sopRes.ok && sopRes.data) sopList.value = sopRes.data;
 }
@@ -130,6 +186,129 @@ async function toggleBindingActive(b: PhoneBindingItem): Promise<void> {
 async function removeBinding(phoneE164: string): Promise<void> {
   const res = await httpClient.deletePhoneBinding(phoneE164);
   if (res.ok) await loadAll();
+}
+
+async function saveTelegramConfig(): Promise<void> {
+  errorBanner.value = null;
+  statusBanner.value = null;
+  telegramConfigMessage.value = null;
+  savingTelegramConfig.value = true;
+  try {
+    const trimmedToken = telegramConfigForm.botToken.trim();
+    const res = await httpClient.updateTelegramConfig({
+      enabled: telegramConfigForm.enabled,
+      allowGroups: telegramConfigForm.allowGroups,
+      miniAppUrl: telegramConfigForm.miniAppUrl.trim(),
+      ...(trimmedToken ? { botToken: trimmedToken } : {})
+    });
+    if (res.ok && res.data) {
+      telegramStatus.value = res.data.status;
+      telegramConfigForm.enabled = res.data.status.enabled;
+      telegramConfigForm.allowGroups = Boolean(res.data.status.allowGroups);
+      telegramConfigForm.miniAppUrl = res.data.status.miniAppUrl ?? '';
+      telegramConfigForm.botToken = '';
+      const botTag = res.data.status.bot?.username
+        ? `@${res.data.status.bot.username}`
+        : 'Telegram';
+      if (res.data.botReloaded) {
+        statusBanner.value = res.data.status.enabled
+          ? `Konfigurasi ${botTag} tersimpan & langsung aktif di worker bot.`
+          : 'Bot Telegram dinonaktifkan & worker bot diperbarui.';
+      } else {
+        statusBanner.value = 'Konfigurasi Telegram tersimpan di Admin Web.';
+        telegramConfigMessage.value =
+          res.data.botReloadError ??
+          'Tersimpan di DB, namun worker bot belum merespons reload langsung (akan sinkron saat bot aktif).';
+      }
+      await loadAll();
+    } else {
+      telegramConfigMessage.value =
+        res.error?.message ?? 'Gagal menyimpan konfigurasi token Telegram.';
+    }
+  } finally {
+    savingTelegramConfig.value = false;
+  }
+}
+
+async function resetTelegramConfigToEnv(): Promise<void> {
+  errorBanner.value = null;
+  statusBanner.value = null;
+  telegramConfigMessage.value = null;
+  savingTelegramConfig.value = true;
+  try {
+    const res = await httpClient.resetTelegramConfig();
+    if (res.ok && res.data) {
+      telegramStatus.value = res.data.status;
+      telegramConfigForm.enabled = res.data.status.enabled;
+      telegramConfigForm.allowGroups = Boolean(res.data.status.allowGroups);
+      telegramConfigForm.miniAppUrl = res.data.status.miniAppUrl ?? '';
+      telegramConfigForm.botToken = '';
+      statusBanner.value = res.data.botReloaded
+        ? 'Konfigurasi Telegram dikembalikan ke pengaturan .env & worker bot diperbarui.'
+        : 'Konfigurasi Telegram direset ke pengaturan .env.';
+      await loadAll();
+    } else {
+      telegramConfigMessage.value = res.error?.message ?? 'Gagal mereset konfigurasi Telegram.';
+    }
+  } finally {
+    savingTelegramConfig.value = false;
+  }
+}
+
+async function saveTelegramBinding(): Promise<void> {
+  errorBanner.value = null;
+  statusBanner.value = null;
+  const res = await httpClient.upsertTelegramBinding({ ...newTelegramBinding });
+  if (res.ok) {
+    statusBanner.value = `Telegram ID ${res.data?.telegramUserId} disimpan.`;
+    newTelegramBinding.telegramUserId = '';
+    newTelegramBinding.operatorName = '';
+    await loadAll();
+  } else {
+    errorBanner.value = res.error?.message ?? 'Gagal menyimpan binding Telegram.';
+  }
+}
+
+async function toggleTelegramBindingActive(tb: TelegramBindingItem): Promise<void> {
+  const res = await httpClient.updateTelegramBinding(tb.telegramUserId, { active: !tb.active });
+  if (res.ok) await loadAll();
+}
+
+async function removeTelegramBinding(telegramUserId: string): Promise<void> {
+  const res = await httpClient.deleteTelegramBinding(telegramUserId);
+  if (res.ok) await loadAll();
+}
+
+async function approvePendingTelegram(telegramUserId: string): Promise<void> {
+  errorBanner.value = null;
+  statusBanner.value = null;
+  const draft = pendingTelegramDrafts[telegramUserId] ?? {
+    operatorName: '',
+    role: 'teknisi' as AppRole,
+    allowOpname: false,
+    allowWpl: true
+  };
+  const res = await httpClient.approvePendingTelegramUser(telegramUserId, {
+    ...(draft.operatorName.trim() ? { operatorName: draft.operatorName.trim() } : {}),
+    role: draft.role,
+    allowOpname: draft.allowOpname,
+    allowWpl: draft.allowWpl
+  });
+  if (res.ok) {
+    statusBanner.value = `Akun Telegram ${telegramUserId} disetujui untuk ${res.data?.operatorName}.`;
+    delete pendingTelegramDrafts[telegramUserId];
+    await loadAll();
+  } else {
+    errorBanner.value = res.error?.message ?? 'Gagal menyetujui akun Telegram.';
+  }
+}
+
+async function dismissPendingTelegram(telegramUserId: string): Promise<void> {
+  const res = await httpClient.dismissPendingTelegramUser(telegramUserId);
+  if (res.ok) {
+    delete pendingTelegramDrafts[telegramUserId];
+    await loadAll();
+  }
 }
 
 async function linkPendingLid(lid: string): Promise<void> {
@@ -260,51 +439,196 @@ onMounted(() => {
       </div>
 
       <div class="row-wrap">
-        <span class="badge" :class="botStatus?.status === 'WORKING' ? 'badge-good' : 'badge-low'">
-          Status: {{ botStatus?.status ?? 'Memeriksa...' }}
+        <span
+          class="badge"
+          :class="
+            botStatus?.enabled === false
+              ? 'badge-bad'
+              : botStatus?.status === 'WORKING'
+                ? 'badge-good'
+                : 'badge-low'
+          "
+        >
+          {{
+            botStatus?.enabled === false
+              ? 'Channel: Nonaktif (WA_ENABLED=false)'
+              : `Status: ${botStatus?.status ?? 'Memeriksa...'}`
+          }}
         </span>
         <span v-if="botStatus?.me?.id" class="mono muted">{{ botStatus.me.id }}</span>
       </div>
 
-      <div class="row-wrap">
-        <button type="button" class="btn btn-primary" @click="fetchQr">Tampilkan QR Pairing</button>
-        <input
-          v-model="pairingPhone"
-          class="input"
-          style="max-width: 240px"
-          placeholder="No. WA Bot (628...)"
-        />
-        <button type="button" class="btn" @click="requestPairing">Minta Pairing Code</button>
+      <div v-if="botStatus?.enabled === false" class="alert alert-warn">
+        Channel WhatsApp (WAHA) sedang dinonaktifkan pada konfigurasi `.env` (mode Telegram saja atau belum diaktifkan).
       </div>
 
-      <div v-if="pairingCodeResult" class="alert alert-good mono" style="font-size: 1.2rem">
-        Pairing Code 8-Digit: <strong>{{ pairingCodeResult }}</strong>
-      </div>
-
-      <div v-if="botQrDataUrl">
-        <img :src="botQrDataUrl" alt="QR Pairing WhatsApp" class="preview-img" />
-      </div>
-
-      <div v-if="botMessage" class="alert alert-warn">{{ botMessage }}</div>
-
-      <div class="row-wrap">
-        <button
-          v-if="!confirmResetStep"
-          type="button"
-          class="btn btn-danger"
-          @click="confirmResetStep = true"
-        >
-          Restart / Logout Sesi WA
-        </button>
-        <div v-else class="row-wrap">
-          <span class="alert alert-warn" style="padding: 8px 12px">
-            Yakin logout &amp; reset sesi WAHA?
-          </span>
-          <button type="button" class="btn btn-danger" @click="resetSession">
-            Ya, Reset Sekarang
-          </button>
-          <button type="button" class="btn" @click="confirmResetStep = false">Batal</button>
+      <template v-else>
+        <div class="row-wrap">
+          <button type="button" class="btn btn-primary" @click="fetchQr">Tampilkan QR Pairing</button>
+          <input
+            v-model="pairingPhone"
+            class="input"
+            style="max-width: 240px"
+            placeholder="No. WA Bot (628...)"
+          />
+          <button type="button" class="btn" @click="requestPairing">Minta Pairing Code</button>
         </div>
+
+        <div v-if="pairingCodeResult" class="alert alert-good mono" style="font-size: 1.2rem">
+          Pairing Code 8-Digit: <strong>{{ pairingCodeResult }}</strong>
+        </div>
+
+        <div v-if="botQrDataUrl">
+          <img :src="botQrDataUrl" alt="QR Pairing WhatsApp" class="preview-img" />
+        </div>
+
+        <div v-if="botMessage" class="alert alert-warn">{{ botMessage }}</div>
+
+        <div class="row-wrap">
+          <button
+            v-if="!confirmResetStep"
+            type="button"
+            class="btn btn-danger"
+            @click="confirmResetStep = true"
+          >
+            Restart / Logout Sesi WA
+          </button>
+          <div v-else class="row-wrap">
+            <span class="alert alert-warn" style="padding: 8px 12px">
+              Yakin logout &amp; reset sesi WAHA?
+            </span>
+            <button type="button" class="btn btn-danger" @click="resetSession">
+              Ya, Reset Sekarang
+            </button>
+            <button type="button" class="btn" @click="confirmResetStep = false">Batal</button>
+          </div>
+        </div>
+      </template>
+    </section>
+
+    <!-- 1B. Telegram Bot Status & Live Token Config -->
+    <section id="telegram-bot-card" class="card stack-md">
+      <div class="row-wrap" style="justify-content: space-between">
+        <h2 style="margin: 0; font-size: 1.2rem">Panel Admin — Telegram Bot</h2>
+        <button type="button" class="btn" @click="loadAll">Refresh</button>
+      </div>
+
+      <div class="row-wrap">
+        <span
+          class="badge"
+          :class="
+            telegramStatus?.enabled === false
+              ? 'badge-bad'
+              : telegramStatus?.ok
+                ? 'badge-good'
+                : 'badge-low'
+          "
+        >
+          {{
+            telegramStatus?.enabled === false
+              ? 'Channel: Nonaktif'
+              : telegramStatus?.ok
+                ? `Aktif (${telegramStatus.mode})`
+                : 'Gangguan Koneksi Telegram'
+          }}
+        </span>
+        <span v-if="telegramStatus?.source" class="badge">
+          Sumber: {{ telegramStatus.source === 'admin_db' ? 'Admin Web' : '.env' }}
+        </span>
+        <span v-if="telegramStatus?.maskedToken" class="mono muted" style="font-size: 0.85rem">
+          Token: {{ telegramStatus.maskedToken }}
+        </span>
+        <span v-if="telegramStatus?.bot?.username" class="mono">
+          @{{ telegramStatus.bot.username }} (ID: {{ telegramStatus.bot.id }})
+        </span>
+      </div>
+
+      <div v-if="telegramStatus?.updatedBy" class="muted" style="font-size: 0.82rem">
+        Terakhir diubah via Admin Web oleh <strong>{{ telegramStatus.updatedBy }}</strong>
+        <span v-if="telegramStatus.updatedAt"> ({{ telegramStatus.updatedAt }})</span>
+      </div>
+
+      <div v-if="telegramStatus?.enabled === false" class="alert alert-warn">
+        Channel Telegram saat ini nonaktif. Centang <strong>Aktifkan Bot Telegram</strong> dan tempel token dari <strong>@BotFather</strong> di bawah untuk langsung mengaktifkannya tanpa edit `.env`.
+      </div>
+      <div v-else-if="telegramStatus?.error" class="alert alert-error">
+        {{ telegramStatus.error }}
+      </div>
+      <div v-else-if="telegramStatus?.webhookUrl" class="muted mono" style="font-size: 0.85rem">
+        Webhook URL: {{ telegramStatus.webhookUrl }}
+      </div>
+
+      <div v-if="telegramStatus?.miniAppUrl" class="muted mono" style="font-size: 0.85rem">
+        Mini App URL: {{ telegramStatus.miniAppUrl }}
+      </div>
+
+      <form class="stack-sm" @submit.prevent="saveTelegramConfig">
+        <div class="row-wrap">
+          <label class="row-wrap">
+            <input v-model="telegramConfigForm.enabled" type="checkbox" />
+            Aktifkan Bot Telegram
+          </label>
+          <label class="row-wrap">
+            <input v-model="telegramConfigForm.allowGroups" type="checkbox" />
+            Izinkan Pesan Grup
+          </label>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="tg-mini-app-url">
+            Mini App URL HTTPS (opsional — mis. link Cloudflare QuickTunnel atau domain HTTPS)
+          </label>
+          <input
+            id="tg-mini-app-url"
+            v-model="telegramConfigForm.miniAppUrl"
+            type="url"
+            class="input mono"
+            autocomplete="off"
+            placeholder="https://xxxx.trycloudflare.com"
+          />
+        </div>
+
+        <div class="row-wrap">
+          <input
+            v-model="telegramConfigForm.botToken"
+            :type="showTelegramToken ? 'text' : 'password'"
+            class="input mono"
+            style="flex: 1; min-width: 260px"
+            autocomplete="off"
+            :placeholder="
+              telegramStatus?.hasToken
+                ? 'Kosongkan untuk tetap memakai token saat ini, atau tempel token baru (@BotFather)'
+                : 'Tempel token bot dari @BotFather (contoh: 123456789:AA...)'
+            "
+          />
+          <button
+            type="button"
+            class="btn"
+            @click="showTelegramToken = !showTelegramToken"
+          >
+            {{ showTelegramToken ? 'Sembunyikan' : 'Lihat Token' }}
+          </button>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            :disabled="savingTelegramConfig"
+          >
+            {{ savingTelegramConfig ? 'Menyimpan...' : 'Simpan & Terapkan Token' }}
+          </button>
+          <button
+            v-if="telegramStatus?.source === 'admin_db'"
+            type="button"
+            class="btn btn-danger"
+            :disabled="savingTelegramConfig"
+            @click="resetTelegramConfigToEnv"
+          >
+            Reset ke .env
+          </button>
+        </div>
+      </form>
+
+      <div v-if="telegramConfigMessage" class="alert alert-warn">
+        {{ telegramConfigMessage }}
       </div>
     </section>
 
@@ -397,6 +721,164 @@ onMounted(() => {
             </button>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- 2B. Binding Operator Telegram & Antrean Persetujuan -->
+    <section class="card stack-md">
+      <h2 style="margin: 0; font-size: 1.15rem">Binding Operator Telegram</h2>
+
+      <div v-if="pendingTelegramUsers.length > 0" class="stack-sm">
+        <h3 style="margin: 0; font-size: 1rem">Pengguna Telegram Menunggu Persetujuan</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID Telegram</th>
+                <th>Akun / Username</th>
+                <th>Nama Operator</th>
+                <th>Role</th>
+                <th>Izin</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="p in pendingTelegramUsers" :key="p.telegramUserId">
+                <td class="mono">{{ p.telegramUserId }}</td>
+                <td>
+                  {{ p.displayName || '-' }}
+                  <span v-if="p.username" class="muted">(@{{ p.username }})</span>
+                </td>
+                <td>
+                  <input
+                    v-model="pendingTelegramDrafts[p.telegramUserId]!.operatorName"
+                    class="input"
+                    style="min-width: 140px"
+                    placeholder="Nama Operator"
+                  />
+                </td>
+                <td>
+                  <select
+                    v-model="pendingTelegramDrafts[p.telegramUserId]!.role"
+                    class="select"
+                  >
+                    <option value="teknisi">teknisi</option>
+                    <option value="gudang">gudang</option>
+                    <option value="admin">admin</option>
+                    <option value="viewer">viewer</option>
+                  </select>
+                </td>
+                <td>
+                  <div class="row-wrap">
+                    <label class="row-wrap">
+                      <input
+                        v-model="pendingTelegramDrafts[p.telegramUserId]!.allowOpname"
+                        type="checkbox"
+                      />
+                      Opname
+                    </label>
+                    <label class="row-wrap">
+                      <input
+                        v-model="pendingTelegramDrafts[p.telegramUserId]!.allowWpl"
+                        type="checkbox"
+                      />
+                      WPL
+                    </label>
+                  </div>
+                </td>
+                <td class="row-wrap">
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    @click="approvePendingTelegram(p.telegramUserId)"
+                  >
+                    Setujui
+                  </button>
+                  <button
+                    type="button"
+                    class="btn"
+                    @click="dismissPendingTelegram(p.telegramUserId)"
+                  >
+                    Abaikan
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div v-else class="muted" style="font-size: 0.9rem">
+        Kirim <code>/start</code> ke bot Telegram Anda — pengguna baru akan muncul otomatis di sini untuk persetujuan 1-klik.
+      </div>
+
+      <form class="row-wrap" @submit.prevent="saveTelegramBinding">
+        <input
+          v-model="newTelegramBinding.telegramUserId"
+          class="input"
+          style="flex: 1; min-width: 170px"
+          placeholder="Telegram User ID (angka)"
+          required
+        />
+        <input
+          v-model="newTelegramBinding.operatorName"
+          class="input"
+          style="flex: 1; min-width: 180px"
+          placeholder="Nama Operator Resmi"
+          required
+        />
+        <select v-model="newTelegramBinding.role" class="select" style="max-width: 140px">
+          <option value="teknisi">teknisi</option>
+          <option value="gudang">gudang</option>
+          <option value="admin">admin</option>
+          <option value="viewer">viewer</option>
+        </select>
+        <label class="row-wrap"><input v-model="newTelegramBinding.allowOpname" type="checkbox" /> Opname</label>
+        <label class="row-wrap"><input v-model="newTelegramBinding.allowWpl" type="checkbox" /> WPL</label>
+        <button type="submit" class="btn btn-primary">Simpan Binding</button>
+      </form>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID Telegram</th>
+              <th>Username</th>
+              <th>Nama Operator</th>
+              <th>Role</th>
+              <th>Izin</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="tb in telegramBindings" :key="tb.telegramUserId">
+              <td class="mono">{{ tb.telegramUserId }}</td>
+              <td>{{ tb.username ? `@${tb.username}` : '-' }}</td>
+              <td>{{ tb.operatorName }}</td>
+              <td>{{ tb.role }}</td>
+              <td>
+                {{ tb.allowOpname ? 'Opname ' : '' }}{{ tb.allowWpl ? 'WPL' : '' }}
+              </td>
+              <td>
+                <span class="badge" :class="tb.active ? 'badge-good' : 'badge-bad'">
+                  {{ tb.active ? 'Aktif' : 'Nonaktif' }}
+                </span>
+              </td>
+              <td class="row-wrap">
+                <button type="button" class="btn" @click="toggleTelegramBindingActive(tb)">
+                  {{ tb.active ? 'Nonaktifkan' : 'Aktifkan' }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-danger"
+                  @click="removeTelegramBinding(tb.telegramUserId)"
+                >
+                  Hapus
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
 

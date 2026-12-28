@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { APP_ROLES, AppRole } from '@app/shared';
 import { FastifyReply, FastifyRequest } from 'fastify';
+import { findTelegramBinding } from '../../db/repositories/telegramBindingRepo.js';
 import { findUserById } from '../../db/repositories/userRepo.js';
 import { errEnvelope } from '../envelope.js';
 import { AuthUser, verifyAccessToken } from './jwt.js';
@@ -92,6 +93,26 @@ export function createAuthGuards(deps: {
     const claims = await verifyAccessToken(token, deps.accessSecret);
     if (!claims) {
       await rejectUnauthorized(request, reply, 'Sesi tidak valid atau kedaluwarsa.');
+      return;
+    }
+
+    if (claims.telegramUserId) {
+      const tg = findTelegramBinding(deps.db, claims.telegramUserId);
+      if (!tg || !tg.active || !(APP_ROLES as readonly string[]).includes(tg.role)) {
+        await rejectUnauthorized(request, reply, 'Akun Telegram tidak aktif atau dicabut.');
+        return;
+      }
+
+      request.authUser = {
+        id: 0,
+        username: `tg_${tg.telegramUserId}`,
+        displayName: tg.operatorName,
+        role: tg.role,
+        allowOpname: tg.allowOpname,
+        allowWpl: tg.allowWpl,
+        isSharedKiosk: false,
+        telegramUserId: tg.telegramUserId
+      };
       return;
     }
 

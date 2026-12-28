@@ -1474,7 +1474,7 @@ if (failed) {
   eq('webhook: replayed nonce code', healthReplay.error && healthReplay.error.code, 'NONCE_REPLAYED');
 
   // Forbidden & unknown actions
-  for (const blocked of ['opname.setup', 'opnameSetup', 'opnameFormat', 'clean_sheets', 'opnamePrintCards', 'opnameBuildPrintCardsData', 'opname.print']) {
+  for (const blocked of ['opname.setup', 'opnameSetup', 'opnameFormat', 'clean_sheets', 'opnamePrintCards', 'opnameBuildPrintCardsData', 'opname.print', 'opnameResetIdCounter', 'opnameResetIdCounterPrompt', 'opname.resetId']) {
     const fRes = parseOut(doPost(makeSignedPost(blocked, {})));
     eq('webhook: forbidden ' + blocked + ' rejected', fRes.ok, false);
     eq('webhook: forbidden ' + blocked + ' code', fRes.error && fRes.error.code, 'ACTION_FORBIDDEN');
@@ -1579,6 +1579,99 @@ ok('print: PrintCardDialog.html has zero innerHTML/insertAdjacentHTML',
   !/\.innerHTML\b|\.outerHTML\b|insertAdjacentHTML|document\.write/i.test(printDialogHtml));
 ok('print: PrintCardDialog.html declares A4 portrait @page rule',
   /@page\s*\{\s*size:\s*A4\s+portrait/i.test(printDialogHtml));
+
+// ── Clean-sheet Id counter reset, 2 Logo IDs & DANGER menu labels ────────
+{
+  // 1. Refuse reset when Main-Interface and Log-Interface still have data
+  const resDirtyBoth = opnameResetIdCounter();
+  eq('resetId: refused when sheets have data', resDirtyBoth.success, false);
+  eq('resetId: error code SHEET_NOT_CLEAN (both)', resDirtyBoth.error && resDirtyBoth.error.code, 'SHEET_NOT_CLEAN');
+
+  // 2. Refuse reset when Main-Interface is empty but Log-Interface still has rows
+  const savedCounter = readIdCounter_();
+  const savedMain = BOOK.sheets['Main-Interface'];
+  const savedLog = BOOK.sheets['Log-Interface'];
+  try {
+    const partial = new FakeSpreadsheet();
+    BOOK.sheets['Main-Interface'] = partial.getSheetByName('Main-Interface');
+    BOOK.sheets['Log-Interface'] = partial.getSheetByName('Log-Interface');
+    BOOK.sheets['Log-Interface'].grid[5] = ['1', '00000', 'R1', '-', 'Old Log Item', 'low', 1, 'Pcs', 'Change set 1', '2026-12-01 08:00:00', 'A', ''];
+
+    const resDirtyLog = opnameResetIdCounter();
+    eq('resetId: refused when Log-Interface still has data', resDirtyLog.success, false);
+    eq('resetId: error code SHEET_NOT_CLEAN (log only)', resDirtyLog.error && resDirtyLog.error.code, 'SHEET_NOT_CLEAN');
+
+    // 3. Succeed when BOTH Main-Interface and Log-Interface are completely clean
+    const clean = new FakeSpreadsheet();
+    BOOK.sheets['Main-Interface'] = clean.getSheetByName('Main-Interface');
+    BOOK.sheets['Log-Interface'] = clean.getSheetByName('Log-Interface');
+    writeIdCounter_(42);
+
+    const resClean = opnameResetIdCounter();
+    ok('resetId: succeeds when both sheets are clean', resClean.success === true,
+       resClean.error ? resClean.error.message : '');
+    eq('resetId: reset flag true', resClean.data && resClean.data.reset, true);
+    eq('resetId: previousCounter reported', resClean.data && resClean.data.previousCounter, '00042');
+    eq('resetId: nextId is 00000', resClean.data && resClean.data.nextId, '00000');
+    eq('resetId: counter stored as -1', readIdCounter_(), -1);
+    eq('resetId: next allocateId_ returns 00000', allocateId_([]), '00000');
+  } finally {
+    BOOK.sheets['Main-Interface'] = savedMain;
+    BOOK.sheets['Log-Interface'] = savedLog;
+    writeIdCounter_(savedCounter);
+  }
+}
+
+{
+  // 2 independent Logo IDs: Logo #1 (About Me) vs Logo #2 (Print Card)
+  const savedKeys = ['ABOUT_LOGO_ID', 'OPNAME_ABOUT_LOGO_ID', 'PRINT_LOGO_ID', 'OPNAME_LOGO_ID', 'KPM_LOGO_ID']
+    .map(k => [k, propStore[k]]);
+  try {
+    ['ABOUT_LOGO_ID', 'OPNAME_ABOUT_LOGO_ID', 'PRINT_LOGO_ID', 'OPNAME_LOGO_ID', 'KPM_LOGO_ID'].forEach(k => { delete propStore[k]; });
+    eq('logos: default About logo id', getEffectiveLogoId(), '1UWZKajgW8l1vJX7pTL8kYuF7A6tprIjT');
+    eq('logos: default Print logo id is empty (uses REKA fallback)', getEffectivePrintLogoId(), '');
+
+    propStore['PRINT_LOGO_ID'] = 'PASTE_YOUR_LOGO_FILE_ID_HERE';
+    eq('logos: placeholder PRINT_LOGO_ID ignored', getEffectivePrintLogoId(), '');
+
+    propStore['PRINT_LOGO_ID'] = 'PRINT_CARD_LOGO_999';
+    eq('logos: PRINT_LOGO_ID override applied', getEffectivePrintLogoId(), 'PRINT_CARD_LOGO_999');
+    eq('logos: About logo id unaffected by PRINT_LOGO_ID', getEffectiveLogoId(), '1UWZKajgW8l1vJX7pTL8kYuF7A6tprIjT');
+
+    delete propStore['PRINT_LOGO_ID'];
+    propStore['OPNAME_LOGO_ID'] = 'OPNAME_CARD_LOGO_777';
+    eq('logos: OPNAME_LOGO_ID fallback applied', getEffectivePrintLogoId(), 'OPNAME_CARD_LOGO_777');
+
+    delete propStore['OPNAME_LOGO_ID'];
+    propStore['KPM_LOGO_ID'] = 'KPM_CARD_LOGO_555';
+    eq('logos: KPM_LOGO_ID fallback applied', getEffectivePrintLogoId(), 'KPM_CARD_LOGO_555');
+
+    delete propStore['KPM_LOGO_ID'];
+    propStore['ABOUT_LOGO_ID'] = 'SCHOOL_LOGO_111';
+    eq('logos: Print logo id unaffected by ABOUT_LOGO_ID', getEffectivePrintLogoId(), '');
+
+    delete propStore['ABOUT_LOGO_ID'];
+    const printLogoData = getPrintLogoSafe_();
+    const aboutLogoData = getAboutLogoSafe();
+    ok('logos: default Print logo is embedded REKA PNG', typeof printLogoData === 'string' && printLogoData.indexOf('data:image/png;base64,') === 0);
+    ok('logos: Print logo does NOT fall back to About Me school logo', printLogoData !== aboutLogoData);
+  } finally {
+    for (const [k, v] of savedKeys) {
+      if (v === undefined) delete propStore[k];
+      else propStore[k] = v;
+    }
+  }
+}
+
+{
+  // Menu structure: Reset Counter Id + DANGER markers on Dummy & Test items
+  const menuSrc = fs.readFileSync(path.join(SRC, 'Menu.gs'), 'utf8');
+  ok('menu: wires opnameResetIdCounterPrompt', menuSrc.indexOf("'opnameResetIdCounterPrompt'") !== -1);
+  ok('menu: marks Buat Data Dummy with DANGER', /🔴\s*𝗗𝗔𝗡𝗚𝗘𝗥.*opnameGenerateDummyPrompt/.test(menuSrc));
+  ok('menu: marks Lihat Data Dummy with DANGER', /🔴\s*𝗗𝗔𝗡𝗚𝗘𝗥.*opnameInspectDummy/.test(menuSrc));
+  ok('menu: marks Hapus Data Dummy with DANGER', /🔴\s*𝗗𝗔𝗡𝗚𝗘𝗥.*opnameRemoveDummyPrompt/.test(menuSrc));
+  ok('menu: marks Jalankan Tes with DANGER', /🔴\s*𝗗𝗔𝗡𝗚𝗘𝗥.*opnameRunTests/.test(menuSrc));
+}
 
 // ── Report ───────────────────────────────────────────────────────────────
 console.log('==============================================');

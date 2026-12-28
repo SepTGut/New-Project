@@ -128,4 +128,79 @@ describe('Fail-fast env validation (S2, S11)', () => {
       parseBotEnv(validBotEnv({ WA_ALLOW_GROUPS: 'maybe' }))
     ).toThrowError(EnvValidationError);
   });
+
+  it('supports Telegram-only polling without requiring WAHA secrets or URLs', () => {
+    const api = parseApiEnv(
+      validApiEnv({
+        WA_ENABLED: 'false',
+        WAHA_BASE_URL: '',
+        WAHA_API_KEY: '',
+        TELEGRAM_ENABLED: 'true',
+        TELEGRAM_BOT_TOKEN: '7123456789:AAH_test_valid_token_0123456789abcdef',
+        TELEGRAM_MODE: 'polling'
+      })
+    );
+    expect(api.WA_ENABLED).toBe(false);
+    expect(api.TELEGRAM_ENABLED).toBe(true);
+    expect(api.TELEGRAM_MODE).toBe('polling');
+
+    const bot = parseBotEnv(
+      validBotEnv({
+        WA_ENABLED: 'false',
+        WAHA_BASE_URL: '',
+        WAHA_API_KEY: '',
+        WHATSAPP_HOOK_HMAC_KEY: '',
+        TELEGRAM_ENABLED: 'true',
+        TELEGRAM_BOT_TOKEN: '7123456789:AAH_test_valid_token_0123456789abcdef',
+        TELEGRAM_MODE: 'polling'
+      })
+    );
+    expect(bot.WA_ENABLED).toBe(false);
+    expect(bot.TELEGRAM_ENABLED).toBe(true);
+    expect(bot.TELEGRAM_ALLOW_GROUPS).toBe(false);
+  });
+
+  it('supports both WhatsApp and Telegram active simultaneously', () => {
+    const bot = parseBotEnv(
+      validBotEnv({
+        WA_ENABLED: 'true',
+        TELEGRAM_ENABLED: 'true',
+        TELEGRAM_BOT_TOKEN: '7123456789:AAH_test_valid_token_0123456789abcdef',
+        TELEGRAM_MODE: 'webhook',
+        TELEGRAM_WEBHOOK_URL: 'https://bot.internal.local/webhook/telegram',
+        TELEGRAM_WEBHOOK_SECRET: SECRET_A
+      })
+    );
+    expect(bot.WA_ENABLED).toBe(true);
+    expect(bot.TELEGRAM_ENABLED).toBe(true);
+    expect(bot.TELEGRAM_MODE).toBe('webhook');
+  });
+
+  it('fails fast when both WA_ENABLED and TELEGRAM_ENABLED are false, or on bad Telegram credentials', () => {
+    expect(() =>
+      parseBotEnv(validBotEnv({ WA_ENABLED: 'false', TELEGRAM_ENABLED: 'false' }))
+    ).toThrowError(EnvValidationError);
+
+    expect(() =>
+      parseApiEnv(
+        validApiEnv({
+          TELEGRAM_ENABLED: 'true',
+          TELEGRAM_BOT_TOKEN: 'not-a-valid-token'
+        })
+      )
+    ).toThrowError(EnvValidationError);
+
+    expect(() =>
+      parseBotEnv(
+        validBotEnv({
+          NODE_ENV: 'production',
+          TELEGRAM_ENABLED: 'true',
+          TELEGRAM_BOT_TOKEN: '7123456789:AAH_test_valid_token_0123456789abcdef',
+          TELEGRAM_MODE: 'webhook',
+          TELEGRAM_WEBHOOK_URL: 'http://insecure.local/webhook/telegram',
+          TELEGRAM_WEBHOOK_SECRET: 'short'
+        })
+      )
+    ).toThrowError(EnvValidationError);
+  });
 });

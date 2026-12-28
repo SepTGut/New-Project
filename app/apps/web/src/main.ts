@@ -4,7 +4,10 @@ import { createApp } from 'vue';
 import App from './App.vue';
 import { createAppRouter } from './router';
 import { useOutboxStore } from './stores/outboxStore';
+import { initTelegramMiniApp } from './telegramWebApp';
 import './styles/main.css';
+
+initTelegramMiniApp();
 
 const app = createApp(App);
 const pinia = createPinia();

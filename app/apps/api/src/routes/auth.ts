@@ -4,6 +4,12 @@ import { FastifyPluginAsync, FastifyReply } from 'fastify';
 import { z } from 'zod';
 import { recordAuditEvent } from '../db/repositories/auditRepo.js';
 import {
+  TelegramBindingRecord,
+  findTelegramBinding,
+  upsertPendingTelegramUser
+} from '../db/repositories/telegramBindingRepo.js';
+import { resolveEffectiveTelegramConfig } from '../db/repositories/telegramConfigRepo.js';
+import {
   findRefreshTokenByHash,
   findUserById,
   findUserByUsername,
@@ -28,6 +34,8 @@ import {
   REFRESH_COOKIE_NAME
 } from '../modules/auth/middleware.js';
 import { verifyPassword } from '../modules/auth/password.js';
+import { verifyTelegramWebAppInitData } from '../modules/auth/telegramWebAppAuth.js';
+import { getEnvTelegramDefaults } from '../modules/bot-bridge/telegramStatusHelper.js';
 import { errEnvelope, okEnvelope } from '../modules/envelope.js';
 
 export interface AuthRouteDeps {
@@ -46,6 +54,25 @@ const refreshBodySchema = z
     refreshToken: z.string().trim().optional()
   })
   .optional();
+
+const telegramWebAppBodySchema = z.object({
+  initData: z.string().trim().min(10, 'initData Telegram tidak valid.').max(8192)
+});
+
+function telegramBindingToPublicUser(b: TelegramBindingRecord) {
+  return {
+    id: 0,
+    username: `tg_${b.telegramUserId}`,
+    displayName: b.operatorName,
+    role: b.role,
+    allowOpname: b.allowOpname,
+    allowWpl: b.allowWpl,
+    isSharedKiosk: false,
+    active: b.active,
+    createdAt: b.createdAt,
+    updatedAt: b.updatedAt
+  };
+}
 
 function setAuthCookies(
   reply: FastifyReply,
@@ -339,10 +366,172 @@ export function createAuthRoutes(deps: AuthRouteDeps): FastifyPluginAsync {
       return reply.code(200).send(okEnvelope({ loggedOut: true }, request.id));
     });
 
+    app.post(
+      '/api/auth/telegram-webapp',
+      {
+        config: {
+          rateLimit: {
+            max: 20,
+            timeWindow: '1 minute'
+          }
+        }
+      },
+      async (request, reply) => {
+        const parsed = telegramWebAppBodySchema.safeParse(request.body);
+        if (!parsed.success) {
+          return reply
+            .code(400)
+            .send(
+              errEnvelope(
+                'VALIDATION',
+                parsed.error.issues[0]?.message ?? 'initData Telegram wajib diisi.',
+                request.id
+              )
+            );
+        }
+
+        const effective = resolveEffectiveTelegramConfig(
+          deps.db,
+          getEnvTelegramDefaults(deps.env),
+          deps.env.INTERNAL_BOT_SECRET
+        );
+        if (!effective.enabled || !effective.botToken) {
+          return reply
+            .code(400)
+            .send(errEnvelope('VALIDATION', 'Bot Telegram belum diaktifkan.', request.id));
+        }
+
+        const verified = verifyTelegramWebAppInitData(
+          parsed.data.initData,
+          effective.botToken
+        );
+        if (!verified.ok) {
+          recordAuditEvent(deps.db, {
+            actor: 'telegram-webapp',
+            channel: 'telegram',
+            action: 'auth.telegram_webapp',
+            ok: false,
+            detail: { reason: verified.reason }
+          });
+          return reply
+            .code(401)
+            .send(
+              errEnvelope(
+                'UNAUTHORIZED',
+                'Sesi Telegram Mini App tidak valid atau kedaluwarsa. Tutup dan buka ulang dari bot.',
+                request.id
+              )
+            );
+        }
+
+        const binding = findTelegramBinding(deps.db, verified.user.id);
+        if (!binding) {
+          upsertPendingTelegramUser(deps.db, {
+            telegramUserId: verified.user.id,
+            chatId: `tg:${verified.user.id}`,
+            username: verified.user.username,
+            displayName: verified.user.displayName
+          });
+          recordAuditEvent(deps.db, {
+            actor: verified.user.displayName,
+            channel: 'telegram',
+            action: 'auth.telegram_webapp',
+            target: verified.user.id,
+            ok: false,
+            detail: { reason: 'not_bound_captured_pending' }
+          });
+          return reply
+            .code(403)
+            .send(
+              errEnvelope(
+                'FORBIDDEN',
+                'Akun Telegram Anda belum disetujui. Permintaan sudah dikirim ke Admin — minta Admin menyetujui di menu Pending Telegram.',
+                request.id
+              )
+            );
+        }
+
+        if (!binding.active) {
+          recordAuditEvent(deps.db, {
+            actor: binding.operatorName,
+            channel: 'telegram',
+            action: 'auth.telegram_webapp',
+            target: binding.telegramUserId,
+            ok: false,
+            detail: { reason: 'binding_inactive' }
+          });
+          return reply
+            .code(403)
+            .send(
+              errEnvelope(
+                'FORBIDDEN',
+                'Akun operator Telegram Anda sedang dinonaktifkan.',
+                request.id
+              )
+            );
+        }
+
+        const authUser: AuthUser = {
+          id: 0,
+          username: `tg_${binding.telegramUserId}`,
+          displayName: binding.operatorName,
+          role: binding.role,
+          allowOpname: binding.allowOpname,
+          allowWpl: binding.allowWpl,
+          isSharedKiosk: false,
+          telegramUserId: binding.telegramUserId
+        };
+
+        const accessToken = await signAccessToken(
+          authUser,
+          deps.env.JWT_ACCESS_SECRET,
+          deps.env.JWT_ACCESS_TTL
+        );
+
+        reply.setCookie(ACCESS_COOKIE_NAME, accessToken, {
+          httpOnly: true,
+          sameSite: 'lax',
+          secure: isProd,
+          path: '/',
+          maxAge: parseTtlToSeconds(deps.env.JWT_ACCESS_TTL)
+        });
+
+        recordAuditEvent(deps.db, {
+          actor: binding.operatorName,
+          channel: 'telegram',
+          action: 'auth.telegram_webapp',
+          target: binding.telegramUserId,
+          ok: true
+        });
+
+        return reply.code(200).send(
+          okEnvelope(
+            {
+              user: telegramBindingToPublicUser(binding),
+              accessToken
+            },
+            request.id
+          )
+        );
+      }
+    );
+
     app.get(
       '/api/auth/me',
       { preHandler: [deps.guards.requireAuth] },
       async (request, reply) => {
+        if (request.authUser!.telegramUserId) {
+          const tg = findTelegramBinding(deps.db, request.authUser!.telegramUserId);
+          if (!tg || !tg.active) {
+            return reply
+              .code(401)
+              .send(errEnvelope('UNAUTHORIZED', 'Akun operator Telegram tidak aktif.', request.id));
+          }
+          return reply
+            .code(200)
+            .send(okEnvelope({ user: telegramBindingToPublicUser(tg) }, request.id));
+        }
+
         const user = findUserById(deps.db, request.authUser!.id);
         if (!user || !user.active) {
           return reply
