@@ -1,0 +1,127 @@
+WEBVTT
+
+00:00:00.099 --> 00:00:03.460
+Panduan pertama ini membahas
+sistem KPM atau Line Feeding.
+
+00:00:04.124 --> 00:00:07.207
+KPM berfungsi sebagai surat jalan
+digital untuk pengiriman barang antar
+
+00:00:07.237 --> 00:00:10.271
+workshop dengan lima status resmi
+yang terkawal dari gudang asal sampai
+
+00:00:10.301 --> 00:00:11.920
+diterima di workshop tujuan.
+
+00:00:13.266 --> 00:00:16.386
+Langkah dimulai oleh Admin
+Logistik di Web Portal KPM.
+
+00:00:17.061 --> 00:00:18.619
+Pada menu Buat KPM Baru,
+
+00:00:18.756 --> 00:00:21.107
+Admin memilih lokasi asal, tujuan,
+
+00:00:21.232 --> 00:00:24.112
+serta mengisi daftar material
+muatan hingga lima belas baris,
+
+00:00:24.236 --> 00:00:28.547
+lalu menekan tombol Terbitkan
+Surat Penugasan KPM. Setelah itu,
+
+00:00:28.696 --> 00:00:31.564
+lembar KPM ber-QR siap
+dicetak dari spreadsheet.
+
+00:00:32.932 --> 00:00:33.794
+Berikutnya,
+
+00:00:33.930 --> 00:00:36.738
+Driver membuka Portal
+Driver melalui browser HP.
+
+00:00:37.413 --> 00:00:39.836
+Driver memilih tugas KPM yang siap diantar,
+
+00:00:39.937 --> 00:00:41.447
+mengambil foto bukti muatan,
+
+00:00:41.595 --> 00:00:45.281
+lalu mengajukan keberangkatan agar
+status siap diverifikasi di pos gerbang.
+
+00:00:46.652 --> 00:00:48.378
+Untuk menjaga validitas lapangan,
+
+00:00:48.551 --> 00:00:51.814
+Security di pos gerbang memindai QR
+tengah lalu menekan tombol Setujui di
+
+00:00:51.844 --> 00:00:54.544
+halaman Pos Checker agar
+status berubah menjadi Jalan.
+
+00:00:55.220 --> 00:00:56.586
+Saat truk tiba di tujuan,
+
+00:00:56.722 --> 00:00:58.521
+Penerima cukup memindai QR kanan,
+
+00:00:58.633 --> 00:00:59.975
+memfoto barang yang datang,
+
+00:01:00.123 --> 00:01:02.727
+dan mengirim konfirmasi
+hingga status menjadi Tiba.
+
+00:01:04.110 --> 00:01:05.356
+Selama di perjalanan,
+
+00:01:05.516 --> 00:01:09.382
+atasan dan Admin dapat melihat pergerakan
+armada pada peta Live Radar Armada.
+
+00:01:10.058 --> 00:01:13.936
+Begitu barang sudah berstatus Tiba dan
+foto bukti dicek di menu Monitoring KPM,
+
+00:01:14.072 --> 00:01:16.472
+Admin menekan tombol
+Selesai untuk pengarsipan.
+
+00:01:17.818 --> 00:01:21.793
+Jika Admin melihat ikon gembok di
+menu Monitoring KPM, itu bukan error,
+
+00:01:21.869 --> 00:01:25.422
+melainkan pengaman agar proses melewati
+gerbang dan penerima terlebih dahulu.
+
+00:01:26.087 --> 00:01:27.801
+Jika GPS Driver diam,
+
+00:01:27.950 --> 00:01:30.049
+pastikan izin lokasi browser aktif.
+
+00:01:30.725 --> 00:01:32.896
+Sementara jika QR kertas tidak terbaca,
+
+00:01:33.033 --> 00:01:36.069
+halaman Pos Checker tetap dapat
+dibuka lewat menu web portal.
+
+00:01:37.391 --> 00:01:40.668
+Itulah panduan operasional
+lengkap sistem KPM Line Feeding.
+
+00:01:41.331 --> 00:01:44.354
+Pastikan seluruh tahap scan dan
+foto dilakukan berurutan agar data
+
+00:01:44.384 --> 00:01:45.774
+pengiriman selalu akurat.
+

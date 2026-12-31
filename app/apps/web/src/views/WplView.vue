@@ -7,6 +7,12 @@ import { useWplStore } from '../stores/wplStore';
 const auth = useAuthStore();
 const wplStore = useWplStore();
 
+function clampProgress(val: number | null | undefined): number {
+  const num = Number(val ?? 0);
+  if (!Number.isFinite(num)) return 0;
+  return Math.max(0, Math.min(100, Math.round(num)));
+}
+
 async function refresh(): Promise<void> {
   await Promise.all([wplStore.loadOpenJobs(true), wplStore.loadRecentReports('', 30)]);
 }
@@ -18,13 +24,13 @@ onMounted(() => {
 
 <template>
   <div class="stack-md">
-    <div class="card stack-md">
-      <div class="row-wrap" style="justify-content: space-between">
+    <section class="card stack-md">
+      <div class="page-header">
         <div>
-          <h1 style="margin: 0; font-size: 1.3rem">Pekerjaan WPL Terbuka</h1>
-          <div class="muted" style="font-size: 0.88rem">
-            Daftar pekerjaan aktif dari tab <span class="mono">_Pekerjaan</span>.
-          </div>
+          <h1 class="page-title">Pekerjaan WPL Terbuka</h1>
+          <p class="page-subtitle">
+            Daftar pekerjaan aktif dari tab <span class="mono">_Pekerjaan</span> ({{ wplStore.openJobs.length }} aktif).
+          </p>
         </div>
 
         <div class="row-wrap">
@@ -49,14 +55,22 @@ onMounted(() => {
           v-for="job in wplStore.openJobs"
           :key="job.idPekerjaan"
           class="card stack-sm"
+          style="background: var(--bg-canvas)"
         >
           <div class="row-wrap" style="justify-content: space-between">
             <span class="mono" style="font-weight: 700">{{ job.idPekerjaan }}</span>
-            <span class="badge badge-low">{{ job.status }} · {{ job.progres ?? 0 }}%</span>
+            <span class="badge badge-low">{{ job.status }} · {{ clampProgress(job.progres) }}%</span>
           </div>
-          <strong>{{ job.pekerjaan }}</strong>
+          <strong style="font-size: 1.02rem">{{ job.pekerjaan }}</strong>
           <div class="muted" style="font-size: 0.9rem">
             {{ job.bangunan }} · {{ job.job }} · [{{ job.lokasi }}]
+          </div>
+          <div class="progress-track" aria-label="Progres Pekerjaan">
+            <div
+              class="progress-fill"
+              :class="{ 'progress-fill--done': clampProgress(job.progres) >= 100 }"
+              :style="{ width: `${clampProgress(job.progres)}%` }"
+            />
           </div>
           <div class="muted" style="font-size: 0.85rem">
             {{ job.totalLaporan }} laporan · Oleh {{ job.dibuatOleh }}
@@ -72,10 +86,15 @@ onMounted(() => {
           </div>
         </article>
       </div>
-    </div>
+    </section>
 
-    <div class="card stack-md">
-      <h2 style="margin: 0; font-size: 1.15rem">Laporan Terbaru</h2>
+    <section class="card stack-md">
+      <div class="page-header">
+        <div>
+          <h2 style="margin: 0; font-size: 1.15rem">Laporan Terbaru</h2>
+          <p class="page-subtitle">Menampilkan 30 catatan progres WPL terakhir.</p>
+        </div>
+      </div>
       <div class="table-wrap">
         <table class="data-table">
           <thead>
@@ -110,6 +129,6 @@ onMounted(() => {
           </tbody>
         </table>
       </div>
-    </div>
+    </section>
   </div>
 </template>

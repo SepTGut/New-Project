@@ -1,6 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { ApiEnv } from '@app/shared';
-import { FastifyPluginAsync, FastifyReply } from 'fastify';
+import { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { recordAuditEvent } from '../db/repositories/auditRepo.js';
 import {
@@ -72,6 +72,17 @@ function telegramBindingToPublicUser(b: TelegramBindingRecord) {
     createdAt: b.createdAt,
     updatedAt: b.updatedAt
   };
+}
+
+function shouldUseSecureCookies(request: FastifyRequest, isProd: boolean): boolean {
+  if (!isProd) return false;
+  const xfProto = request.headers['x-forwarded-proto'];
+  if (typeof xfProto === 'string') {
+    const proto = xfProto.split(',')[0]?.trim().toLowerCase();
+    if (proto === 'https') return true;
+    if (proto === 'http') return false;
+  }
+  return request.protocol === 'https';
 }
 
 function setAuthCookies(
@@ -201,13 +212,14 @@ export function createAuthRoutes(deps: AuthRouteDeps): FastifyPluginAsync {
           ok: true
         });
 
+        const useSecureCookie = shouldUseSecureCookies(request, isProd);
         setAuthCookies(
           reply,
           accessToken,
           refresh.token,
           parseTtlToSeconds(deps.env.JWT_ACCESS_TTL),
           refresh.maxAgeSec,
-          isProd
+          useSecureCookie
         );
 
         return reply.code(200).send(
@@ -233,6 +245,7 @@ export function createAuthRoutes(deps: AuthRouteDeps): FastifyPluginAsync {
         }
       },
       async (request, reply) => {
+      const useSecureCookie = shouldUseSecureCookies(request, isProd);
       const bodyParsed = refreshBodySchema.safeParse(request.body);
       const rawToken =
         request.cookies?.[REFRESH_COOKIE_NAME] ??
@@ -240,7 +253,7 @@ export function createAuthRoutes(deps: AuthRouteDeps): FastifyPluginAsync {
         '';
 
       if (!rawToken) {
-        clearAuthCookies(reply, isProd);
+        clearAuthCookies(reply, useSecureCookie);
         return reply
           .code(401)
           .send(errEnvelope('UNAUTHORIZED', 'Refresh token tidak ditemukan.', request.id));
@@ -248,7 +261,7 @@ export function createAuthRoutes(deps: AuthRouteDeps): FastifyPluginAsync {
 
       const claims = await verifyRefreshToken(rawToken, deps.env.JWT_REFRESH_SECRET);
       if (!claims) {
-        clearAuthCookies(reply, isProd);
+        clearAuthCookies(reply, useSecureCookie);
         return reply
           .code(401)
           .send(errEnvelope('UNAUTHORIZED', 'Refresh token tidak valid.', request.id));
@@ -257,7 +270,7 @@ export function createAuthRoutes(deps: AuthRouteDeps): FastifyPluginAsync {
       const tokenHash = hashRefreshToken(rawToken);
       const stored = findRefreshTokenByHash(deps.db, tokenHash);
       if (!stored) {
-        clearAuthCookies(reply, isProd);
+        clearAuthCookies(reply, useSecureCookie);
         return reply
           .code(401)
           .send(errEnvelope('UNAUTHORIZED', 'Refresh token tidak dikenali.', request.id));
@@ -266,7 +279,7 @@ export function createAuthRoutes(deps: AuthRouteDeps): FastifyPluginAsync {
       // Token reuse detection: revoke all sessions for this user immediately.
       if (stored.revokedAt !== null) {
         revokeAllUserRefreshTokens(deps.db, stored.userId);
-        clearAuthCookies(reply, isProd);
+        clearAuthCookies(reply, useSecureCookie);
         recordAuditEvent(deps.db, {
           actor: String(stored.userId),
           channel: 'web',
@@ -286,7 +299,7 @@ export function createAuthRoutes(deps: AuthRouteDeps): FastifyPluginAsync {
 
       if (Date.parse(stored.expiresAt) <= Date.now()) {
         revokeRefreshToken(deps.db, tokenHash);
-        clearAuthCookies(reply, isProd);
+        clearAuthCookies(reply, useSecureCookie);
         return reply
           .code(401)
           .send(errEnvelope('UNAUTHORIZED', 'Refresh token kedaluwarsa.', request.id));
@@ -295,7 +308,7 @@ export function createAuthRoutes(deps: AuthRouteDeps): FastifyPluginAsync {
       const user = findUserById(deps.db, stored.userId);
       if (!user || !user.active) {
         revokeAllUserRefreshTokens(deps.db, stored.userId);
-        clearAuthCookies(reply, isProd);
+        clearAuthCookies(reply, useSecureCookie);
         return reply
           .code(401)
           .send(errEnvelope('UNAUTHORIZED', 'Akun pengguna tidak aktif.', request.id));
@@ -337,7 +350,7 @@ export function createAuthRoutes(deps: AuthRouteDeps): FastifyPluginAsync {
         nextRefresh.token,
         parseTtlToSeconds(deps.env.JWT_ACCESS_TTL),
         nextRefresh.maxAgeSec,
-        isProd
+        useSecureCookie
       );
 
       return reply.code(200).send(
@@ -362,7 +375,7 @@ export function createAuthRoutes(deps: AuthRouteDeps): FastifyPluginAsync {
       if (rawToken) {
         revokeRefreshToken(deps.db, hashRefreshToken(rawToken));
       }
-      clearAuthCookies(reply, isProd);
+      clearAuthCookies(reply, shouldUseSecureCookies(request, isProd));
       return reply.code(200).send(okEnvelope({ loggedOut: true }, request.id));
     });
 
@@ -491,7 +504,7 @@ export function createAuthRoutes(deps: AuthRouteDeps): FastifyPluginAsync {
         reply.setCookie(ACCESS_COOKIE_NAME, accessToken, {
           httpOnly: true,
           sameSite: 'lax',
-          secure: isProd,
+          secure: shouldUseSecureCookies(request, isProd),
           path: '/',
           maxAge: parseTtlToSeconds(deps.env.JWT_ACCESS_TTL)
         });

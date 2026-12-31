@@ -428,213 +428,283 @@ onMounted(() => {
 
 <template>
   <div class="stack-md">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Panel Admin &amp; Kontrol Bot</h1>
+        <p class="page-subtitle">
+          Kelola status WhatsApp &amp; Telegram, daftar operator resmi, master WPL, akun web, serta FAQ SOP.
+        </p>
+      </div>
+      <button type="button" class="btn btn-primary" @click="loadAll">Refresh Semua Data</button>
+    </div>
+
+    <section class="kpi-grid" aria-label="Ringkasan Panel Admin">
+      <div class="kpi-card">
+        <span class="kpi-label">Bot WhatsApp</span>
+        <span class="kpi-value">
+          {{
+            botStatus?.enabled === false
+              ? 'Nonaktif'
+              : botStatus?.status === 'WORKING'
+                ? 'Terhubung'
+                : 'Perlu Pairing'
+          }}
+        </span>
+        <span class="kpi-meta">Gateway WAHA sesi default</span>
+      </div>
+
+      <div class="kpi-card">
+        <span class="kpi-label">Bot Telegram</span>
+        <span class="kpi-value">
+          {{
+            telegramStatus?.enabled === false
+              ? 'Nonaktif'
+              : telegramStatus?.ok
+                ? 'Aktif'
+                : 'Gangguan'
+          }}
+        </span>
+        <span class="kpi-meta">
+          {{ telegramStatus?.bot?.username ? `@${telegramStatus.bot.username}` : 'Mode polling / webhook' }}
+        </span>
+      </div>
+
+      <div class="kpi-card">
+        <span class="kpi-label">Operator Resmi</span>
+        <span class="kpi-value">{{ bindings.length + telegramBindings.length }} terikat</span>
+        <span class="kpi-meta">
+          {{ bindings.length }} WhatsApp · {{ telegramBindings.length }} Telegram
+        </span>
+      </div>
+
+      <div class="kpi-card">
+        <span class="kpi-label">Akun Web &amp; SOP</span>
+        <span class="kpi-value">{{ users.length }} akun · {{ sopList.length }} SOP</span>
+        <span class="kpi-meta">Tersimpan di database SQLite</span>
+      </div>
+    </section>
+
+    <nav class="section-pills" aria-label="Lompat ke Bagian Admin">
+      <a href="#sec-bots" class="pill-link">Bot WA &amp; Telegram</a>
+      <a href="#sec-wa-bind" class="pill-link">Binding WA ({{ bindings.length }})</a>
+      <a href="#sec-tg-bind" class="pill-link">Binding Telegram ({{ telegramBindings.length }})</a>
+      <a href="#sec-master-users" class="pill-link">Master &amp; Akun Web</a>
+      <a href="#sec-faq-csv" class="pill-link">FAQ SOP &amp; CSV ({{ sopList.length }})</a>
+    </nav>
+
     <div v-if="statusBanner" class="alert alert-good">{{ statusBanner }}</div>
     <div v-if="errorBanner" class="alert alert-error">{{ errorBanner }}</div>
 
-    <!-- 1. WAHA Bot Status & Pairing -->
-    <section class="card stack-md">
-      <div class="row-wrap" style="justify-content: space-between">
-        <h1 style="margin: 0; font-size: 1.25rem">Panel Admin — WhatsApp Bot (WAHA)</h1>
-        <button type="button" class="btn" @click="loadAll">Refresh</button>
-      </div>
-
-      <div class="row-wrap">
-        <span
-          class="badge"
-          :class="
-            botStatus?.enabled === false
-              ? 'badge-bad'
-              : botStatus?.status === 'WORKING'
-                ? 'badge-good'
-                : 'badge-low'
-          "
-        >
-          {{
-            botStatus?.enabled === false
-              ? 'Channel: Nonaktif (WA_ENABLED=false)'
-              : `Status: ${botStatus?.status ?? 'Memeriksa...'}`
-          }}
-        </span>
-        <span v-if="botStatus?.me?.id" class="mono muted">{{ botStatus.me.id }}</span>
-      </div>
-
-      <div v-if="botStatus?.enabled === false" class="alert alert-warn">
-        Channel WhatsApp (WAHA) sedang dinonaktifkan pada konfigurasi `.env` (mode Telegram saja atau belum diaktifkan).
-      </div>
-
-      <template v-else>
-        <div class="row-wrap">
-          <button type="button" class="btn btn-primary" @click="fetchQr">Tampilkan QR Pairing</button>
-          <input
-            v-model="pairingPhone"
-            class="input"
-            style="max-width: 240px"
-            placeholder="No. WA Bot (628...)"
-          />
-          <button type="button" class="btn" @click="requestPairing">Minta Pairing Code</button>
-        </div>
-
-        <div v-if="pairingCodeResult" class="alert alert-good mono" style="font-size: 1.2rem">
-          Pairing Code 8-Digit: <strong>{{ pairingCodeResult }}</strong>
-        </div>
-
-        <div v-if="botQrDataUrl">
-          <img :src="botQrDataUrl" alt="QR Pairing WhatsApp" class="preview-img" />
-        </div>
-
-        <div v-if="botMessage" class="alert alert-warn">{{ botMessage }}</div>
-
-        <div class="row-wrap">
-          <button
-            v-if="!confirmResetStep"
-            type="button"
-            class="btn btn-danger"
-            @click="confirmResetStep = true"
-          >
-            Restart / Logout Sesi WA
-          </button>
-          <div v-else class="row-wrap">
-            <span class="alert alert-warn" style="padding: 8px 12px">
-              Yakin logout &amp; reset sesi WAHA?
-            </span>
-            <button type="button" class="btn btn-danger" @click="resetSession">
-              Ya, Reset Sekarang
-            </button>
-            <button type="button" class="btn" @click="confirmResetStep = false">Batal</button>
-          </div>
-        </div>
-      </template>
-    </section>
-
-    <!-- 1B. Telegram Bot Status & Live Token Config -->
-    <section id="telegram-bot-card" class="card stack-md">
-      <div class="row-wrap" style="justify-content: space-between">
-        <h2 style="margin: 0; font-size: 1.2rem">Panel Admin — Telegram Bot</h2>
-        <button type="button" class="btn" @click="loadAll">Refresh</button>
-      </div>
-
-      <div class="row-wrap">
-        <span
-          class="badge"
-          :class="
-            telegramStatus?.enabled === false
-              ? 'badge-bad'
-              : telegramStatus?.ok
-                ? 'badge-good'
-                : 'badge-low'
-          "
-        >
-          {{
-            telegramStatus?.enabled === false
-              ? 'Channel: Nonaktif'
-              : telegramStatus?.ok
-                ? `Aktif (${telegramStatus.mode})`
-                : 'Gangguan Koneksi Telegram'
-          }}
-        </span>
-        <span v-if="telegramStatus?.source" class="badge">
-          Sumber: {{ telegramStatus.source === 'admin_db' ? 'Admin Web' : '.env' }}
-        </span>
-        <span v-if="telegramStatus?.maskedToken" class="mono muted" style="font-size: 0.85rem">
-          Token: {{ telegramStatus.maskedToken }}
-        </span>
-        <span v-if="telegramStatus?.bot?.username" class="mono">
-          @{{ telegramStatus.bot.username }} (ID: {{ telegramStatus.bot.id }})
-        </span>
-      </div>
-
-      <div v-if="telegramStatus?.updatedBy" class="muted" style="font-size: 0.82rem">
-        Terakhir diubah via Admin Web oleh <strong>{{ telegramStatus.updatedBy }}</strong>
-        <span v-if="telegramStatus.updatedAt"> ({{ telegramStatus.updatedAt }})</span>
-      </div>
-
-      <div v-if="telegramStatus?.enabled === false" class="alert alert-warn">
-        Channel Telegram saat ini nonaktif. Centang <strong>Aktifkan Bot Telegram</strong> dan tempel token dari <strong>@BotFather</strong> di bawah untuk langsung mengaktifkannya tanpa edit `.env`.
-      </div>
-      <div v-else-if="telegramStatus?.error" class="alert alert-error">
-        {{ telegramStatus.error }}
-      </div>
-      <div v-else-if="telegramStatus?.webhookUrl" class="muted mono" style="font-size: 0.85rem">
-        Webhook URL: {{ telegramStatus.webhookUrl }}
-      </div>
-
-      <div v-if="telegramStatus?.miniAppUrl" class="muted mono" style="font-size: 0.85rem">
-        Mini App URL: {{ telegramStatus.miniAppUrl }}
-      </div>
-
-      <form class="stack-sm" @submit.prevent="saveTelegramConfig">
-        <div class="row-wrap">
-          <label class="row-wrap">
-            <input v-model="telegramConfigForm.enabled" type="checkbox" />
-            Aktifkan Bot Telegram
-          </label>
-          <label class="row-wrap">
-            <input v-model="telegramConfigForm.allowGroups" type="checkbox" />
-            Izinkan Pesan Grup
-          </label>
-        </div>
-
-        <div class="field">
-          <label class="field-label" for="tg-mini-app-url">
-            Mini App URL HTTPS (opsional — mis. link Cloudflare QuickTunnel atau domain HTTPS)
-          </label>
-          <input
-            id="tg-mini-app-url"
-            v-model="telegramConfigForm.miniAppUrl"
-            type="url"
-            class="input mono"
-            autocomplete="off"
-            placeholder="https://xxxx.trycloudflare.com"
-          />
+    <!-- 1. WAHA & Telegram Bot Controls Side-by-Side -->
+    <div id="sec-bots" class="admin-two-col">
+      <!-- 1A. WAHA Bot Status & Pairing -->
+      <section class="card stack-md">
+        <div class="row-wrap" style="justify-content: space-between">
+          <h2 style="margin: 0; font-size: 1.2rem">Panel Admin — WhatsApp Bot (WAHA)</h2>
         </div>
 
         <div class="row-wrap">
-          <input
-            v-model="telegramConfigForm.botToken"
-            :type="showTelegramToken ? 'text' : 'password'"
-            class="input mono"
-            style="flex: 1; min-width: 260px"
-            autocomplete="off"
-            :placeholder="
-              telegramStatus?.hasToken
-                ? 'Kosongkan untuk tetap memakai token saat ini, atau tempel token baru (@BotFather)'
-                : 'Tempel token bot dari @BotFather (contoh: 123456789:AA...)'
+          <span
+            class="badge"
+            :class="
+              botStatus?.enabled === false
+                ? 'badge-bad'
+                : botStatus?.status === 'WORKING'
+                  ? 'badge-good'
+                  : 'badge-low'
             "
-          />
-          <button
-            type="button"
-            class="btn"
-            @click="showTelegramToken = !showTelegramToken"
           >
-            {{ showTelegramToken ? 'Sembunyikan' : 'Lihat Token' }}
-          </button>
-          <button
-            type="submit"
-            class="btn btn-primary"
-            :disabled="savingTelegramConfig"
-          >
-            {{ savingTelegramConfig ? 'Menyimpan...' : 'Simpan & Terapkan Token' }}
-          </button>
-          <button
-            v-if="telegramStatus?.source === 'admin_db'"
-            type="button"
-            class="btn btn-danger"
-            :disabled="savingTelegramConfig"
-            @click="resetTelegramConfigToEnv"
-          >
-            Reset ke .env
-          </button>
+            {{
+              botStatus?.enabled === false
+                ? 'Channel: Nonaktif (WA_ENABLED=false)'
+                : `Status: ${botStatus?.status ?? 'Memeriksa...'}`
+            }}
+          </span>
+          <span v-if="botStatus?.me?.id" class="mono muted">{{ botStatus.me.id }}</span>
         </div>
-      </form>
 
-      <div v-if="telegramConfigMessage" class="alert alert-warn">
-        {{ telegramConfigMessage }}
+        <div v-if="botStatus?.enabled === false" class="alert alert-warn">
+          Channel WhatsApp (WAHA) sedang dinonaktifkan pada konfigurasi `.env` (mode Telegram saja atau belum diaktifkan).
+        </div>
+
+        <template v-else>
+          <div class="row-wrap">
+            <button type="button" class="btn btn-primary" @click="fetchQr">Tampilkan QR Pairing</button>
+            <input
+              v-model="pairingPhone"
+              class="input"
+              style="flex: 1; min-width: 180px"
+              placeholder="No. WA Bot (628...)"
+            />
+            <button type="button" class="btn" @click="requestPairing">Minta Pairing Code</button>
+          </div>
+
+          <div v-if="pairingCodeResult" class="alert alert-good mono" style="font-size: 1.2rem">
+            Pairing Code 8-Digit: <strong>{{ pairingCodeResult }}</strong>
+          </div>
+
+          <div v-if="botQrDataUrl">
+            <img :src="botQrDataUrl" alt="QR Pairing WhatsApp" class="preview-img" />
+          </div>
+
+          <div v-if="botMessage" class="alert alert-warn">{{ botMessage }}</div>
+
+          <div class="row-wrap">
+            <button
+              v-if="!confirmResetStep"
+              type="button"
+              class="btn btn-danger"
+              @click="confirmResetStep = true"
+            >
+              Restart / Logout Sesi WA
+            </button>
+            <div v-else class="row-wrap">
+              <span class="alert alert-warn" style="padding: 8px 12px">
+                Yakin logout &amp; reset sesi WAHA?
+              </span>
+              <button type="button" class="btn btn-danger" @click="resetSession">
+                Ya, Reset Sekarang
+              </button>
+              <button type="button" class="btn" @click="confirmResetStep = false">Batal</button>
+            </div>
+          </div>
+        </template>
+      </section>
+
+      <!-- 1B. Telegram Bot Status & Live Token Config -->
+      <section id="telegram-bot-card" class="card stack-md">
+        <div class="row-wrap" style="justify-content: space-between">
+          <h2 style="margin: 0; font-size: 1.2rem">Panel Admin — Telegram Bot</h2>
+        </div>
+
+        <div class="row-wrap">
+          <span
+            class="badge"
+            :class="
+              telegramStatus?.enabled === false
+                ? 'badge-bad'
+                : telegramStatus?.ok
+                  ? 'badge-good'
+                  : 'badge-low'
+            "
+          >
+            {{
+              telegramStatus?.enabled === false
+                ? 'Channel: Nonaktif'
+                : telegramStatus?.ok
+                  ? `Aktif (${telegramStatus.mode})`
+                  : 'Gangguan Koneksi Telegram'
+            }}
+          </span>
+          <span v-if="telegramStatus?.source" class="badge">
+            Sumber: {{ telegramStatus.source === 'admin_db' ? 'Admin Web' : '.env' }}
+          </span>
+          <span v-if="telegramStatus?.maskedToken" class="mono muted" style="font-size: 0.85rem">
+            Token: {{ telegramStatus.maskedToken }}
+          </span>
+          <span v-if="telegramStatus?.bot?.username" class="mono">
+            @{{ telegramStatus.bot.username }} (ID: {{ telegramStatus.bot.id }})
+          </span>
+        </div>
+
+        <div v-if="telegramStatus?.updatedBy" class="muted" style="font-size: 0.82rem">
+          Terakhir diubah via Admin Web oleh <strong>{{ telegramStatus.updatedBy }}</strong>
+          <span v-if="telegramStatus.updatedAt"> ({{ telegramStatus.updatedAt }})</span>
+        </div>
+
+        <div v-if="telegramStatus?.enabled === false" class="alert alert-warn">
+          Channel Telegram saat ini nonaktif. Centang <strong>Aktifkan Bot Telegram</strong> dan tempel token dari <strong>@BotFather</strong> di bawah untuk langsung mengaktifkannya tanpa edit `.env`.
+        </div>
+        <div v-else-if="telegramStatus?.error" class="alert alert-error">
+          {{ telegramStatus.error }}
+        </div>
+        <div v-else-if="telegramStatus?.webhookUrl" class="muted mono" style="font-size: 0.85rem">
+          Webhook URL: {{ telegramStatus.webhookUrl }}
+        </div>
+
+        <div v-if="telegramStatus?.miniAppUrl" class="muted mono" style="font-size: 0.85rem">
+          Mini App URL: {{ telegramStatus.miniAppUrl }}
+        </div>
+
+        <form class="stack-sm" @submit.prevent="saveTelegramConfig">
+          <div class="row-wrap">
+            <label class="row-wrap">
+              <input v-model="telegramConfigForm.enabled" type="checkbox" />
+              Aktifkan Bot Telegram
+            </label>
+            <label class="row-wrap">
+              <input v-model="telegramConfigForm.allowGroups" type="checkbox" />
+              Izinkan Pesan Grup
+            </label>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="tg-mini-app-url">
+              Mini App URL HTTPS (opsional — mis. link Cloudflare QuickTunnel atau domain HTTPS)
+            </label>
+            <input
+              id="tg-mini-app-url"
+              v-model="telegramConfigForm.miniAppUrl"
+              type="url"
+              class="input mono"
+              autocomplete="off"
+              placeholder="https://xxxx.trycloudflare.com"
+            />
+          </div>
+
+          <div class="row-wrap">
+            <input
+              v-model="telegramConfigForm.botToken"
+              :type="showTelegramToken ? 'text' : 'password'"
+              class="input mono"
+              style="flex: 1; min-width: 220px"
+              autocomplete="off"
+              :placeholder="
+                telegramStatus?.hasToken
+                  ? 'Kosongkan untuk tetap memakai token saat ini, atau tempel token baru (@BotFather)'
+                  : 'Tempel token bot dari @BotFather (contoh: 123456789:AA...)'
+              "
+            />
+            <button
+              type="button"
+              class="btn"
+              @click="showTelegramToken = !showTelegramToken"
+            >
+              {{ showTelegramToken ? 'Sembunyikan' : 'Lihat Token' }}
+            </button>
+            <button
+              type="submit"
+              class="btn btn-primary"
+              :disabled="savingTelegramConfig"
+            >
+              {{ savingTelegramConfig ? 'Menyimpan...' : 'Simpan & Terapkan Token' }}
+            </button>
+            <button
+              v-if="telegramStatus?.source === 'admin_db'"
+              type="button"
+              class="btn btn-danger"
+              :disabled="savingTelegramConfig"
+              @click="resetTelegramConfigToEnv"
+            >
+              Reset ke .env
+            </button>
+          </div>
+        </form>
+
+        <div v-if="telegramConfigMessage" class="alert alert-warn">
+          {{ telegramConfigMessage }}
+        </div>
+      </section>
+    </div>
+
+    <!-- 2. Binding Nomor Operator WhatsApp -->
+    <section id="sec-wa-bind" class="card stack-md">
+      <div class="page-header">
+        <div>
+          <h2 style="margin: 0; font-size: 1.15rem">Binding Nomor Operator WhatsApp</h2>
+          <p class="page-subtitle">Daftarkan nomor HP operator agar bot WhatsApp mengizinkan perintah mutasi dan lapor.</p>
+        </div>
       </div>
-    </section>
-
-    <!-- 2. Binding Nomor Operator -->
-    <section class="card stack-md">
-      <h2 style="margin: 0; font-size: 1.15rem">Binding Nomor Operator WhatsApp</h2>
 
       <form class="row-wrap" @submit.prevent="saveBinding">
         <input
@@ -725,8 +795,13 @@ onMounted(() => {
     </section>
 
     <!-- 2B. Binding Operator Telegram & Antrean Persetujuan -->
-    <section class="card stack-md">
-      <h2 style="margin: 0; font-size: 1.15rem">Binding Operator Telegram</h2>
+    <section id="sec-tg-bind" class="card stack-md">
+      <div class="page-header">
+        <div>
+          <h2 style="margin: 0; font-size: 1.15rem">Binding Operator Telegram</h2>
+          <p class="page-subtitle">Setujui operator baru yang mengirim <span class="mono">/start</span> atau daftarkan User ID secara manual.</p>
+        </div>
+      </div>
 
       <div v-if="pendingTelegramUsers.length > 0" class="stack-sm">
         <h3 style="margin: 0; font-size: 1rem">Pengguna Telegram Menunggu Persetujuan</h3>
@@ -823,7 +898,7 @@ onMounted(() => {
           v-model="newTelegramBinding.operatorName"
           class="input"
           style="flex: 1; min-width: 180px"
-          placeholder="Nama Operator Resmi"
+          placeholder="Nama Operator Telegram"
           required
         />
         <select v-model="newTelegramBinding.role" class="select" style="max-width: 140px">
@@ -834,7 +909,7 @@ onMounted(() => {
         </select>
         <label class="row-wrap"><input v-model="newTelegramBinding.allowOpname" type="checkbox" /> Opname</label>
         <label class="row-wrap"><input v-model="newTelegramBinding.allowWpl" type="checkbox" /> WPL</label>
-        <button type="submit" class="btn btn-primary">Simpan Binding</button>
+        <button type="submit" class="btn btn-primary">Simpan Telegram</button>
       </form>
 
       <div class="table-wrap">
@@ -882,133 +957,169 @@ onMounted(() => {
       </div>
     </section>
 
-    <!-- 3. Sync Master WPL -->
-    <section class="card stack-md">
-      <h2 style="margin: 0; font-size: 1.15rem">Sinkronisasi Master Data WPL</h2>
-      <form class="row-wrap" @submit.prevent="runMasterSync">
-        <input
-          v-model="masterSyncForm.urlOrId"
-          class="input"
-          style="flex: 2; min-width: 240px"
-          placeholder="URL atau Spreadsheet ID Master Eksternal"
-          required
-        />
-        <input
-          v-model="masterSyncForm.tabName"
-          class="input"
-          style="flex: 1; min-width: 150px"
-          placeholder="Nama Tab (opsional)"
-        />
-        <button type="submit" class="btn btn-primary">Jalankan Sync Master Sekarang</button>
-      </form>
-    </section>
-
-    <!-- 4. Akun Pengguna Web -->
-    <section class="card stack-md">
-      <h2 style="margin: 0; font-size: 1.15rem">Akun Pengguna Web ({{ users.length }})</h2>
-      <form class="row-wrap" @submit.prevent="createWebUser">
-        <input
-          v-model="newUser.username"
-          class="input"
-          style="flex: 1; min-width: 140px"
-          placeholder="username"
-          required
-        />
-        <input
-          v-model="newUser.displayName"
-          class="input"
-          style="flex: 1; min-width: 160px"
-          placeholder="Nama Tampil"
-          required
-        />
-        <input
-          v-model="newUser.password"
-          type="password"
-          class="input"
-          style="flex: 1; min-width: 160px"
-          placeholder="Password (min 8)"
-          required
-        />
-        <select v-model="newUser.role" class="select" style="max-width: 140px">
-          <option value="teknisi">teknisi</option>
-          <option value="gudang">gudang</option>
-          <option value="viewer">viewer</option>
-          <option value="admin">admin</option>
-        </select>
-        <label class="row-wrap"><input v-model="newUser.allowOpname" type="checkbox" /> Opname</label>
-        <label class="row-wrap"><input v-model="newUser.allowWpl" type="checkbox" /> WPL</label>
-        <button type="submit" class="btn btn-primary">Tambah User</button>
-      </form>
-    </section>
-
-    <!-- 5. Kelola FAQ SOP & Impor Data Pengadaan -->
-    <section class="card stack-md">
-      <h2 style="margin: 0; font-size: 1.15rem">
-        Kelola FAQ SOP &amp; Impor Pengadaan Material ({{ sopList.length }} SOP)
-      </h2>
-
-      <form class="stack-sm" @submit.prevent="createSopItem">
-        <div class="row-wrap">
+    <!-- 3 & 4. Sync Master WPL + Akun Pengguna Web Side-by-Side -->
+    <div id="sec-master-users" class="admin-two-col">
+      <section class="card stack-md">
+        <div>
+          <h2 style="margin: 0; font-size: 1.15rem">Sinkronisasi Master Data WPL</h2>
+          <p class="page-subtitle">Tarik daftar titik lokasi &amp; target terbaru dari Google Sheets Master eksternal.</p>
+        </div>
+        <form class="stack-sm" @submit.prevent="runMasterSync">
           <input
-            id="admin-sop-question"
-            v-model="newSop.question"
+            v-model="masterSyncForm.urlOrId"
             class="input"
-            style="flex: 2; min-width: 220px"
-            placeholder="Pertanyaan SOP baru..."
+            placeholder="URL atau Spreadsheet ID Master Eksternal"
             required
           />
-          <input
-            id="admin-sop-keywords"
-            v-model="newSop.keywords"
-            class="input"
-            style="flex: 1; min-width: 160px"
-            placeholder="Kata kunci (opsional)"
-          />
-        </div>
-        <textarea
-          id="admin-sop-answer"
-          v-model="newSop.answer"
-          class="textarea"
-          placeholder="Jawaban / panduan resmi..."
-          required
-        />
-        <div class="row-wrap">
-          <button type="submit" class="btn btn-primary">Simpan SOP FAQ</button>
-        </div>
-      </form>
-
-      <div v-if="sopList.length > 0" class="stack-sm">
-        <div
-          v-for="s in sopList"
-          :key="s.id"
-          class="card row-wrap"
-          style="justify-content: space-between; background: var(--bg-canvas)"
-        >
-          <div style="flex: 1; min-width: 220px">
-            <strong>{{ s.question }}</strong>
-            <div class="muted" style="font-size: 0.85rem">{{ s.answer }}</div>
+          <div class="row-wrap">
+            <input
+              v-model="masterSyncForm.tabName"
+              class="input"
+              style="flex: 1; min-width: 150px"
+              placeholder="Nama Tab (opsional)"
+            />
+            <button type="submit" class="btn btn-primary">Jalankan Sync Master Sekarang</button>
           </div>
-          <button type="button" class="btn btn-danger" @click="deleteSopItem(s.id)">Hapus</button>
+        </form>
+      </section>
+
+      <section class="card stack-md">
+        <div>
+          <h2 style="margin: 0; font-size: 1.15rem">Akun Pengguna Web ({{ users.length }})</h2>
+          <p class="page-subtitle">Buat akun login baru untuk teknisi, petugas gudang, atau admin.</p>
+        </div>
+        <form class="stack-sm" @submit.prevent="createWebUser">
+          <div class="row-wrap">
+            <input
+              v-model="newUser.username"
+              class="input"
+              style="flex: 1; min-width: 130px"
+              placeholder="username"
+              required
+            />
+            <input
+              v-model="newUser.displayName"
+              class="input"
+              style="flex: 1; min-width: 150px"
+              placeholder="Nama Tampil"
+              required
+            />
+          </div>
+          <div class="row-wrap">
+            <input
+              v-model="newUser.password"
+              type="password"
+              class="input"
+              style="flex: 1; min-width: 160px"
+              placeholder="Password (min 8)"
+              required
+            />
+            <select v-model="newUser.role" class="select" style="max-width: 140px">
+              <option value="teknisi">teknisi</option>
+              <option value="gudang">gudang</option>
+              <option value="viewer">viewer</option>
+              <option value="admin">admin</option>
+            </select>
+          </div>
+          <div class="row-wrap" style="justify-content: space-between">
+            <div class="row-wrap">
+              <label class="row-wrap"><input v-model="newUser.allowOpname" type="checkbox" /> Opname</label>
+              <label class="row-wrap"><input v-model="newUser.allowWpl" type="checkbox" /> WPL</label>
+            </div>
+            <button type="submit" class="btn btn-primary">Tambah User</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <!-- 5. Kelola FAQ SOP & Impor Data Pengadaan -->
+    <section id="sec-faq-csv" class="card stack-md">
+      <div class="page-header">
+        <div>
+          <h2 style="margin: 0; font-size: 1.15rem">
+            Kelola FAQ SOP &amp; Impor Pengadaan Material ({{ sopList.length }} SOP)
+          </h2>
+          <p class="page-subtitle">
+            Panduan yang ditambahkan di sini otomatis tersedia di halaman Web FAQ maupun perintah Bot <span class="mono">!faq</span>.
+          </p>
         </div>
       </div>
 
-      <div class="stack-sm" style="border-top: 1px solid var(--border-hairline); padding-top: 12px">
-        <strong>Impor Tabel Pengadaan BOM / PR / PO (CSV hasil ekspor faq.xlsx)</strong>
-        <div class="row-wrap">
-          <input
-            id="admin-faq-csv"
-            type="file"
-            accept=".csv,text/csv"
-            @change="onProcurementCsvSelected"
-          />
-          <button
-            type="button"
-            class="btn btn-primary"
-            :disabled="procurementPreview.length === 0"
-            @click="submitProcurementImport"
+      <div class="admin-two-col">
+        <div class="stack-md">
+          <form class="stack-sm" @submit.prevent="createSopItem">
+            <div class="row-wrap">
+              <input
+                id="admin-sop-question"
+                v-model="newSop.question"
+                class="input"
+                style="flex: 2; min-width: 200px"
+                placeholder="Pertanyaan SOP baru..."
+                required
+              />
+              <input
+                id="admin-sop-keywords"
+                v-model="newSop.keywords"
+                class="input"
+                style="flex: 1; min-width: 140px"
+                placeholder="Kata kunci (opsional)"
+              />
+            </div>
+            <textarea
+              id="admin-sop-answer"
+              v-model="newSop.answer"
+              class="textarea"
+              placeholder="Jawaban / panduan resmi..."
+              required
+            />
+            <div class="row-wrap">
+              <button type="submit" class="btn btn-primary">Simpan SOP FAQ</button>
+            </div>
+          </form>
+
+          <div
+            class="stack-sm"
+            style="border-top: 1px solid var(--border-hairline); padding-top: 14px"
           >
-            Impor Data Pengadaan ({{ procurementPreview.length }})
-          </button>
+            <strong>Impor Tabel Pengadaan BOM / PR / PO (CSV hasil ekspor faq.xlsx)</strong>
+            <div class="row-wrap">
+              <input
+                id="admin-faq-csv"
+                type="file"
+                accept=".csv,text/csv"
+                @change="onProcurementCsvSelected"
+              />
+              <button
+                type="button"
+                class="btn btn-primary"
+                :disabled="procurementPreview.length === 0"
+                @click="submitProcurementImport"
+              >
+                Impor Data Pengadaan ({{ procurementPreview.length }})
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack-sm">
+          <strong style="font-size: 0.95rem">Daftar Panduan SOP Aktif ({{ sopList.length }})</strong>
+          <div v-if="sopList.length === 0" class="muted" style="font-size: 0.9rem">
+            Belum ada panduan SOP tersimpan.
+          </div>
+          <div v-else class="admin-scroll-list stack-sm">
+            <div
+              v-for="s in sopList"
+              :key="s.id"
+              class="card row-wrap"
+              style="justify-content: space-between; background: var(--bg-canvas); padding: 12px 14px"
+            >
+              <div style="flex: 1; min-width: 180px">
+                <strong>{{ s.question }}</strong>
+                <div class="muted" style="font-size: 0.85rem">{{ s.answer }}</div>
+              </div>
+              <button type="button" class="btn btn-danger" @click="deleteSopItem(s.id)">Hapus</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>

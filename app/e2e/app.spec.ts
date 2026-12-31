@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 
 async function loginAsAdmin(page: import('@playwright/test').Page): Promise<void> {
-  await page.goto('/');
-  await expect(page).toHaveURL(/\/login\?redirect=(?:%2F|\/)/);
+  await page.goto('/login');
+  await expect(page).toHaveURL(/\/login$/);
   await page.locator('#login-user').fill('e2eadmin');
   await page.locator('#login-pass').fill('E2eAdminPass#2026');
   await page.getByRole('button', { name: 'Masuk' }).click();
@@ -11,8 +11,26 @@ async function loginAsAdmin(page: import('@playwright/test').Page): Promise<void
 }
 
 test.describe.serial('E2E Alur Nyata Opname & WPL Companion PWA', () => {
-  test('1. Redirect anonim ke /login & login admin berhasil', async ({ page }) => {
-    await loginAsAdmin(page);
+  test('1. Akses anonim / ke /login, buka /panduan tanpa login -> login -> Dashboard & Panduan terpadu', async ({
+    page
+  }) => {
+    await page.goto('/');
+    await expect(page).toHaveURL(/\/login$/);
+    await page.getByRole('link', { name: 'Buka Panduan & Video (Tanpa Login)' }).click();
+    await expect(page).toHaveURL(/\/panduan$/);
+    await expect(page.getByText('Pusat Panduan & Video Operasional')).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Video Panduan/ })).toBeVisible();
+
+    await page.getByRole('link', { name: 'Masuk', exact: true }).click();
+    await expect(page).toHaveURL(/\/login$/);
+    await page.locator('#login-user').fill('e2eadmin');
+    await page.locator('#login-pass').fill('E2eAdminPass#2026');
+    await page.getByRole('button', { name: 'Masuk' }).click();
+    await expect(page).toHaveURL('http://127.0.0.1:4173/');
+    await expect(page.getByText('Admin E2E · admin')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Admin', exact: true })).toBeVisible();
+    await page.getByRole('link', { name: 'Panduan', exact: true }).first().click();
+    await expect(page).toHaveURL(/\/panduan$/);
     await expect(page.getByRole('link', { name: 'Admin', exact: true })).toBeVisible();
   });
 

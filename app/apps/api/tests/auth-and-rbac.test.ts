@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createTestHarness, gasErr, gasOk, TestHarness } from './helpers.js';
+import { GasHttpClient, OpnameGasClient, WplGasClient } from '@app/shared';
+import { buildApp } from '../src/app.js';
+import { WahaClient } from '../src/modules/bot-bridge/wahaClient.js';
+import { createTestEnv, createTestHarness, gasErr, gasOk, TestHarness } from './helpers.js';
 
 describe('Auth, JWT rotation, RBAC & S1/S7/S9 security guards', () => {
   let h: TestHarness;
@@ -302,5 +305,89 @@ describe('Auth, JWT rotation, RBAC & S1/S7/S9 security guards', () => {
       }
     });
     expect(oversizedPhoto.statusCode).toBe(400);
+  });
+
+  it('sets Secure auth cookies for HTTPS and omits Secure for plain HTTP LAN in production mode', async () => {
+    const prodEnv = createTestEnv({
+      NODE_ENV: 'production',
+      CORS_ORIGIN: 'https://opname.test.local,http://192.168.13.188'
+    });
+    const dummyFetch: typeof fetch = async () =>
+      new Response(JSON.stringify(gasOk('opname', 'opname.health', {})), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    const opnameClient = new OpnameGasClient(
+      new GasHttpClient({
+        service: 'opname',
+        execUrl: prodEnv.OPNAME_GAS_EXEC_URL,
+        secret: prodEnv.OPNAME_WEBHOOK_SECRET,
+        maxRetries: 0,
+        fetchImpl: dummyFetch
+      })
+    );
+    const wplClient = new WplGasClient(
+      new GasHttpClient({
+        service: 'wpl',
+        execUrl: prodEnv.WPL_GAS_EXEC_URL,
+        secret: prodEnv.WPL_WEBHOOK_SECRET,
+        maxRetries: 0,
+        fetchImpl: dummyFetch
+      })
+    );
+    const wahaClient: WahaClient = {
+      getStatus: async () => ({ name: 'default', status: 'WORKING' }),
+      getQr: async () => ({ contentType: 'image/png', dataUrl: '' }),
+      requestPairingCode: async () => ({ code: '0000-0000' }),
+      resetSession: async () => ({ restarted: true, status: 'SCAN_QR_CODE' }),
+      resolveLid: async () => null
+    };
+
+    const prodApp = await buildApp({
+      db: h.db,
+      env: prodEnv,
+      opnameClient,
+      wplClient,
+      wahaClient,
+      logger: false
+    });
+
+    try {
+      const httpsRes = await prodApp.inject({
+        method: 'POST',
+        url: '/api/auth/login',
+        headers: {
+          origin: 'https://opname.test.local',
+          'x-forwarded-proto': 'https'
+        },
+        payload: { username: 'admin1', password: 'PasswordAdmin123!' }
+      });
+      expect(httpsRes.statusCode).toBe(200);
+      const httpsAccess = httpsRes.cookies.find((c) => c.name === 'access_token');
+      const httpsRefresh = httpsRes.cookies.find((c) => c.name === 'refresh_token');
+      expect(httpsAccess?.secure).toBe(true);
+      expect(httpsAccess?.httpOnly).toBe(true);
+      expect(String(httpsAccess?.sameSite).toLowerCase()).toBe('lax');
+      expect(httpsRefresh?.secure).toBe(true);
+
+      const httpRes = await prodApp.inject({
+        method: 'POST',
+        url: '/api/auth/login',
+        headers: {
+          origin: 'http://192.168.13.188',
+          'x-forwarded-proto': 'http'
+        },
+        payload: { username: 'admin1', password: 'PasswordAdmin123!' }
+      });
+      expect(httpRes.statusCode).toBe(200);
+      const httpAccess = httpRes.cookies.find((c) => c.name === 'access_token');
+      const httpRefresh = httpRes.cookies.find((c) => c.name === 'refresh_token');
+      expect(httpAccess?.secure).toBeFalsy();
+      expect(httpAccess?.httpOnly).toBe(true);
+      expect(String(httpAccess?.sameSite).toLowerCase()).toBe('lax');
+      expect(httpRefresh?.secure).toBeFalsy();
+    } finally {
+      await prodApp.close();
+    }
   });
 });

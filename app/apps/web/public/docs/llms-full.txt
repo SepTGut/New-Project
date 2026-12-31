@@ -1,0 +1,1053 @@
+# BUKU PANDUAN LENGKAP SISTEM OPERASIONAL (KPM, STTPP, OPNAME, WPL) — by Internship Project
+Bahasa: Indonesia (Non-IT / Operasional Lapangan & Kantor)
+Catatan Keamanan: Seluruh password, PIN, API token, dan secret diredaksi. Pengguna yang lupa atau butuh akun selalu diarahkan ke Admin.
+
+====================================================================
+BAGIAN 1: RINGKASAN & PERBEDAAN 4 SISTEM
+====================================================================
+
+## [SISTEM: KPM — Pengiriman Material Antar Workshop]
+Fungsi utama: KPM (Kartu Pengiriman Material / Line Feeding) adalah buku jalan digital untuk mengirim barang antar workshop (Candi Sewu, Tiron, Sukosari, dan Remul). Satu lembar KPM kertas memiliki 3 QR Code agar security gerbang dan penerima cukup scan pakai kamera HP tanpa instal aplikasi.
+Perbedaan dari sistem lain: Fokus pada PERJALANAN barang dari workshop asal ke workshop tujuan (status Baru Dibuat → Belum Berangkat → Jalan → Tiba → Selesai). Berbeda dengan STTPP yang untuk penyerahan produk ke konsumen/user.
+Peran pengguna: Admin Logistik, Driver Armada, Security Gate Out, Penerima Workshop
+Tempat membuka:
+  - Admin Kantor: Google Sheets KPM (menu ⚡ Menu KPM) atau Web Portal (menu Buat KPM Baru & Monitoring KPM)
+  - Driver: Buka Web Portal di HP lalu pilih Portal Driver
+  - Security & Penerima: Scan QR Code di kertas KPM atau HP Driver (tanpa perlu login)
+Alur singkat 1 menit:
+  1. Admin membuat KPM di web atau spreadsheet, lalu mencetak lembar KPM dengan 3 QR Code.
+  2. Driver memilih tugas, mengambil foto muatan, lalu mengajukan keberangkatan.
+  3. Security pos gerbang scan QR tengah (QR 2) lalu menekan tombol Setujui Keberangkatan.
+  4. Driver berjalan menuju lokasi tujuan sambil GPS terekam otomatis di Live Radar Armada.
+  5. Di tujuan, Penerima scan QR dari HP Driver atau QR kanan (QR 3), pilih nama, foto serah terima, dan kirim -> status berubah menjadi Tiba.
+  6. Admin di kantor memeriksa bukti lalu menekan Selesai untuk arsip.
+
+## [SISTEM: STTPP — Surat Tanda Terima Penyerahan Produk]
+Fungsi utama: STTPP adalah sistem di dalam Google Sheets untuk membuat dokumen resmi Surat Tanda Terima Penyerahan Produk. Sistem otomatis memberi nomor urut tahunan dan bulanan (reset tiap bulan baru), mengisi deskripsi barang dari kode komat, dan mencetak formulir A4 Landscape siap tanda tangan.
+Perbedaan dari sistem lain: Fokus pada DOKUMEN RESMI PENYERAHAN PRODUK dan berita acara cetak 15 baris dengan foto barang menempel di kolom Keterangan. Berbeda dengan KPM yang melacak perjalanan truk antar workshop.
+Peran pengguna: Staf Kantor / Gudang, Pekerja Dokumentasi Lapangan
+Tempat membuka:
+  - Staf Kantor/Gudang: Langsung di Google Sheets STTPP lewat menu ⚡ Menu STTPP
+  - Pekerja Foto Lapangan: Scan QR dari menu 📱 Link / QR Kamera HP Pekerja pakai kamera HP biasa
+Alur singkat 1 menit:
+  1. Staf mengisi data item lewat tabel sheet atau dialog 📝 Buat / Input STTPP Baru (Form Dialog).
+  2. Saat mengisi ITEM = 1 pada baris baru, No Urut Tahun dan No Urut Bulan naik otomatis.
+  3. Mengetik Kode Material di kolom N otomatis mengisi Deskripsi Barang dan Satuan.
+  4. Pekerja gudang scan QR kamera HP, cari nomor STTPP, lalu memotret barang -> link foto masuk ke kolom U.
+  5. Staf memilih baris STTPP lalu klik ⚡ Menu STTPP → 🖨️ Cetak Dokumen STTPP untuk mencetak A4 Landscape lengkap dengan foto.
+
+## [SISTEM: Stock Opname — Penghitungan Stok Gudang]
+Fungsi utama: Stock Opname menjawab pertanyaan: "Barang ini sekarang sisa berapa dan ada di rak mana?". Setiap barang punya ID unik 5 digit (contoh 10001) supaya tidak tertukar meski nama barang mirip atau posisi baris di Google Sheets diurutkan ulang.
+Perbedaan dari sistem lain: Fokus pada JUMLAH STOK BARANG DI GUDANG (masuk +, keluar -, hitung fisik =). Seluruh catatan tetap tersimpan aman di spreadsheet OpName (single source of truth).
+Peran pengguna: Petugas Gudang, Admin Gudang / Sistem
+Tempat membuka:
+  - Admin Gudang: Google Sheets OpName lewat menu ⚡ Opname
+  - Petugas Gudang di Rak: Aplikasi Web PWA (menu Stock Opname / Scan Barcode) atau Bot WA/Telegram (!opname / !cari)
+Alur singkat 1 menit:
+  1. Cetak kartu rak T-Card 4 per lembar A4 dari menu Cetak Kartu A4 di PWA atau ⚡ Opname → 📋 Data Item → 🏷️ Cetak Kartu Material (4/A4).
+  2. Di gudang, petugas memindai barcode kartu rak pakai kamera HP di PWA atau memfoto barcode ke Bot WhatsApp/Telegram.
+  3. Masukkan jumlah perubahan (+N barang masuk, -N barang keluar, atau angka langsung untuk hitung fisik opname).
+  4. Jika sinyal gudang lemah, laporan tersimpan dulu di Antrean Offline (IndexedDB Outbox) dan terkirim otomatis saat internet kembali.
+  5. Semua perubahan langsung tercatat rapi di sheet Main-Interface dan Log-Interface.
+
+## [SISTEM: WPL — Catatan Progres Pekerjaan Lapangan]
+Fungsi utama: WPL (Work Progress Log) menjawab pertanyaan: "Pekerjaan pemasangan di gedung ini sudah berapa persen dan apa kendalanya?". Teknisi tidak perlu membuka spreadsheet rumit di HP — cukup kirim pesan terpandu ke Bot WhatsApp/Telegram atau isi formulir PWA.
+Perbedaan dari sistem lain: Fokus pada PROGRES PERSENTASE PEKERJAAN (0–100%) per gedung dan titik kerja beserta foto Mulai dan Selesai. Data tersimpan resmi ke spreadsheet WaBot.
+Peran pengguna: Teknisi Lapangan, Supervisor / Admin
+Tempat membuka:
+  - Teknisi Lapangan: Bot WhatsApp (!lapor / !lanjut / !rekap) atau Bot Telegram (/lapor / /lanjut / /rekap) atau Web PWA menu WPL Progress
+  - Admin Kantor: Google Sheets WaBot lewat menu ⚡ WPL, atau Web PWA menu Rekap Gedung & Panel Admin
+Alur singkat 1 menit:
+  1. Admin menyetujui nomor WhatsApp atau akun Telegram teknisi sekali saja lewat menu Panel Admin (/admin).
+  2. Untuk pekerjaan baru, teknisi mengetik !lapor (WA) / /lapor (Telegram) atau membuka WPL Progress → Lapor Progres Baru di PWA.
+  3. Pilih Gedung → Sub Pekerjaan → Titik Lokasi → isi persentase atau volume selesai → status → kendala → foto Mulai/Selesai.
+  4. Untuk melanjutkan pekerjaan yang masih Open di hari berikutnya, pakai !lanjut dan pilih nomor pekerjaan (WI-xxxx).
+  5. Atasan dapat mengecek ringkasan seluruh gedung kapan saja memakai !rekap atau menu Rekap Gedung.
+
+====================================================================
+BAGIAN 2: PANDUAN LANGKAH DEMI LANGKAH PER PERAN
+====================================================================
+
+## [PANDUAN: KPM — Panduan Admin Logistik (Buat, Pantau, Live Radar, & Arsip)]
+Sistem: KPM | Peran: Admin Logistik | Pengguna: Admin Logistik / Supervisor Workshop
+Langkah 1: Masuk ke Portal Web KPM
+  Penjelasan: Buka Web Portal KPM di browser HP atau komputer. Masukkan Username (contoh: nama akun dari Admin) dan PIN/Password Anda, lalu tekan tombol Masuk ke Sistem. Jika lupa Username atau PIN, hubungi Admin untuk pengecekan di sheet Users atau mencetak ulang Kartu QR Login.
+  Nama tombol/menu di layar: Masuk ke Sistem, Ingat saya di perangkat ini
+  Tips penting: Staf yang memiliki Kartu QR Login dapat mengarahkan kamera HP ke QR Code di kartunya untuk masuk otomatis tanpa mengetik password.
+Langkah 2: Membuat Dokumen KPM Baru
+  Penjelasan: Pada menu samping kiri pilih Buat KPM Baru. Isi bagian Rute & Penugasan Lapangan (lokasi asal, tujuan, PIC penanggung jawab, dan nama proyek), tambahkan daftar material muatan (maksimal 15 baris per lembar KPM agar muat 1 halaman cetak), lalu klik Terbitkan Surat Penugasan KPM — formulir juga otomatis menyimpan draf jika halaman tertutup sebelum dikirim.
+  Nama tombol/menu di layar: Buat KPM Baru, Rute & Penugasan Lapangan, Terbitkan Surat Penugasan KPM
+  Tips penting: Setelah KPM tersimpan, buka Google Sheets KPM dan klik ⚡ Menu KPM → 🖨️ Cetak Dokumen KPM untuk mencetak lembar fisik berisi 3 QR Code.
+Langkah 3: Memantau Status Pengiriman & Mengarsipkan Selesai
+  Penjelasan: Buka menu Monitoring KPM untuk melihat 4 kartu ringkasan (Total KPM Aktif, Dalam Perjalanan, Menunggu Gerbang, dan Tiba & Selesai). Kolom status pengiriman sengaja dikunci (ikon gembok) untuk Admin biasa agar status Jalan atau Tiba benar-benar berasal dari proses nyata Driver, Checker, dan Penerima. Jika ada kesalahan input sebelum berangkat, gunakan tombol edit material selama status belum Jalan. Setelah status menjadi Tiba, Admin cukup menekan tombol arsip Selesai.
+  Nama tombol/menu di layar: Monitoring KPM, Selesai
+  Tips penting: Gunakan kotak pencarian untuk mencari cepat berdasarkan Nomor KPM, Nama Proyek, PIC, atau Nama Driver.
+Langkah 4: Melacak Posisi Armada di Live Radar Armada
+  Penjelasan: Buka menu Live Radar Armada untuk melihat peta posisi keempat workshop (Candi Sewu, Tiron, Sukosari, Remul) dan pergerakan truk Driver yang sedang berstatus Jalan lengkap dengan kecepatan (km/jam) dan jejak rute. Klik tombol ubah lapisan jika ingin mengganti tampilan jalan raya menjadi citra satelit.
+  Nama tombol/menu di layar: Live Radar Armada
+  Tips penting: Jika belum ada armada yang berstatus Jalan, peta akan menampilkan info pos keempat workshop operasional saja.
+
+## [PANDUAN: KPM — Panduan Driver (Ambil Tugas, Gerbang, Navigasi, & QR Tiba)]
+Sistem: KPM | Peran: Driver Armada | Pengguna: Driver / Pengirim Barang Antar Workshop
+Langkah 1: Buka Portal Driver & Pastikan Nama Driver Terisi
+  Penjelasan: Login memakai akun Driver (atau scan Kartu QR Driver Anda) sehingga otomatis masuk ke Portal Driver. Pilih atau ketik nama Anda di kolom nama driver. Anda akan melihat daftar KPM yang siap diantar.
+  Nama tombol/menu di layar: Portal Driver
+  Tips penting: Jika membawa lebih dari 1 KPM sekaligus dalam 1 truk, centang beberapa KPM untuk mengaktifkan mode berangkat gabungan (batch).
+Langkah 2: Foto Muatan & Ajukan Keberangkatan di Pos Gerbang
+  Penjelasan: Pilih KPM dengan status Baru Dibuat / Belum Berangkat, ambil foto barang di atas kendaraan, lalu tekan tombol pengajuan berangkat. Tunjukkan kertas KPM kepada Security di pos gerbang agar Security memindai QR 2 (QR tengah) dan menekan setuju. Status di HP Driver akan otomatis berubah menjadi Jalan dan GPS mulai terkirim ke Live Radar.
+  Nama tombol/menu di layar: Jalan, Berangkat
+  Tips penting: Izinkan akses Kamera dan Lokasi (GPS) saat browser HP meminta izin agar foto dan posisi peta dapat terkirim.
+Langkah 3: Gunakan Navigasi & Minta Penerima Scan QR saat Tiba
+  Penjelasan: Sesampainya di workshop tujuan, buka KPM yang berstatus Jalan lalu tekan tombol tampilan QR Penyerahan. Arahkan Penerima di workshop tujuan untuk memindai QR Code di layar HP Anda (atau QR 3 di kanan kertas KPM). Setelah Penerima menekan konfirmasi terima, layar HP Anda otomatis mendeteksi status Tiba.
+  Nama tombol/menu di layar: Konfirmasi Penerima, Tiba
+  Tips penting: Jika koneksi seluler terputus sementara, jangan tutup tab browser atau simpan ulang setelah sinyal pulih.
+
+## [PANDUAN: KPM — Panduan Security Gate Out & Penerima Barang (Tanpa Login)]
+Sistem: KPM | Peran: Security & Penerima Workshop | Pengguna: Security Pos Gerbang (Checker) & Petugas Penerima Workshop
+Langkah 1: Security Gate Out — Scan QR 2 (Tengah) pada Kertas KPM
+  Penjelasan: Saat Driver melewati pos gerbang keluar, arahkan kamera HP Security ke QR Code tengah pada kertas KPM. Browser akan langsung membuka halaman Pos Checker (Gate Out) tanpa perlu login. Periksa kesesuaian nama Driver, daftar material, dan foto muatan, isi nama petugas checker, lalu klik Setujui Keberangkatan (atau Tolak jika ada ketidaksesuaian muatan dengan mengisi alasan).
+  Nama tombol/menu di layar: Pos Checker (Gate Out)
+  Tips penting: Jika membawa pengiriman gabungan (batch), beberapa nomor KPM akan tampil dalam satu daftar verifikasi gerbang.
+Langkah 2: Penerima Workshop — Scan QR dari HP Driver atau QR 3 (Kanan)
+  Penjelasan: Saat barang tiba di workshop tujuan, scan QR Code dari HP Driver atau QR Code paling kanan pada kertas KPM. Pilih nama Anda dari daftar dropdown Penerima (atau ketik manual jika nama belum ada di daftar), ambil foto barang yang sudah diterima, lalu tekan tombol Konfirmasi Penerimaan. Status KPM seketika berubah menjadi Tiba.
+  Nama tombol/menu di layar: Konfirmasi Penerima
+  Tips penting: Pastikan foto serah terima menampilkan barang dengan jelas karena link fotonya otomatis tercatat di Google Sheets kolom AB.
+
+## [PANDUAN: STTPP — Panduan Staf Kantor (Input Sheet/Form, Lookup Komat, & Cetak A4)]
+Sistem: STTPP | Peran: Staf Kantor / Gudang | Pengguna: Staf Administrasi & Gudang STTPP
+Langkah 1: Kenali Kolom Sheet STTPP & Penomoran Otomatis
+  Penjelasan: Buka Google Sheets STTPP. Data diisi mulai baris ke-4. Cukup ketik angka 1 pada kolom M (ITEM) di baris baru untuk memulai dokumen baru: sistem otomatis mengisi Tanggal, menaikkan NO URUT TAHUN (kolom C) dan NO URUT BULAN (kolom D, otomatis reset ke 01 setiap ganti bulan), serta mengisi REKA / GEN / PPO / Bulan Romawi.
+  Nama tombol/menu di layar: ⬇️ Baris Terakhir, ➕ Loncat ke Baris Baru Kosong (Siap Ketik)
+  Tips penting: Saat mengetik Kode Material pada kolom N, kolom O (DESKRIPSI BARANG) dan kolom S (SATUAN) akan terisi otomatis dari sheet DataBase, Log Kedatangan, dan riwayat STTPP.
+Langkah 2: Alternatif Input Cepat Lewat Formulir Dialog (Multi-Item)
+  Penjelasan: Jika lebih nyaman mengisi lewat formulir terstruktur daripada mengetik sel tabel, klik menu ⚡ Menu STTPP → 📝 Buat / Input STTPP Baru (Form Dialog). Masukkan Proyek, PIC, dan tambahkan hingga 15 baris item sekaligus dengan pencarian material otomatis, lalu simpan untuk menuliskannya rapi ke spreadsheet.
+  Nama tombol/menu di layar: ⚡ Menu STTPP, 📝 Buat / Input STTPP Baru (Form Dialog)
+  Tips penting: Jangan menghapus kolom atau mengubah nama tab DataBase dan Log Kedatangan karena rumus lookup bergantung pada tab tersebut.
+Langkah 3: Cetak Dokumen STTPP Lanskap A4 & Tempel Foto dari PC (Ctrl+V)
+  Penjelasan: Letakkan kursor pada salah satu baris nomor STTPP yang ingin dicetak, lalu klik ⚡ Menu STTPP → 🖨️ Cetak Dokumen STTPP. Di layar pratinjau cetak A4 Landscape (15 baris/halaman), Anda dapat mengedit kolom No. SJN / No. Kontrak langsung sebelum cetak, atau langsung menekan Ctrl+V untuk menempel foto dari clipboard PC lalu klik 💾 Simpan Foto Baru ke Drive sebelum mencetak.
+  Nama tombol/menu di layar: ⚡ Menu STTPP, 🖨️ Cetak Dokumen STTPP, 💾 Simpan Foto Baru ke Drive
+  Tips penting: Kolom KETERANGAN di cetakan otomatis bergabung 15 baris dan menampilkan hingga 4 foto dokumentasi berdampingan beserta catatan item.
+
+## [PANDUAN: STTPP — Panduan Upload Foto Barang via QR Kamera HP Pekerja]
+Sistem: STTPP | Peran: Pekerja Dokumentasi Lapangan | Pengguna: Pekerja Gudang / Lapangan
+Langkah 1: Buka QR Kamera dari Menu Spreadsheet
+  Penjelasan: Minta staf kantor membuka Google Sheets STTPP lalu klik ⚡ Menu STTPP → 📱 Link / QR Kamera HP Pekerja. Arahkan kamera HP Anda untuk memindai QR Code yang muncul di layar (tidak perlu instal aplikasi tambahan dan tidak perlu login jika link aktif).
+  Nama tombol/menu di layar: ⚡ Menu STTPP, 📱 Link / QR Kamera HP Pekerja, 🔁 Reset Link Kamera
+  Tips penting: Jika link QR pernah dibagikan ke orang yang tidak berkepentingan, Admin dapat klik 🔁 Reset Link Kamera untuk mengganti kunci rahasia link.
+Langkah 2: Pilih Nomor STTPP, Ambil Foto, & Unggah ke Drive
+  Penjelasan: Pada halaman 📱 Kamera Dokumentasi STTPP di browser HP, pilih atau ketik nomor urut STTPP yang barangnya sedang difoto, ambil foto lewat kamera atau galeri (sistem otomatis mengecilkan ukuran file di HP agar cepat diunggah), lalu tekan tombol Upload. Link foto langsung tersimpan ke folder Google Drive dan kolom U pada spreadsheet.
+  Nama tombol/menu di layar: 📸 Kamera Dokumentasi STTPP
+  Tips penting: Foto yang sudah terunggah ke kolom U akan otomatis ikut muncul saat staf mencetak dokumen STTPP.
+
+## [PANDUAN: Stock Opname — Panduan Cek & Hitung Stok (PWA, Kartu A4, Sheet, & Bot)]
+Sistem: OPNAME | Peran: Petugas Gudang (Opname) | Pengguna: Petugas Gudang & Admin Inventaris
+Langkah 1: Masuk ke Aplikasi Web PWA (atau Gunakan Google Sheets / Bot)
+  Penjelasan: Petugas dapat memilih cara yang paling nyaman: lewat Google Sheets OpName (menu ⚡ Opname → 🔎 Cari / Opname Item), lewat Aplikasi Web PWA di browser/HP, atau langsung chat ke Bot WhatsApp/Telegram. Di PWA, masuk dengan Username dan Password dari Admin.
+  Nama tombol/menu di layar: Masuk ke Sistem, Stock Opname, ⚡ Opname
+  Tips penting: Identitas utama barang adalah ID 5 digit (contoh: 10001). Jangan gunakan nama saja agar tidak tertukar saat ada barang mirip.
+Langkah 2: Cari Barang atau Pindai Barcode Kartu Rak di PWA
+  Penjelasan: Buka menu Stock Opname di PWA. Ketik nama barang, lokasi rak, kode material, atau ID 5 digit pada kotak FIND, atau tekan tombol Scan Kamera untuk memindai kartu material langsung dengan kamera HP. Klik Hitung / Mutasi pada barang untuk mengisi mutasi (+N masuk, -N keluar, atau jumlah hitung fisik terbaru) lalu simpan.
+  Nama tombol/menu di layar: Stock Opname, Scan Kamera, Hitung / Mutasi, + Item Baru, Riwayat Log
+  Tips penting: Saat sinyal gudang hilang, PWA otomatis menyimpan input Anda di menu Antrean Offline (Outbox) dan mengirimnya saat koneksi kembali tanpa menggandakan stok.
+Langkah 3: Tampilan Mobile PWA untuk Petugas Berkeliling Rak
+  Penjelasan: Jika dibuka dari HP (atau Telegram Mini App), kartu barang disusun responsif agar nyaman ditekan dengan satu tangan sambil mengecek rak gudang.
+  Nama tombol/menu di layar: Stock Opname
+  Tips penting: Anda dapat memilih "Tambahkan ke Layar Utama" (Add to Home Screen) di Chrome/Safari HP agar PWA tampil seperti aplikasi biasa.
+Langkah 4: Cetak Kartu Stok Material A4 (4 Kartu per Lembar)
+  Penjelasan: Klik tombol Cetak Kartu A4 di toolbar Stock Opname (atau klik ⚡ Opname → 📋 Data Item → 🏷️ Cetak Kartu Material (4/A4) di Google Sheets). Masukkan rentang nomor urut atau ID 5-Digit (kosongkan untuk semua item), pastikan sumber barcode memakai ID 5-Digit Kanonik, lalu klik Cetak / Simpan PDF A4. Kartu berisi barcode Code128 siap tempel dan tabel tulis tangan 15 baris.
+  Nama tombol/menu di layar: Cetak Kartu A4, Cetak / Simpan PDF A4, 🏷️ Cetak Kartu Material (4/A4)
+  Tips penting: Barcode pada kartu bekerja 100% offline tanpa CDN eksternal dan selalu cocok ke barang yang benar meski baris di Sheet diurutkan ulang.
+Langkah 5: Hitung Cepat Lewat Bot WhatsApp atau Telegram
+  Penjelasan: Untuk WhatsApp gunakan awalan tanda seru (!) dan untuk Telegram gunakan garis miring (/). Ketik !cari <kata/id> untuk mencari, !opname untuk panduan interaktif langkah demi langkah, jalur cepat seperti !opname 10001 +5 (tambah 5), !opname 10001 -2 (kurangi 2), !opname 10001 24 (set stok fisik 24), atau cukup kirim FOTO barcode kartu langsung ke chat bot.
+  Nama tombol/menu di layar: !cari, !opname, !tambah, !batal, !menu
+  Tips penting: Mengetik !menu atau !batal kapan saja akan selalu membatalkan langkah yang sedang berjalan dan mengembalikan Anda ke menu utama bot.
+
+## [PANDUAN: WPL & FAQ — Lapor Progres Pekerjaan & Cari Status Pengadaan]
+Sistem: WPL | Peran: Teknisi Lapangan (WPL) & Pencari FAQ | Pengguna: Teknisi Listrik / Mekanik Lapangan & Staf Pengadaan
+Langkah 1: Lapor Progres Pekerjaan di Web PWA (atau Sheet / Bot)
+  Penjelasan: Buka menu WPL Progress di PWA, klik tombol + Lapor Pekerjaan Baru (atau klik Lanjutkan pada kartu pekerjaan terbuka WI-xxxx). Pilih Gedung (mis. GSG, Bengkel, Office), Sub Pekerjaan, dan Titik Lokasi. Isi progres (dalam persen 0–100% atau volume selesai jika ada target), status harian (Open/Closed), kendala bila ada, serta foto Mulai dan foto Selesai lalu kirim. Di Google Sheets, menu yang sama ada di ⚡ WPL → 📝 Lapor Progres.
+  Nama tombol/menu di layar: WPL Progress, + Lapor Pekerjaan Baru, Lanjutkan, ⚡ WPL, 📝 Lapor Progres
+  Tips penting: Jangan lupa menyertakan foto Mulai & Selesai agar progres pekerjaan terverifikasi dengan jelas di spreadsheet WaBot.
+Langkah 2: Lapor atau Lanjutkan Pekerjaan Lewat Bot WhatsApp / Telegram
+  Penjelasan: Di chat Bot WhatsApp/Telegram yang sudah disetujui Admin: ketik !lapor (atau /lapor) untuk memulai laporan baru, balas angka pilihan Gedung → Sub Pekerjaan → Titik → isi progres & kendala → kirim foto (atau ketik - untuk melewati langkah foto). Jika ingin memperbarui pekerjaan terbuka dari hari sebelumnya, ketik !lanjut lalu pilih nomor WI-xxxx. Ketik !rekap untuk melihat rata-rata progres tiap gedung.
+  Nama tombol/menu di layar: !lapor, !lanjut, !rekap, !batal, !menu
+  Tips penting: Di tengah pengisian !lapor, Anda tetap bisa mengetik !faq <nama material> untuk mengecek stok/kedatangan material tanpa membatalkan laporan!
+Langkah 3: Cari Panduan SOP & Status Pengadaan Material (!faq / /faq)
+  Penjelasan: Buka menu FAQ di Web PWA (atau ketik !faq <kata kunci> di WhatsApp/Telegram). Mesin pencari ganda akan menampilkan panduan SOP operasional sekaligus tabel pelacakan pengadaan BOM / PR / PO (status PO, ETA kedatangan, dan deviasi barang) dalam hitungan milidetik tanpa membuka file Excel.
+  Nama tombol/menu di layar: FAQ, !faq, /faq, Ekspor CSV Pengadaan
+  Tips penting: Anda dapat memfilter hasil pengadaan berdasarkan Nama Bangunan maupun Status PO lalu mengunduhnya dalam format CSV.
+
+## [PANDUAN: Admin Opname/WPL — Pairing WhatsApp, Setujui Telegram, & Kelola Operator]
+Sistem: OPNAME | Peran: Admin Sistem Bot & PWA | Pengguna: Admin Sistem / Supervisor Operasional
+Langkah 1: Hubungkan WhatsApp Bot (Pairing QR / Kode 8 Digit)
+  Penjelasan: Buka Panel Admin (/admin) di Web PWA. Pada bagian Panel Admin — WhatsApp Bot (WAHA), klik Tampilkan QR Pairing lalu pindai QR dengan aplikasi WhatsApp di HP khusus bot (Perangkat Tertaut), atau masukkan nomor WA bot dan klik Minta Pairing Code untuk menautkan memakai kode 8 digit.
+  Nama tombol/menu di layar: Panel Admin, Tampilkan QR Pairing, Minta Pairing Code
+  Tips penting: Pastikan status berubah menjadi WORKING. Tombol Restart / Logout Sesi WA meminta konfirmasi dua kali untuk mencegah logout tidak sengaja.
+Langkah 2: Aktifkan Telegram Bot & Setujui Pengguna Baru (/start)
+  Penjelasan: Pada bagian Panel Admin — Telegram Bot, Admin dapat menempelkan token bot dari @BotFather, mencentang Aktifkan Bot Telegram, mengisi Mini App URL HTTPS (jika ada tunnel HTTPS), lalu klik Simpan & Terapkan Token tanpa perlu restart server. Saat teknisi baru mengetik /start di Telegram, namanya muncul otomatis di antrean Persetujuan User Telegram — cukup lengkapi Nama Operator, Peran, izin Opname/WPL, lalu klik Setujui.
+  Nama tombol/menu di layar: Simpan & Terapkan Token, Setujui
+  Tips penting: Untuk WhatsApp, daftarkan nomor operator (awalan 628...) pada bagian Binding Nomor Operator agar bot hanya melayani staf resmi.
+
+====================================================================
+BAGIAN 3: SOLUSI KENDALA HARIAN (TROUBLESHOOTING NON-IT)
+====================================================================
+
+## [KENDALA KPM / Line Feeding] Status pengiriman di menu Monitoring KPM terkunci (ikon gembok 🔒) dan tidak bisa diubah Admin
+Kemungkinan penyebab:
+  - Ini bukan error: sistem sengaja mengunci tombol ubah status manual untuk Admin biasa.
+  - Status pengiriman hanya boleh bergerak lewat alur nyata di lapangan (Driver mengajukan berangkat → Security Pos Checker menyetujui → Penerima Workshop mengonfirmasi tiba).
+Langkah perbaikan:
+  1. Minta Driver menyelesaikan langkah pengajuan berangkat di Portal Driver.
+  2. Minta Security di pos gerbang scan QR tengah pada kertas KPM lalu klik Setujui.
+  3. Minta Penerima di workshop tujuan scan QR dari HP Driver atau QR kanan lalu konfirmasi terima.
+  4. Setelah status berubah menjadi Tiba, tombol arsip Selesai akan aktif untuk Admin.
+Kapan hubungi Admin / IT: Jika ada kesalahan input fatal saat truk sudah terlanjur berangkat atau dokumen batal, hubungi Super Admin untuk mengubah atau memperbaiki baris terkait.
+
+## [KENDALA KPM / Line Feeding] QR Code kertas KPM tidak bisa dibuka / link QR mengarah ke halaman lama atau error
+Kemungkinan penyebab:
+  - Cetak kertas KPM dilakukan sebelum alamat web portal diperbarui oleh Admin di pengaturan spreadsheet.
+  - Kamera HP belum diizinkan membuka browser, atau sinyal internet HP sedang mati.
+Langkah perbaikan:
+  1. Pastikan paket data / Wi-Fi HP menyala lalu coba scan ulang QR di tempat yang terang.
+  2. Jika halaman terbuka tertulis error atau 404, jangan panik: buka langsung alamat web portal KPM di browser HP, pilih menu Pos Checker (Gate Out) atau Konfirmasi Penerima, lalu ketik atau pilih Nomor KPM secara manual dari daftar.
+  3. Laporkan ke Admin agar memperbarui pengaturan URL web di spreadsheet sebelum mencetak lembar KPM berikutnya.
+Kapan hubungi Admin / IT: Jika nomor KPM juga tidak muncul saat dicari manual di halaman Pos Checker / Konfirmasi Penerima, hubungi Admin.
+
+## [KENDALA KPM / Line Feeding] Posisi truk Driver tidak bergerak atau tidak muncul di Live Radar Armada
+Kemungkinan penyebab:
+  - Status KPM belum berstatus Jalan (masih Baru Dibuat / Belum Berangkat / Menunggu Gerbang).
+  - Izin Lokasi (GPS) di browser HP Driver ditolak atau mode Hemat Baterai menghentikan pelacakan.
+Langkah perbaikan:
+  1. Pastikan KPM sudah disetujui Security gerbang sehingga statusnya bertuliskan Jalan.
+  2. Di HP Driver, nyalakan GPS/Lokasi pada pengaturan cepat HP.
+  3. Ketuk ikon gembok/setelan di sebelah alamat web browser HP → pastikan Izin Lokasi (Location) disetel Izinkan (Allow), lalu muat ulang halaman Portal Driver.
+  4. Pastikan Admin menekan tombol Refresh atau tunggu pembaruan otomatis di halaman Live Radar Armada.
+Kapan hubungi Admin / IT: Jika GPS sudah diizinkan dan status sudah Jalan namun titik tetap hilang lebih dari 5 menit, laporkan ke Admin / IT.
+
+## [KENDALA KPM / Line Feeding] Gagal upload foto di Portal Driver atau Konfirmasi Penerima / pesan terlalu lambat
+Kemungkinan penyebab:
+  - Sinyal internet di area workshop lemah atau paket data habis.
+  - Browser HP tidak diberi izin kamera untuk memotret.
+Langkah perbaikan:
+  1. Tunggu sampai foto selesai dikecilkan (loading indikator berhenti) sebelum menekan tombol kirim.
+  2. Jika gagal kirim karena sinyal, pindah sebentar ke area dengan sinyal lebih baik lalu tekan kirim ulang.
+  3. Pastikan izin Kamera pada browser HP disetel Izinkan, atau pilih foto dari Galeri HP jika kamera web lambat merespons.
+Kapan hubungi Admin / IT: Jika muncul pesan "API authentication is not configured" atau error server merah berulang pada semua HP, segera hubungi Admin / IT.
+
+## [KENDALA KPM / Line Feeding] Lupa PIN / Password atau salah ketik akun hingga login terkunci sementara
+Kemungkinan penyebab:
+  - Salah memasukkan username/PIN sebanyak 5 kali berturut-turut akan memicu pengamanan jeda 15 menit.
+  - Akun berstatus Nonaktif di tabel Users.
+Langkah perbaikan:
+  1. Jangan menebak password lagi — tunggu 15 menit jika muncul pesan terlalu banyak percobaan login.
+  2. Gunakan Kartu QR Login pribadi Anda jika punya agar langsung masuk tanpa mengetik password.
+  3. Minta Admin membuka sheet Users di Google Sheets KPM untuk mengecek PIN/Username Anda dan memastikan kolom Status bertuliskan Aktif.
+Kapan hubungi Admin / IT: Hubungi Admin Logistik atau IT bila akun Anda belum terdaftar atau statusnya masih Nonaktif.
+
+## [KENDALA STTPP] Di sheet DataBase atau Log Kedatangan muncul tulisan #REF! ("You need to connect these sheets")
+Kemungkinan penyebab:
+  - Spreadsheet sumber katalog material belum diizinkan terhubung oleh akun Google pemilik sheet (normal terjadi saat pertama kali membuka salinan file baru).
+Langkah perbaikan:
+  1. Klik tab DataBase atau Log Kedatangan yang menampilkan tulisan #REF!.
+  2. Klik sekali pada sel A1 di pojok kiri atas.
+  3. Akan muncul kotak peringatan kecil dengan tombol biru bertuliskan Izinkan Akses (Allow Access) — klik tombol biru tersebut.
+  4. Tunggu 5–10 detik hingga daftar material muncul otomatis.
+Kapan hubungi Admin / IT: Jika tombol Izinkan Akses tidak muncul atau tertulis tidak punya izin ke file sumber, hubungi Admin pembuat spreadsheet.
+
+## [KENDALA STTPP] Saat input barang baru di Google Sheets STTPP, Nomor Urut Tahun & Bulan tidak muncul otomatis
+Kemungkinan penyebab:
+  - Angka 1 belum diketik pada kolom M (ITEM), atau diisi pada baris header (baris 1–3).
+  - Koneksi rumus/skrip sedang memuat atau ada baris kosong di tengah tabel.
+Langkah perbaikan:
+  1. Pastikan Anda mulai mengetik di baris data (baris ke-4 ke bawah) dengan klik menu ⬇️ Baris Terakhir → ➕ Loncat ke Baris Baru Kosong (Siap Ketik).
+  2. Isi angka 1 pada kolom M (ITEM) lalu tekan Enter dan tunggu 2–3 detik agar kolom B sampai K terisi otomatis.
+  3. Jika masih kosong, gunakan formulir dialog lewat ⚡ Menu STTPP → 📝 Buat / Input STTPP Baru (Form Dialog) supaya sistem mengisi baris secara langsung.
+Kapan hubungi Admin / IT: Jika menu ⚡ Menu STTPP tidak muncul sama sekali di Google Sheets setelah halaman di-refresh, minta pemilik spreadsheet mengecek otorisasi Apps Script.
+
+## [KENDALA STTPP] Saat scan QR Kamera HP Pekerja muncul tulisan "Link Kamera Tidak Valid" atau "Akses Ditolak"
+Kemungkinan penyebab:
+  - QR yang dipindai adalah QR lama setelah Admin menekan tombol 🔁 Reset Link Kamera.
+  - Link kamera dibuka tidak utuh (kode ?k= di ujung link terpotong saat disalin).
+Langkah perbaikan:
+  1. Minta staf kantor membuka Google Sheets STTPP lalu klik ⚡ Menu STTPP → 📱 Link / QR Kamera HP Pekerja.
+  2. Scan ulang QR Code terbaru langsung dari layar komputer.
+  3. Simpan atau bookmark halaman baru tersebut bila sering dipakai pada hari yang sama.
+Kapan hubungi Admin / IT: Jika QR baru dari menu spreadsheet langsung memunculkan tulisan Google "Akses Ditolak" (403), hubungi Admin untuk memeriksa izin publikasi Web App Apps Script.
+
+## [KENDALA STTPP] Foto barang tidak ikut muncul pada layar Cetak Dokumen STTPP
+Kemungkinan penyebab:
+  - Link foto belum tersimpan di kolom U (FOTO DOKUMENTASI) pada baris STTPP yang sama.
+  - Kursor berada di baris nomor STTPP yang berbeda saat menekan tombol cetak.
+Langkah perbaikan:
+  1. Periksa kolom U (paling kanan pada sheet STTPP) di baris nomor STTPP Anda — pastikan ada link atau chip file Drive.
+  2. Klik satu sel pada baris STTPP tersebut, lalu buka ulang ⚡ Menu STTPP → 🖨️ Cetak Dokumen STTPP.
+  3. Cara cepat alternatif dari PC: copy gambar, klik layar pratinjau cetak STTPP, tekan Ctrl+V lalu klik 💾 Simpan Foto Baru ke Drive.
+Kapan hubungi Admin / IT: Jika link ada di kolom U tetapi foto terus gagal dimuat, cek di Google Drive apakah file gambarnya terhapus atau masih bersifat privat.
+
+## [KENDALA Stock Opname & WPL (Bot/PWA)] Pesan ke Bot WhatsApp atau Telegram tidak dibalas sama sekali
+Kemungkinan penyebab:
+  - Layanan container Bot di komputer/server kantor sedang berhenti atau sesi WhatsApp terputus.
+  - Di WhatsApp, Anda mengetik perintah memakai garis miring (/menu) padahal WhatsApp memakai tanda seru (!menu) — catatan: di Telegram bisa memakai garis miring (/menu).
+Langkah perbaikan:
+  1. Pastikan pesan diawali dengan ! (contoh: !menu) di WhatsApp atau / (contoh: /menu) di Telegram.
+  2. Coba buka Aplikasi Web PWA di browser HP; jika PWA bisa dibuka normal, minta Admin masuk ke menu Panel Admin untuk memeriksa status Bot WA (harus WORKING) dan status Telegram Bot (harus Aktif).
+  3. Jika status WhatsApp terputus, minta Admin klik Tampilkan QR Pairing di Panel Admin lalu scan ulang dengan WhatsApp.
+Kapan hubungi Admin / IT: Jika halaman Web PWA juga tidak bisa dibuka sama sekali, komputer/server Podman di kantor sedang mati — hubungi Admin / IT.
+
+## [KENDALA Stock Opname & WPL (Bot/PWA)] Bot membalas "⛔ Akses Belum Diotorisasi" atau "Akses Telegram Belum Diotorisasi"
+Kemungkinan penyebab:
+  - Nomor WhatsApp atau ID Telegram Anda belum didaftarkan Admin ke daftar operator resmi.
+  - Anda mengganti HP atau memakai nomor WA baru (perangkat LID belum ditautkan ke nomor WA).
+Langkah perbaikan:
+  1. Untuk Telegram: pastikan Anda sudah mengirim /start sekali ke bot. Akun Anda otomatis masuk ke antrean Admin.
+  2. Catat nomor WhatsApp (atau ID Telegram yang dibalas oleh bot) lalu kirim ke Admin.
+  3. Minta Admin membuka Panel Admin → Binding Nomor Operator (WA) atau Persetujuan User Telegram untuk mengaktifkan akses Opname dan/atau WPL bagi Anda.
+  4. Setelah disetujui Admin, ketik !menu atau /menu kembali.
+Kapan hubungi Admin / IT: Jika Admin sudah mengaktifkan nama Anda tetapi balasan tetap "Belum Diotorisasi" (khusus WhatsApp dengan ID LID), minta Admin menautkan pending LID ke nomor WA Anda di Panel Admin.
+
+## [KENDALA WPL & Bot WA/Telegram] Bot terus meminta jawaban langkah sebelumnya / salah memilih menu di tengah pengisian
+Kemungkinan penyebab:
+  - Sesi pengisian interaktif (wizard) sebelumnya belum selesai sehingga chat Anda masih dianggap jawaban langkah tersebut.
+Langkah perbaikan:
+  1. Ketik !batal (di WhatsApp) atau /batal (di Telegram) lalu kirim — bot langsung membatalkan pengisian yang menggantung.
+  2. Atau langsung ketik !menu / /menu untuk kembali ke menu utama.
+  3. Jika butuh mengecek stok/pengadaan sebentar di tengah pengisian laporan WPL, ketik !faq <kata kunci> — fitur FAQ tidak akan menghapus progres isian Anda.
+Kapan hubungi Admin / IT: Jika balasan bot selalu gagal dengan kode error sistem setelah !batal, ketik !status lalu kirimkan tangkapan layarnya ke Admin.
+
+## [KENDALA Stock Opname & WPL (PWA)] Sudah simpan hitungan Opname atau laporan WPL di PWA, tapi data belum muncul di Google Sheets
+Kemungkinan penyebab:
+  - HP kehilangan koneksi Wi-Fi / seluler saat menekan Simpan sehingga PWA menampungnya sementara di Antrean Offline (IndexedDB Outbox).
+Langkah perbaikan:
+  1. Di PWA, buka menu Antrean Offline (Outbox).
+  2. Lihat apakah ada daftar transaksi tertunda. Jika status jaringan sudah Online, klik tombol Kirim Sekarang.
+  3. Jangan takut stok bertambah dua kali: setiap item di Outbox membawa kode unik txnId sehingga sistem otomatis mencegah duplikasi bila terkirim ulang.
+Kapan hubungi Admin / IT: Jika ada item di Outbox berstatus failed dengan pesan error merah, baca pesannya (mis. barang tidak ditemukan) dan perbaiki atau hapus antrean tersebut lalu hubungi Admin.
+
+## [KENDALA Stock Opname] Barcode kartu tidak terbaca kamera PWA atau foto ke Bot menghasilkan "Barang tidak ditemukan"
+Kemungkinan penyebab:
+  - Label barcode kertas terlipat, basah, buram, atau memantul cahaya lampu.
+  - Kartu masih memakai barcode lama sebelum barang memiliki ID 5 digit di kolom Main-Interface.
+Langkah perbaikan:
+  1. Bersihkan lensa kamera HP, miringkan sedikit agar tidak memantulkan cahaya neon gudang, dan posisikan barcode di tengah kotak kamera.
+  2. Jika tetap gagal scan, ketik ID 5 digit (yang tertulis tepat di bawah garis barcode pada kartu, misal 10001) atau nama barang di kotak pencarian FIND.
+  3. Untuk kartu yang rusak/buram, cetak kartu baru lewat menu Cetak Kartu A4 di PWA.
+Kapan hubungi Admin / IT: Jika ID 5 digit yang tercetak di kartu tidak ditemukan sama sekali di aplikasi maupun Google Sheets, laporkan ke Admin Gudang untuk mengecek kolom Id di sheet Main-Interface.
+
+## [KENDALA KPM / Line Feeding] Keberangkatan KPM ditolak oleh Security di Pos Checker (Gate Out)
+Kemungkinan penyebab:
+  - Muatan fisik di atas truk belum sesuai daftar material atau jumlah pada KPM.
+  - Keterangan atau foto muatan kurang jelas sehingga Checker memilih Tolak Keberangkatan.
+Langkah perbaikan:
+  1. Baca alasan penolakan yang tampil di halaman Pos Checker atau Portal Driver.
+  2. Perbaiki muatan di kendaraan (atau minta Admin mengedit daftar material di Monitoring KPM selama belum Jalan).
+  3. Ambil ulang foto muatan yang jelas lalu ajukan ulang keberangkatan dari Portal Driver.
+Kapan hubungi Admin / IT: Jika barang memang tidak jadi dikirim sama sekali, minta Admin mencatat pembatalan di Monitoring KPM.
+
+## [KENDALA STTPP] Banyak barang menumpuk dalam satu sel (Alt+Enter) di sheet STTPP dan sulit diedit per baris
+Kemungkinan penyebab:
+  - Data lama atau hasil penggabungan format menggabungkan beberapa item menjadi 1 sel teks multiline.
+Langkah perbaikan:
+  1. Klik satu sel pada baris STTPP tersebut di Google Sheets STTPP.
+  2. Pilih menu ⚡ Menu STTPP → 🛠️ Pemeliharaan & Format → 🔓 Pecah Baris STTPP Aktif (Edit per Item).
+  3. Edit baris barang secara terpisah, lalu bila perlu gabung kembali saat selesai dengan 📐 Gabungkan ke Multiline & Perbaiki Format Sheet (Fix Format).
+Kapan hubungi Admin / IT: Jika ingin memecah banyak baris sekaligus, minta Admin memakai menu 🔀 Pecah Semua Baris Multiline (Bulk Split).
+
+## [KENDALA WPL (Work Progress Log)] Daftar Gedung atau Titik Lokasi kosong di WPL Progress PWA atau Bot !lapor
+Kemungkinan penyebab:
+  - Master Data titik lokasi di spreadsheet WaBot belum disinkronkan dari Google Sheet Master sumber.
+Langkah perbaikan:
+  1. Di Web PWA WPL Progress, klik tombol Muat Ulang terlebih dahulu.
+  2. Jika masih kosong, minta Admin membuka Google Sheets WaBot lalu klik ⚡ WPL → 📚 Master Data → 🔄 Sync Master Sekarang (atau dari Panel Admin PWA).
+Kapan hubungi Admin / IT: Jika setelah sinkronisasi daftar masih kosong atau muncul error izin, pastikan Admin sudah menautkan URL Master Sheet yang aktif.
+
+## [KENDALA Bot Telegram & Mini App] Tombol /app atau Buka App di Telegram menampilkan "Telegram Mini App Belum Dikonfigurasi"
+Kemungkinan penyebab:
+  - Telegram mewajibkan alamat HTTPS publik untuk membuka Mini App di dalam Telegram.
+  - Jika server berjalan lokal di laptop tanpa tunnel HTTPS (hanya localhost), Mini App dalam Telegram tidak bisa dibuka.
+Langkah perbaikan:
+  1. Anda tetap bisa menggunakan seluruh perintah bot langsung di chat Telegram (/menu, /opname, /lapor, /lanjut, /rekap, /faq).
+  2. Jika terhubung ke Wi-Fi kantor yang sama, buka langsung Web PWA lewat browser Chrome/Safari di HP.
+  3. Untuk mengaktifkan tombol /app, Admin perlu mengisi Mini App URL HTTPS (dari tunnel atau domain HTTPS resmi) di Panel Admin — Telegram Bot.
+Kapan hubungi Admin / IT: Hubungi Admin sistem jika organisasi sudah memiliki domain HTTPS resmi namun tombol /app masih menolak dibuka.
+
+====================================================================
+BAGIAN 4: KAMUS ISTILAH SEDERHANA (A-Z)
+====================================================================
+
+- Istilah: KPM (Kartu Pengiriman Material) (Sistem: KPM / Line Feeding)
+  Kata pencarian/alias: kpm, line feeding, linefeeding, surat jalan workshop, kpp
+  Arti: Formulir pengiriman material antar workshop di Sistem KPM / Line Feeding (dari workshop asal ke workshop tujuan). Satu KPM kertas memiliki 3 QR Code.
+- Istilah: QR 1, QR 2, QR 3 pada Kertas KPM (Sistem: KPM / Line Feeding)
+  Kata pencarian/alias: qr kpm, 3 qr, qr tengah, qr kanan, qr kiri
+  Arti: Kertas KPM punya 3 QR Code: QR 1 (kiri) untuk cetak/cek dokumen, QR 2 (tengah) untuk Security di Pos Checker (Gate Out) saat truk keluar gerbang, dan QR 3 (kanan) untuk Penerima di workshop tujuan saat serah terima barang.
+- Istilah: Pos Checker (Gate Out) (Sistem: KPM / Line Feeding)
+  Kata pencarian/alias: checker, gate out, pos gerbang, security gerbang
+  Arti: Halaman verifikasi tanpa login di Web KPM yang dibuka Security pos gerbang dengan cara memindai QR 2 (tengah) untuk menyetujui atau menolak keberangkatan truk.
+- Istilah: Live Radar Armada (Sistem: KPM / Line Feeding)
+  Kata pencarian/alias: live radar, peta gps, tracking truk, radar armada
+  Arti: Peta langsung di Web KPM Admin yang menampilkan keempat lokasi workshop (Candi Sewu, Tiron, Sukosari, Remul) serta pergerakan GPS truk Driver yang sedang berstatus Jalan.
+- Istilah: Status Terkunci 🔒 di KPM (Sistem: KPM / Line Feeding)
+  Kata pencarian/alias: status terkunci, gembok kpm, ubah status kpm
+  Arti: Pengaman di menu Monitoring KPM agar Admin biasa tidak bisa mengubah status secara manual. Status harus berjalan dari proses nyata Driver → Pos Checker (Gate Out) → Konfirmasi Penerima.
+- Istilah: STTPP (Surat Tanda Terima Penyerahan Produk) (Sistem: STTPP)
+  Kata pencarian/alias: sttpp, sttp, surat terima produk, tanda terima
+  Arti: Dokumen resmi penyerahan produk yang dibuat di Google Sheets STTPP, dilengkapi penomoran otomatis tahunan/bulanan dan cetakan lanskap A4 berisi hingga 15 item beserta foto barang.
+- Istilah: Komat (Kode Material) (Sistem: KPM & STTPP & Opname)
+  Kata pencarian/alias: komat, kode material, kode barang, part number
+  Arti: Kode unik identifikasi material/komponen. Di STTPP, mengetik Komat di kolom N otomatis mengisi Deskripsi Barang (kolom O) dan Satuan (kolom S).
+- Istilah: UoM (Satuan Barang) (Sistem: Semua Sistem)
+  Kata pencarian/alias: uom, satuan, unit of measure, pcs, unit, roll
+  Arti: Unit of Measure alias satuan jumlah barang, misalnya PCS, M (meter), UNIT, SET, PSG (pasang), SHT (lembar), L (liter), ROLL, atau STK (batang).
+- Istilah: No. SJN (Surat Jalan) (Sistem: STTPP)
+  Kata pencarian/alias: sjn, no sjn, surat jalan vendor, log kedatangan
+  Arti: Nomor Surat Jalan dari vendor/ekspedisi pengiriman barang yang dapat disinkronkan dari tab Log Kedatangan dan diedit langsung di layar cetak STTPP.
+- Istilah: Link / QR Kamera HP Pekerja (Sistem: STTPP)
+  Kata pencarian/alias: qr kamera sttpp, upload foto sttpp, kamera pekerja
+  Arti: QR Code khusus dari menu ⚡ Menu STTPP → 📱 Link / QR Kamera HP Pekerja yang membuka halaman upload foto browser HP tanpa login untuk mengisi kolom U (FOTO DOKUMENTASI).
+- Istilah: #REF! / IMPORTRANGE (Sistem: STTPP & KPM (Google Sheets))
+  Kata pencarian/alias: #ref!, importrange, izinkan akses, allow access
+  Arti: Rumus Google Sheets yang menarik daftar material dari file master eksternal. Jika muncul #REF!, klik sel A1 lalu tekan tombol biru Izinkan Akses (Allow Access).
+- Istilah: Stock Opname (Sistem: Stock Opname)
+  Kata pencarian/alias: opname, stok opnam, opnam, hitung stok, main-interface
+  Arti: Sistem penghitungan dan pencatatan mutasi stok barang gudang di Google Sheets OpName (tab Main-Interface & Log-Interface) beserta Web PWA dan Bot WA/Telegram.
+- Istilah: ID 5-Digit (Stock Opname) (Sistem: Stock Opname)
+  Kata pencarian/alias: id 5 digit, id barang, 10001, 00001
+  Arti: Kode identifikasi permanen sepanjang 5 angka (contoh: 00001 atau 10001) pada tiap barang di Stock Opname. Tidak berubah meskipun baris sheet diurutkan ulang atau Kode Material bernilai minus (-).
+- Istilah: Kartu Stok Material A4 (4/A4 T-Card) (Sistem: Stock Opname)
+  Kata pencarian/alias: kartu a4, t-card, kartu rak, cetak kartu, barcode rak
+  Arti: Kartu label barang siap tempel di rak gudang berukuran 4 kartu per lembar A4, dilengkapi barcode Code128 ID 5-Digit dan 15 baris tabel catat tangan.
+- Istilah: WPL (Work Progress Log) (Sistem: WPL)
+  Kata pencarian/alias: wpl, progres kerja, laporan teknisi, work progress
+  Arti: Sistem pelaporan progres harian pekerjaan teknisi lapangan (persentase 0–100%, kendala, dan foto Mulai/Selesai) yang tersimpan di Google Sheets WaBot.
+- Istilah: WI-xxxx (ID Pekerjaan WPL) (Sistem: WPL)
+  Kata pencarian/alias: wi-, id pekerjaan, lanjutkan pekerjaan, !lanjut
+  Arti: Kode nomor pekerjaan terbuka di WPL. Teknisi memakai kode ini lewat perintah !lanjut (di Bot) atau mode Lanjutkan Pekerjaan (di PWA/Sheet) untuk menyambung progres hari sebelumnya.
+- Istilah: PWA (Progressive Web App) (Sistem: Opname & WPL (Web/Mobile))
+  Kata pencarian/alias: pwa, web app, aplikasi web, add to home screen
+  Arti: Aplikasi web modern yang dapat dibuka langsung lewat browser HP atau dipasang ke layar utama HP seperti aplikasi biasa, mendukung kamera scan barcode dan penyimpanan offline.
+- Istilah: Antrean Offline (IndexedDB Outbox) (Sistem: Opname & WPL (PWA))
+  Kata pencarian/alias: outbox, antrean offline, sinkronisasi offline, txnid
+  Arti: Tempat penyimpanan sementara di memori browser HP saat sinyal internet hilang ketika mengirim Stock Opname atau WPL. Saat sinyal kembali, antrean otomatis terkirim tanpa menggandakan data berkat kode unik txnId.
+- Istilah: Bot WA (WAHA) & Bot Telegram (Sistem: Opname & WPL (Bot))
+  Kata pencarian/alias: bot wa, wabot, waha, bot telegram, telegram mini app
+  Arti: Asisten chat di WhatsApp (memakai awalan ! seperti !menu) dan Telegram (memakai awalan / seperti /menu) untuk mencatat Stock Opname, melapor WPL, scan foto barcode, dan mencari !faq.
+- Istilah: Dual-Engine FAQ (!faq / /faq) (Sistem: Opname & WPL (Bot/PWA))
+  Kata pencarian/alias: faq, !faq, /faq, pengadaan, bom pr po
+  Arti: Pencarian terpadu yang mencari jawaban dari dua sumber sekaligus: Panduan SOP Operasional dan status Pengadaan Material (BOM / PR / PO / ETA kedatangan) secara instan.
+- Istilah: Binding Operator & Pending Telegram (Sistem: Opname & WPL (Admin))
+  Kata pencarian/alias: binding, belum diotorisasi, approve telegram, lid
+  Arti: Daftar izin resmi di Panel Admin PWA yang menghubungkan nomor WhatsApp atau akun Telegram staf agar bot mau merespons dan mengetahui peran staf tersebut.
+- Istilah: Batch Departure (Berangkat Gabungan) (Sistem: KPM / Line Feeding)
+  Kata pencarian/alias: batch, gabungan, multi kpm, sekaligus
+  Arti: Fitur di Portal Driver KPM agar 1 truk yang membawa beberapa surat KPM sekaligus cukup sekali foto muatan dan sekali persetujuan Security Pos Checker.
+- Istilah: Mode Satelit (Live Radar Armada) (Sistem: KPM / Line Feeding)
+  Kata pencarian/alias: satelit, peta satelit, layer peta
+  Arti: Tombol Satelit di halaman Live Radar Armada KPM untuk mengganti peta jalan biasa menjadi foto udara bangunan dan atap workshop.
+- Istilah: Foto Mulai & Foto Selesai (Before / After) (Sistem: WPL)
+  Kata pencarian/alias: foto mulai, foto selesai, before after, sha-256 drive
+  Arti: Dua slot foto bukti di laporan progres WPL: kondisi sebelum pengerjaan (Mulai) dan kondisi sesudah pengerjaan (Selesai) yang disimpan otomatis ke Google Drive.
+- Istilah: Status Perday (Open / Closed) (Sistem: WPL)
+  Kata pencarian/alias: open, closed, inprogress, ditunda, job status
+  Arti: Penanda di laporan WPL apakah pekerjaan pada hari tersebut masih berlanjut (Open / InProgress) sehingga bisa disambung pakai !lanjut, atau sudah tuntas (Closed / Selesai).
+- Istilah: Segel Integritas (About.gs) (Sistem: Google Sheets (Semua Sistem))
+  Kata pencarian/alias: segel integritas, about.gs, sistem terkunci
+  Arti: Pengaman otomatis di Google Apps Script pada KPM, STTPP, dan WPL agar nama pembuat/instansi resmi tidak dimodifikasi sembarangan. Jika diubah ilegal, menu spreadsheet otomatis terkunci.
+
+====================================================================
+BAGIAN 5: TANYA JAWAB ATOMIK (UNTUK ASISTEN AI / BOT FAQ)
+====================================================================
+
+### [QA-01 | Umum / Semua Sistem | Memilih Sistem]
+Tanya: Apa bedanya KPM, STTPP, Stock Opname, dan WPL?
+Variasi kata/typo pengguna: beda kpm sttpp opname wpl, kapan pakai sistem apa, fungsi masing masing sistem
+Jawab singkat: Ada 4 sistem dengan tugas berbeda: (1) KPM / Line Feeding untuk mengirim barang antar workshop dan melacak truk di peta GPS. (2) STTPP untuk membuat dokumen cetak resmi Surat Tanda Terima Penyerahan Produk lengkap dengan foto barang. (3) Stock Opname untuk menghitung jumlah stok fisik barang di rak gudang. (4) WPL untuk mencatat persentase progres pekerjaan teknisi lapangan (0–100%).
+Langkah detail:
+  1. Kirim barang antar workshop dengan truk dan verifikasi gerbang -> pakai KPM / Line Feeding.
+  2. Buat surat tanda terima penyerahan produk resmi A4 -> pakai STTPP.
+  3. Hitung stok barang gudang masuk/keluar/opname -> pakai Stock Opname.
+  4. Lapor progres pekerjaan teknisi di gedung/bengkel -> pakai WPL.
+Tombol/perintah terkait: Buat KPM Baru, ⚡ Menu STTPP, Stock Opname, WPL Progress
+
+### [QA-02 | Umum / Semua Sistem | Akses Aplikasi]
+Tanya: Apakah pekerja lapangan harus menginstal aplikasi APK Android dari Play Store?
+Variasi kata/typo pengguna: install apk, aplikasi hp, download aplikasi, perlu install app
+Jawab singkat: Tidak wajib menginstal APK untuk semua sistem. Untuk KPM, STTPP, Stock Opname, dan WPL, pekerja cukup membuka browser HP (Chrome/Safari) atau memakai chat WhatsApp/Telegram. Pada KPM, Driver juga punya aplikasi Android opsional tetapi semua fitur utamanya sudah tersedia di Web Portal Driver.
+Langkah detail:
+  1. KPM Security & Penerima: cukup scan QR Code dengan kamera HP (tanpa login, tanpa instal).
+  2. KPM Driver: cukup buka Portal Driver di browser HP.
+  3. STTPP Pekerja Foto: cukup scan QR dari ⚡ Menu STTPP di browser HP.
+  4. Opname & WPL: cukup chat Bot WA/Telegram atau buka PWA di browser (opsional pilih Tambah ke Layar Utama).
+Tombol/perintah terkait: Portal Driver, 📱 Link / QR Kamera HP Pekerja, Stock Opname, WPL Progress
+
+### [QA-03 | Umum / Semua Sistem | Keamanan & Login]
+Tanya: Bagaimana cara mendapatkan Username, PIN, atau Password untuk login?
+Variasi kata/typo pengguna: lupa password, lupa pin, cara daftar akun, minta akun baru
+Jawab singkat: Semua Username, PIN/Password, dan Kartu QR Login diatur dan dibuatkan langsung oleh Admin atau Super Admin di masing-masing sistem. Tidak ada pendaftaran mandiri tanpa persetujuan Admin.
+Langkah detail:
+  1. Untuk KPM: minta Admin mengecek atau menambahkan akun Anda di Google Sheets KPM tab Users (atau lewat menu Kelola Pengguna di web).
+  2. Untuk Opname & WPL PWA: minta Admin membuatkan akun di Panel Admin (/admin).
+  3. Untuk Bot WhatsApp & Telegram: hubungi Admin untuk menyetujui nomor WA atau ID Telegram Anda (di Telegram, kirim /start dulu lalu tunggu persetujuan Admin).
+Tombol/perintah terkait: Kelola Pengguna, Panel Admin
+
+### [QA-04 | KPM / Line Feeding | Alur Kerja KPM]
+Tanya: Bagaimana urutan status pengiriman di sistem KPM dari awal sampai selesai?
+Variasi kata/typo pengguna: status kpm, tahapan kpm, baru dibuat belum berangkat jalan tiba selesai, linefeeding
+Jawab singkat: KPM memiliki 5 urutan status resmi: (1) Baru Dibuat (saat Admin membuat KPM) → (2) Belum Berangkat / Menunggu Verifikasi Gerbang (Driver siap berangkat & foto muatan) → (3) Jalan (setelah Security Pos Checker menyetujui keberangkatan) → (4) Tiba (setelah Penerima workshop tujuan mengonfirmasi penerimaan + foto) → (5) Selesai (diarsipkan oleh Admin).
+Langkah detail:
+  1. Admin membuat KPM baru → status Baru Dibuat.
+  2. Driver memilih tugas dan mengajukan berangkat dengan foto muatan → Menunggu Pos Checker.
+  3. Security Pos Checker scan QR 2 (tengah) dan menyetujui → status Jalan (GPS aktif).
+  4. Penerima workshop scan QR HP Driver atau QR 3 (kanan) dan mengirim foto terima → status Tiba.
+  5. Admin klik tombol arsip Selesai di Monitoring KPM → status Selesai.
+Tombol/perintah terkait: Buat KPM Baru, Portal Driver, Pos Checker (Gate Out), Konfirmasi Penerima, Monitoring KPM
+
+### [QA-05 | KPM / Line Feeding | Admin KPM]
+Tanya: Bagaimana cara Admin membuat KPM baru di Web Portal?
+Variasi kata/typo pengguna: buat kpm, cara bikin kpm, tambah kpm baru, terbitkan surat penugasan
+Jawab singkat: Masuk sebagai Admin ke Web Portal KPM, pilih menu Buat KPM Baru di sidebar kiri, isi Rute & Penugasan Lapangan (lokasi asal, tujuan, PIC, dan nama proyek), isi baris material (maksimal 15 item per lembar KPM), lalu klik tombol Terbitkan Surat Penugasan KPM.
+Langkah detail:
+  1. Buka Web Portal KPM dan masuk dengan akun Admin dari Admin/IT.
+  2. Klik Buat KPM Baru di sidebar kiri.
+  3. Pilih Lokasi Berangkat (Asal), Lokasi Tiba (Tujuan), PIC Penanggung Jawab, dan isi Nama Proyek.
+  4. Isi deskripsi material, jumlah, dan satuan pada Daftar Material Muatan (klik + Tambah Baris jika lebih dari 1 item, maksimal 15 baris).
+  5. Klik Terbitkan Surat Penugasan KPM.
+Tombol/perintah terkait: Buat KPM Baru, Rute & Penugasan Lapangan, + Tambah Baris, Terbitkan Surat Penugasan KPM
+
+### [QA-06 | KPM / Line Feeding | Cetak & QR KPM]
+Tanya: Apa fungsi 3 QR Code yang tercetak di kertas KPM?
+Variasi kata/typo pengguna: 3 qr code kpm, qr kiri tengah kanan, scan qr kpm mana
+Jawab singkat: Pada kertas KPM fisik tercetak 3 QR Code: QR Kiri untuk verifikasi dokumen/Admin, QR Tengah (QR 2) dipindai oleh Security di Pos Checker (Gate Out) saat truk keluar gerbang, dan QR Kanan (QR 3) dipindai oleh Penerima di workshop tujuan saat barang datang.
+Langkah detail:
+  1. Saat truk mau keluar gerbang: Security scan QR Tengah.
+  2. Saat truk sampai di workshop tujuan: Penerima scan QR di HP Driver atau QR Kanan pada kertas KPM.
+Tombol/perintah terkait: ⚡ Menu KPM, 🖨️ Cetak Dokumen KPM, Pos Checker (Gate Out), Konfirmasi Penerima
+
+### [QA-07 | KPM / Line Feeding | Admin KPM]
+Tanya: Kenapa Admin tidak bisa mengganti status KPM menjadi Jalan atau Tiba di Monitoring KPM?
+Variasi kata/typo pengguna: status kpm terkunci, gembok monitoring kpm, tidak bisa ubah status kpm
+Jawab singkat: Kolom status di Monitoring KPM sengaja dikunci (ikon gembok 🔒) bagi Admin biasa agar status Jalan hanya berubah setelah verifikasi Security Pos Checker, dan status Tiba hanya berubah setelah konfirmasi Penerima di tujuan. Admin biasa hanya bisa menekan tombol arsip Selesai setelah barang Tiba.
+Langkah detail:
+  1. Cek status saat ini di Monitoring KPM.
+  2. Jika masih menunggu gerbang, minta Security scan QR Tengah dan menyetujui keberangkatan.
+  3. Jika sudah di lokasi tujuan, minta Penerima scan QR HP Driver atau QR Kanan.
+  4. Setelah status menjadi Tiba, klik tombol Selesai untuk menutup KPM.
+Tombol/perintah terkait: Monitoring KPM, Selesai
+
+### [QA-08 | KPM / Line Feeding | Driver KPM]
+Tanya: Bagaimana cara Driver membawa beberapa surat KPM sekaligus dalam satu kali jalan?
+Variasi kata/typo pengguna: batch kpm, multi kpm driver, kirim beberapa kpm sekaligus
+Jawab singkat: Di Portal Driver, Driver dapat mencentang lebih dari satu surat KPM yang siap berangkat (mode batch/gabungan), mengambil foto muatan sekali, lalu mengajukan keberangkatan bersama sehingga Security Pos Checker cukup sekali klik untuk menyetujui seluruh KPM dalam truk tersebut.
+Langkah detail:
+  1. Buka Portal Driver di HP.
+  2. Centang beberapa KPM yang berstatus Belum Berangkat / siap kirim.
+  3. Ambil foto muatan dan ajukan keberangkatan.
+  4. Security Pos Checker akan melihat daftar seluruh KPM dalam batch tersebut dan menyetujuinya sekaligus.
+Tombol/perintah terkait: Portal Driver, Pos Checker (Gate Out)
+
+### [QA-09 | KPM / Line Feeding | Peta & GPS KPM]
+Tanya: Apa saja 4 workshop yang dipantau di Live Radar Armada KPM?
+Variasi kata/typo pengguna: workshop kpm, lokasi kpm, candi sewu tiron sukosari remul
+Jawab singkat: Live Radar Armada KPM memantau 4 titik workshop resmi PT Rekaindo Global Jasa beserta armada di jalannya: Candi Sewu, Tiron, Sukosari, dan Remul (Rejomulyo).
+Langkah detail:
+  1. Buka menu Live Radar Armada di sidebar Admin.
+  2. Lihat pin posisi keempat workshop serta ikon truk bergerak untuk KPM berstatus Jalan.
+  3. Gunakan tombol pengubah lapisan peta jika ingin beralih ke tampilan satelit.
+Tombol/perintah terkait: Live Radar Armada
+
+### [QA-10 | KPM / Line Feeding | Driver & Admin KPM]
+Tanya: Bagaimana cara mencetak Kartu QR Login untuk Driver atau Staf KPM?
+Variasi kata/typo pengguna: kartu qr login kpm, cetak id card kpm, login scan qr
+Jawab singkat: Admin atau Super Admin dapat mencetak Kartu QR Login dari Google Sheets lewat menu ⚡ Menu KPM → 📇 Cetak Kartu QR Pengguna (ID Card), atau dari menu Kelola Pengguna di Web Portal KPM.
+Langkah detail:
+  1. Pastikan staf sudah terdaftar dan berstatus Aktif di sheet Users.
+  2. Buka Google Sheets KPM dan klik ⚡ Menu KPM → 📇 Cetak Kartu QR Pengguna (ID Card), atau buka Kelola Pengguna di Web Portal.
+  3. Cetak kartu lalu serahkan ke masing-masing Driver/staf untuk scan login cepat dengan kamera HP.
+Tombol/perintah terkait: ⚡ Menu KPM, 📇 Cetak Kartu QR Pengguna (ID Card), Kelola Pengguna
+
+### [QA-11 | STTPP | Penomoran & Input STTPP]
+Tanya: Bagaimana cara membuat dokumen STTPP baru di Google Sheets STTPP?
+Variasi kata/typo pengguna: buat sttpp baru, input sttpp, cara isi sttp, nomer sttpp otomatis
+Jawab singkat: Ada dua cara membuat STTPP baru: (1) Ketik angka 1 di kolom M (ITEM) pada baris kosong mulai baris 4 di sheet STTPP — sistem langsung mengisi Tanggal serta menaikkan No Urut Tahun dan No Urut Bulan otomatis; atau (2) Klik menu ⚡ Menu STTPP → 📝 Buat / Input STTPP Baru (Form Dialog) untuk mengisi lewat formulir.
+Langkah detail:
+  1. Klik ⬇️ Baris Terakhir → ➕ Loncat ke Baris Baru Kosong (Siap Ketik) agar berada di baris paling bawah.
+  2. Ketik angka 1 di kolom M (ITEM) atau buka ⚡ Menu STTPP → 📝 Buat / Input STTPP Baru (Form Dialog).
+  3. Masukkan Kode Material di kolom N agar Deskripsi Barang (kolom O) dan Satuan (kolom S) terisi otomatis.
+  4. Isi Proyek (kolom J), PIC (kolom L), dan jumlah Qty.
+Tombol/perintah terkait: ⚡ Menu STTPP, 📝 Buat / Input STTPP Baru (Form Dialog), ⬇️ Baris Terakhir
+
+### [QA-12 | STTPP | Penomoran & Input STTPP]
+Tanya: Bagaimana aturan penomoran STTPP dan apakah nomor bulanan reset otomatis?
+Variasi kata/typo pengguna: format nomor sttpp, reset nomor bulan sttpp, no urut tahun bulan sttpp
+Jawab singkat: Format cetakan resmi STTPP contohnya 598.04/REKA/STTP/PPO/XI/YYYY. No Urut Tahun terus naik sepanjang tahun, sedangkan No Urut Bulan otomatis kembali (reset) ke 01 setiap berganti bulan kalender baru saat mengisi ITEM = 1.
+Langkah detail:
+  1. Tidak perlu menghitung ulang nomor secara manual.
+  2. Saat berganti bulan dan mengetik ITEM = 1 pada baris baru, No Urut Tahun naik +1 dan No Urut Bulan mulai lagi dari 01.
+Tombol/perintah terkait: ⚡ Menu STTPP, ⚙️ Pengaturan Format Nomor STTPP
+
+### [QA-13 | STTPP | Foto Dokumentasi STTPP]
+Tanya: Bagaimana cara pekerja lapangan upload foto barang ke STTPP lewat HP?
+Variasi kata/typo pengguna: upload foto sttpp, kamera hp sttpp, qr foto sttpp, kolom u sttpp
+Jawab singkat: Staf kantor membuka ⚡ Menu STTPP → 📱 Link / QR Kamera HP Pekerja, lalu pekerja memindai QR Code tersebut dengan kamera HP biasa (tanpa instal aplikasi). Di halaman Kamera Dokumentasi STTPP, pilih nomor urut STTPP, ambil foto barang, dan upload — link foto otomatis masuk ke Google Drive dan kolom U (FOTO DOKUMENTASI).
+Langkah detail:
+  1. Buka Google Sheets STTPP dan klik ⚡ Menu STTPP → 📱 Link / QR Kamera HP Pekerja.
+  2. Pekerja memindai QR Code menggunakan kamera HP.
+  3. Pilih atau ketik nomor STTPP yang difoto, ambil foto, dan tekan upload.
+  4. Periksa kolom U pada baris STTPP di spreadsheet: link Drive akan terisi otomatis.
+Tombol/perintah terkait: ⚡ Menu STTPP, 📱 Link / QR Kamera HP Pekerja, 📸 Kamera Dokumentasi STTPP
+
+### [QA-14 | STTPP | Cetak & Foto PC STTPP]
+Tanya: Bagaimana cara menempel foto langsung dari komputer saat mencetak STTPP?
+Variasi kata/typo pengguna: paste foto sttpp, ctrl v foto sttpp, cetak sttpp a4, simpan foto ke drive
+Jawab singkat: Saat membuka layar pratinjau cetak lewat ⚡ Menu STTPP → 🖨️ Cetak Dokumen STTPP, staf di komputer bisa langsung menekan Ctrl+V (paste gambar) atau drag-and-drop foto ke layar cetak, lalu klik 💾 Simpan Foto Baru ke Drive sebelum mencetak.
+Langkah detail:
+  1. Klik baris nomor STTPP di spreadsheet lalu pilih ⚡ Menu STTPP → 🖨️ Cetak Dokumen STTPP.
+  2. Edit No. SJN atau No. Kontrak bila perlu langsung di layar preview.
+  3. Jika ingin menambah foto dari komputer: salin gambar lalu tekan Ctrl+V pada layar preview dan klik 💾 Simpan Foto Baru ke Drive.
+  4. Klik cetak (ukuran A4 Landscape, otomatis mengisi hingga 15 baris per halaman).
+Tombol/perintah terkait: 🖨️ Cetak Dokumen STTPP, 💾 Simpan Foto Baru ke Drive
+
+### [QA-15 | STTPP | Masalah STTPP]
+Tanya: Kenapa muncul tulisan #REF! pada sheet DataBase atau Log Kedatangan di STTPP?
+Variasi kata/typo pengguna: #ref! sttpp, importrange ref, izinkan akses database
+Jawab singkat: Tulisan #REF! ("You need to connect these sheets") muncul karena rumus IMPORTRANGE di sel A1 belum diizinkan terhubung ke spreadsheet master. Klik sel A1 pada tab tersebut lalu klik tombol biru Izinkan Akses (Allow Access).
+Langkah detail:
+  1. Buka tab DataBase atau Log Kedatangan yang berisi tulisan #REF!.
+  2. Klik sekali sel A1.
+  3. Klik tombol biru Izinkan Akses / Allow Access yang muncul.
+  4. Jika formula A1 terhapus, jalankan ulang lewat ⚡ Menu STTPP → 📊 Master Data & Konfigurasi.
+Tombol/perintah terkait: 🔄 Setup / Sinkronisasi IMPORTRANGE DataBase Material, 📥 Setup / Sinkronisasi IMPORTRANGE Log Kedatangan
+
+### [QA-16 | Stock Opname | Identitas & Sheet Opname]
+Tanya: Apa fungsi ID 5-digit pada Stock Opname dan bagaimana formatnya?
+Variasi kata/typo pengguna: id 5 digit opname, kolom id opname, kenapa pakai id bukan komat
+Jawab singkat: ID 5-digit (contoh 10001 atau 00042) adalah kunci pengenal unik untuk setiap barang di Stock Opname karena banyak material belum punya Kode Material (isi masih "-"). ID 5-digit tidak pernah berubah walau baris di Google Sheets diurutkan ulang dan dipakai sebagai kode pada barcode Kartu Stok A4.
+Langkah detail:
+  1. Saat mencari barang atau scan barcode, gunakan ID 5-digit agar tepat sasaran.
+  2. Jika ada baris manual baru yang ID-nya kosong, Admin dapat klik ⚡ Opname → 📋 Data Item → 🔢 Isi Id yang Kosong.
+Tombol/perintah terkait: ⚡ Opname, 🔢 Isi Id yang Kosong
+
+### [QA-17 | Stock Opname | Mutasi Stok (Bot & PWA)]
+Tanya: Bagaimana format angka untuk tambah stok, kurangi stok, atau hitung fisik opname?
+Variasi kata/typo pengguna: format opname, +5 -2, hitung fisik stok, pergerakan stok
+Jawab singkat: Di Stock Opname (Bot maupun Sheet/PWA): awali tanda plus (+5) untuk barang masuk / tambah stok, awali tanda minus (-2) untuk barang keluar / kurangi stok, atau ketik angka polos (10) untuk langsung menyetel jumlah hasil hitung fisik terbaru. Kata "rusak" atau "normal" dipakai untuk menandai status kondisi barang.
+Langkah detail:
+  1. Barang masuk 5 pcs → masukkan +5.
+  2. Barang keluar 2 pcs → masukkan -2.
+  3. Hasil hitung ulang rak ternyata ada 10 pcs → masukkan 10.
+  4. Lewat jalur cepat bot WhatsApp: ketik !opname 10001 +5 (atau /opname 10001 +5 di Telegram).
+Tombol/perintah terkait: !opname, ➕ Stok Masuk, ➖ Stok Keluar, ✏️ Set Qty (Koreksi)
+
+### [QA-18 | Stock Opname | Kartu Stok A4]
+Tanya: Bagaimana cara mencetak Kartu Stok Material 4 per lembar A4 di Stock Opname?
+Variasi kata/typo pengguna: cetak kartu opname, kartu material a4, t-card opname, barcode rak opname
+Jawab singkat: Ada dua cara mencetak Kartu Stok 4/A4: (1) Di Aplikasi Web PWA buka menu Stock Opname lalu klik tombol Cetak Kartu A4, pilih rentang nomor item (misal 1-4, 7), lalu cetak A4 Portrait; atau (2) Di Google Sheets OpName klik ⚡ Opname → 📋 Data Item → 🏷️ Cetak Kartu Material (4/A4).
+Langkah detail:
+  1. Buka Cetak Kartu A4 di PWA (atau 🏷️ Cetak Kartu Material (4/A4) di Google Sheets).
+  2. Pilih sumber barcode ID 5-Digit (disarankan) dan ketik rentang nomor item atau pilih item.
+  3. Klik cetak ke kertas A4 Portrait (4 kartu per halaman) lalu tempelkan ke rak gudang.
+Tombol/perintah terkait: Cetak Kartu A4, 🏷️ Cetak Kartu Material (4/A4)
+
+### [QA-19 | Stock Opname | Scan Barcode]
+Tanya: Bagaimana cara memindai barcode Kartu Stok memakai HP?
+Variasi kata/typo pengguna: scan barcode opname, foto barcode bot, kamera barcode pwa
+Jawab singkat: Ada dua cara scan barcode: (1) Di Aplikasi Web PWA menu Stock Opname, klik ikon Scan Barcode dan arahkan kamera HP ke kartu rak; atau (2) Di Bot WhatsApp/Telegram, cukup foto kartu barcode dan kirim langsung ke chat bot tanpa perlu mengetik perintah apa pun.
+Langkah detail:
+  1. Pastikan pencahayaan cukup dan kamera tidak memantulkan silau plastik kartu.
+  2. Setelah terbaca, masukkan jumlah perubahan stok (+N, -N, atau angka fisik) lalu simpan.
+Tombol/perintah terkait: Stock Opname
+
+### [QA-20 | Stock Opname | Offline PWA]
+Tanya: Apa yang terjadi jika gudang tidak ada sinyal saat petugas menyimpan Stock Opname di PWA?
+Variasi kata/typo pengguna: sinyal hilang opname, outbox pwa, antrean offline, stok ganda
+Jawab singkat: Jika sinyal hilang, Aplikasi Web PWA menyimpan transaksi dengan aman ke menu Antrean Offline (IndexedDB Outbox). Begitu HP terhubung internet kembali, data otomatis dikirim ke Google Sheets dengan ID unik txnId sehingga stok tidak pernah tercatat ganda.
+Langkah detail:
+  1. Tetap lanjutkan pekerjaan mencatat stok di PWA seperti biasa.
+  2. Saat kembali ke area bersinyal, buka menu Antrean Offline (Outbox) dan tekan Kirim Sekarang bila belum terkirim otomatis.
+Tombol/perintah terkait: Antrean Offline (IndexedDB Outbox), Kirim Sekarang
+
+### [QA-21 | WPL (Work Progress Log) | Lapor Progres WPL]
+Tanya: Bagaimana cara teknisi melaporkan progres pekerjaan baru lewat Bot WhatsApp atau Telegram?
+Variasi kata/typo pengguna: cara lapor wpl, !lapor, /lapor, lapor progres baru bot
+Jawab singkat: Untuk pekerjaan baru, teknisi mengetik !lapor di WhatsApp (atau /lapor di Telegram). Bot akan memandu langkah demi langkah: pilih Gedung → Sub Pekerjaan → Titik Lokasi → isi persentase atau volume selesai → Status (Open/Closed) → Kendala → kirim Foto Mulai & Selesai (ketik "-" jika lewat).
+Langkah detail:
+  1. Buka chat Bot WhatsApp atau Telegram yang sudah disetujui Admin.
+  2. Kirim !lapor (WhatsApp) atau /lapor (Telegram).
+  3. Balas dengan angka pilihan Gedung, Sub Pekerjaan, dan Titik Lokasi.
+  4. Masukkan progres (0–100 atau volume selesai), status, keterangan kendala, serta foto bukti.
+Tombol/perintah terkait: !lapor, /lapor
+
+### [QA-22 | WPL (Work Progress Log) | Lapor Progres WPL]
+Tanya: Apa bedanya !lapor dan !lanjut di Bot WPL?
+Variasi kata/typo pengguna: beda lapor dan lanjut, !lanjut, /lanjut, wi-
+Jawab singkat: Pakai !lapor untuk memulai pekerjaan baru dari nol (membuat kode pekerjaan WI-xxxx baru). Pakai !lanjut jika ingin melanjutkan update progres dari pekerjaan yang sebelumnya masih berstatus Open agar riwayat progres pekerjaannya menyambung di nomor WI-xxxx yang sama.
+Langkah detail:
+  1. Pekerjaan baru hari ini → ketik !lapor (/lapor di Telegram).
+  2. Menyambung pekerjaan kemarin yang belum 100% → ketik !lanjut (/lanjut di Telegram) lalu pilih nomor WI-xxxx.
+Tombol/perintah terkait: !lapor, !lanjut, 🆕 Pekerjaan Baru, 🔄 Lanjutkan Pekerjaan
+
+### [QA-23 | WPL (Work Progress Log) | Rekap & Pengisian WPL]
+Tanya: Bagaimana cara melihat rekap progres pekerjaan semua gedung?
+Variasi kata/typo pengguna: rekap wpl, !rekap, /rekap, lihat progres gedung
+Jawab singkat: Di Bot WA/Telegram ketik !rekap (atau !rekap GSG untuk gedung tertentu). Di Web PWA buka menu Rekap Gedung. Di Google Sheets WaBot klik ⚡ WPL → 📊 Rekap & Riwayat.
+Langkah detail:
+  1. Via Bot: kirim !rekap atau /rekap.
+  2. Via PWA: buka menu WPL Progress atau Rekap Gedung.
+  3. Via Spreadsheet: klik ⚡ WPL → 📊 Rekap & Riwayat.
+Tombol/perintah terkait: !rekap, /rekap, WPL Progress, 📊 Rekap & Riwayat
+
+### [QA-24 | Bot WA & Telegram + FAQ | Perintah Bot]
+Tanya: Apa perbedaan perintah Bot WhatsApp dan Bot Telegram?
+Variasi kata/typo pengguna: tanda seru vs garis miring, ! vs /, perintah bot wa telegram
+Jawab singkat: Fungsi kedua bot sama persis. Bot WhatsApp memakai awalan tanda seru (!) seperti !menu, !opname, !lapor, !faq, !batal. Bot Telegram mendukung awalan garis miring (/) seperti /menu, /opname, /lapor, /faq, /batal sekaligus menyediakan tombol menu interaktif.
+Langkah detail:
+  1. Di WhatsApp ketik: !menu untuk membuka daftar perintah.
+  2. Di Telegram ketik: /menu atau tekan tombol di layar chat.
+Tombol/perintah terkait: !menu, /menu, !help, /help
+
+### [QA-25 | Bot WA & Telegram + FAQ | Perintah Darurat Bot]
+Tanya: Bagaimana cara keluar jika salah tekan atau terjebak di tengah langkah formulir Bot?
+Variasi kata/typo pengguna: batal bot, keluar wizard bot, !batal, salah input bot
+Jawab singkat: Ketik !batal (di WhatsApp) atau /batal (di Telegram) atau langsung ketik !menu / /menu kapan saja. Sistem langsung membersihkan langkah yang menggantung tanpa memengaruhi data yang belum dikirim.
+Langkah detail:
+  1. Kirim !batal atau !menu di chat bot.
+  2. Bot akan menjawab sesi dibatalkan dan siap menerima perintah baru.
+Tombol/perintah terkait: !batal, /batal, !menu, /menu
+
+### [QA-26 | Bot WA & Telegram + FAQ | Dual-Engine FAQ]
+Tanya: Bagaimana cara mencari jadwal kedatangan material (BOM/PR/PO) lewat Bot atau PWA?
+Variasi kata/typo pengguna: cari pengadaan, status po, eta barang, !faq, /faq, faq.xlsx
+Jawab singkat: Ketik !faq <nama material atau kode> di WhatsApp (atau /faq <kata kunci> di Telegram), misalnya !faq kabel NYY atau !faq MCB. Di Web PWA buka menu FAQ. Hasil akan menampilkan panduan SOP sekaligus status PR, nomor PO, status kedatangan, dan ETA material.
+Langkah detail:
+  1. Di Bot WA/Telegram ketik: !faq <kata kunci material>.
+  2. Anda tetap bisa mengetik !faq di tengah pengisian !lapor atau !opname tanpa kehilangan progres.
+  3. Di PWA buka menu FAQ untuk filter per Bangunan / Status PO atau klik Ekspor CSV.
+Tombol/perintah terkait: !faq, /faq, FAQ, Ekspor CSV
+
+### [QA-27 | Bot WA & Telegram + FAQ | Admin Bot Pairing]
+Tanya: Bagaimana cara Admin menghubungkan WhatsApp Bot jika sesi terputus?
+Variasi kata/typo pengguna: qr pairing wa, bot wa mati, pairing code, waha working
+Jawab singkat: Admin login ke Web PWA lalu buka Panel Admin (/admin). Pada panel WhatsApp Bot (WAHA), klik Tampilkan QR Pairing dan scan dari HP bot (WhatsApp → Perangkat Tertaut), atau masukkan nomor WA bot dan klik Minta Pairing Code untuk memakai kode 8 digit. Pastikan status kembali menjadi WORKING.
+Langkah detail:
+  1. Buka Panel Admin (/admin) di Web PWA.
+  2. Klik Refresh untuk melihat status WAHA.
+  3. Klik Tampilkan QR Pairing atau Minta Pairing Code.
+  4. Tautkan dari WhatsApp HP khusus bot sampai status menjadi WORKING.
+Tombol/perintah terkait: Panel Admin, Tampilkan QR Pairing, Minta Pairing Code, Refresh
+
+### [QA-28 | Bot WA & Telegram + FAQ | Admin Telegram]
+Tanya: Bagaimana cara menyetujui teknisi baru yang mau memakai Bot Telegram?
+Variasi kata/typo pengguna: approve telegram, user telegram baru, persetujuan telegram, bot telegram belum otorisasi
+Jawab singkat: Minta teknisi mengirim /start sekali ke Bot Telegram. Akunnya langsung muncul di antrean Persetujuan User Telegram pada menu Panel Admin (/admin) di Web PWA (atau lewat perintah /admin di Telegram Admin). Isi Nama Operator, Role, centang izin Opname/WPL, lalu klik Setujui.
+Langkah detail:
+  1. Teknisi mengirim /start ke Bot Telegram.
+  2. Admin membuka Panel Admin (/admin) di PWA.
+  3. Cari nama teknisi di daftar pending, isi Nama Operator, pilih Role, centang izin WPL/Opname, lalu klik Setujui.
+Tombol/perintah terkait: Panel Admin, Setujui, /admin
+
+### [QA-29 | Stock Opname & WPL | Cek Kesehatan Sistem]
+Tanya: Bagaimana cara cepat memeriksa apakah Bot masih terhubung normal ke Google Sheets Opname dan WPL?
+Variasi kata/typo pengguna: cek koneksi bot, !status, /status, bot error
+Jawab singkat: Ketik !status di WhatsApp atau /status di Telegram. Bot akan membalas status akun Anda, izin modul (Opname/WPL), serta status koneksi ke Google Sheets Opname dan Google Sheets WPL (Terhubung atau Gangguan).
+Langkah detail:
+  1. Kirim !status (WA) atau /status (Telegram).
+  2. Pastikan GAS Opname dan GAS WPL keduanya tertulis Terhubung.
+  3. Jika tertulis Gangguan, laporkan hasil pesan !status kepada Admin / IT.
+Tombol/perintah terkait: !status, /status
+
+### [QA-30 | Google Sheets (Semua Sistem) | Integritas & Menu Sheet]
+Tanya: Apa yang harus dilakukan jika menu kustom (⚡ Menu KPM / ⚡ Menu STTPP / ⚡ Opname / ⚡ WPL) tidak muncul saat membuka Google Sheets?
+Variasi kata/typo pengguna: menu gas tidak muncul, about.gs terkunci, segel integritas, onopen
+Jawab singkat: Menu kustom Google Sheets butuh 3–5 detik setelah halaman dimuat untuk muncul di sebelah menu Bantuan. Jika tetap tidak muncul setelah muat ulang (refresh) browser, jangan ubah file About.gs atau kode skrip karena pengaman segel integritas akan mengunci seluruh menu otomatis; hubungi Admin pemilik file.
+Langkah detail:
+  1. Tunggu 5 detik setelah spreadsheet terbuka atau muat ulang tab browser (F5).
+  2. Pastikan Anda membuka spreadsheet dengan akun Google yang diberi izin edit.
+  3. Jika muncul menu bertuliskan Terkunci atau menu tidak tampil sama sekali, hubungi Admin / pembuat sistem.
+Tombol/perintah terkait: ⚡ Menu KPM, ⚡ Menu STTPP, ⚡ Opname, ⚡ WPL
+
+### [QA-31 | KPM / Line Feeding | Cetak & Kertas KPM]
+Tanya: Berapa maksimal baris material dalam satu formulir KPM dan bagaimana jika barang lebih banyak?
+Variasi kata/typo pengguna: maksimal item kpm, batas baris kpm, lebih dari 15 barang kpm
+Jawab singkat: Satu formulir KPM di menu Buat KPM Baru dibatasi maksimal 15 baris material agar hasil cetaknya pas dan rapi dalam 1 lembar dokumen fisik beserta tanda tangan dan 3 QR Code. Jika material melebihi 15 jenis, buatlah dokumen KPM kedua dan gunakan mode berangkat gabungan (batch) di Portal Driver.
+Langkah detail:
+  1. Isi maksimal 15 baris material pada dokumen KPM pertama lalu klik Terbitkan Surat Penugasan KPM.
+  2. Buat dokumen KPM kedua untuk sisa barang.
+  3. Driver mencentang kedua nomor KPM tersebut sekaligus di Portal Driver.
+Tombol/perintah terkait: Buat KPM Baru, + Tambah Baris, Terbitkan Surat Penugasan KPM
+
+### [QA-32 | KPM / Line Feeding | Admin KPM]
+Tanya: Apakah Admin bisa mengedit daftar barang KPM yang sudah dibuat?
+Variasi kata/typo pengguna: edit barang kpm, ubah material kpm, salah input item kpm
+Jawab singkat: Ya, daftar material pada KPM terbaru masih dapat diedit lewat tombol edit material di menu Monitoring KPM selama barang belum disetujui berangkat (sebelum status menjadi Jalan). Setelah status Jalan, Tiba, atau Selesai, item dikunci demi integritas catatan.
+Langkah detail:
+  1. Buka menu Monitoring KPM.
+  2. Cari KPM yang masih berstatus Baru Dibuat atau Belum Berangkat.
+  3. Klik ikon edit material pada kartu KPM tersebut lalu simpan perubahannya.
+Tombol/perintah terkait: Monitoring KPM
+
+### [QA-33 | KPM / Line Feeding | Cetak KPM Kosong]
+Tanya: Bagaimana cara mencetak formulir KPM kosong untuk diisi tulis tangan saat darurat?
+Variasi kata/typo pengguna: kpm kosong, blank sheet kpm, cetak kpm manual
+Jawab singkat: Buka Google Sheets KPM lalu klik menu ⚡ Menu KPM → 📄 Cetak Lembar KPM Kosong (Blank Sheet). Sistem menyiapkan template kertas KPM kosong siap cetak.
+Langkah detail:
+  1. Buka Google Sheets KPM di browser PC.
+  2. Klik menu ⚡ Menu KPM → 📄 Cetak Lembar KPM Kosong (Blank Sheet).
+  3. Cetak hasilnya sebagai cadangan formulir lapangan.
+Tombol/perintah terkait: ⚡ Menu KPM, 📄 Cetak Lembar KPM Kosong (Blank Sheet)
+
+### [QA-34 | KPM / Line Feeding | Peran & Hak Akses KPM]
+Tanya: Apa beda hak akses Super Admin, Admin Logistik, dan Driver di sistem KPM?
+Variasi kata/typo pengguna: peran kpm, bedanya super admin dan admin kpm, role kpm
+Jawab singkat: Di sistem KPM: (1) Driver hanya melihat Portal Driver untuk tugas jalan, navigasi, foto muatan, dan QR tiba. (2) Admin Logistik dapat membuat KPM, memantau Monitoring KPM, melihat Live Radar Armada, dan mengarsipkan status Tiba → Selesai (tanpa bisa memaksa status). (3) Super Admin punya seluruh akses Admin ditambah menu Kelola Pengguna dan koreksi status darurat.
+Langkah detail:
+  1. Driver login → otomatis masuk ke Portal Driver.
+  2. Admin Logistik login → masuk ke Admin Hub (Buat KPM Baru, Monitoring KPM, Live Radar Armada).
+  3. Super Admin login → juga dapat membuka Kelola Pengguna dan tombol Beralih ke Mode Driver.
+Tombol/perintah terkait: Portal Driver, Monitoring KPM, Kelola Pengguna, Beralih ke Mode Driver
+
+### [QA-35 | KPM / Line Feeding | Navigasi KPM]
+Tanya: Bagaimana cara Driver membuka petunjuk arah Google Maps menuju workshop tujuan?
+Variasi kata/typo pengguna: google maps kpm, arah jalan driver, navigasi workshop kpm
+Jawab singkat: Di Portal Driver, pilih tugas pengiriman KPM lalu ketuk tombol navigasi menuju workshop tujuan. Browser HP langsung membuka aplikasi Google Maps dengan titik koordinat workshop tujuan (Candi Sewu, Tiron, Sukosari, atau Remul).
+Langkah detail:
+  1. Buka Portal Driver di HP dan pilih kartu KPM aktif.
+  2. Tekan tombol navigasi Google Maps.
+  3. Aplikasi Google Maps otomatis menyiapkan rute berkendara ke lokasi workshop tujuan.
+Tombol/perintah terkait: Portal Driver
+
+### [QA-36 | KPM / Line Feeding | Penerima Workshop KPM]
+Tanya: Bagaimana jika nama penerima di workshop belum muncul di dropdown halaman Konfirmasi Penerima?
+Variasi kata/typo pengguna: nama penerima tidak ada, penerima baru kpm, dropdown penerima
+Jawab singkat: Di halaman Konfirmasi Penerima (Tanda Terima), penerima dapat memilih opsi ketik nama manual apabila namanya belum terdaftar di sheet Penerima, lalu mengambil foto serah terima dan mengirim konfirmasi.
+Langkah detail:
+  1. Scan QR HP Driver atau QR 3 (kanan) kertas KPM.
+  2. Pada daftar Pilih Penerima, pilih opsi input manual jika nama Anda belum ada di daftar.
+  3. Ketik nama lengkap Anda dengan huruf jelas, foto barang yang diterima, dan tekan konfirmasi.
+Tombol/perintah terkait: Konfirmasi Penerima, Tanda Terima (Workshop)
+
+### [QA-37 | KPM / Line Feeding | Pencarian Sheet KPM]
+Tanya: Bagaimana cara mencari nomor KPM lama dengan cepat di Google Sheets KPM?
+Variasi kata/typo pengguna: cari kpm di sheet, search bar kpm, baris terakhir kpm
+Jawab singkat: Klik menu ⚡ Menu KPM → 🔎 Pencarian Cepat (Search Bar) untuk mencari nomor KPM atau material. Untuk langsung melompat ke catatan paling baru di bawah sheet, klik menu ⬇️ Baris Terakhir → ⬇️ Loncat ke Baris Terakhir (Berisi Data).
+Langkah detail:
+  1. Buka Google Sheets KPM.
+  2. Klik ⚡ Menu KPM → 🔎 Pencarian Cepat (Search Bar) untuk pencarian teks.
+  3. Atau klik ⬇️ Baris Terakhir untuk langsung melompat ke baris input paling bawah.
+Tombol/perintah terkait: ⚡ Menu KPM, 🔎 Pencarian Cepat (Search Bar), ⬇️ Baris Terakhir
+
+### [QA-38 | KPM / Line Feeding | Peralatan Admin KPM]
+Tanya: Apakah Admin Web KPM memiliki pintasan keyboard cepat untuk mencari menu atau KPM?
+Variasi kata/typo pengguna: ctrl k kpm, cari menu kpm, command palette kpm
+Jawab singkat: Ya, di bagian atas Admin Web Portal KPM tersedia kotak pencarian "Cari KPM / Menu..." yang juga bisa dibuka seketika dengan menekan Ctrl+K (atau Cmd+K di Mac).
+Langkah detail:
+  1. Tekan Ctrl+K di keyboard saat membuka Admin Hub KPM (atau klik kotak Cari KPM / Menu... di kanan atas).
+  2. Ketik nama halaman (mis. Live Radar, Monitoring) atau nomor KPM untuk langsung melompat.
+Tombol/perintah terkait: Cari KPM / Menu...
+
+### [QA-39 | STTPP | Cetak STTPP]
+Tanya: Berapa banyak foto dan baris barang yang bisa dicetak dalam 1 halaman STTPP?
+Variasi kata/typo pengguna: jumlah foto cetak sttpp, kapasitas baris sttpp, ukuran kertas sttpp
+Jawab singkat: Satu lembar cetakan STTPP berukuran A4 Landscape memuat hingga 15 baris barang (baris sisa diisi garis tabel kosong secara otomatis) dan menampilkan kolom KETERANGAN yang digabung berisi catatan beserta hingga 10 foto dokumentasi.
+Langkah detail:
+  1. Pastikan kertas printer atau setelan Save to PDF dipilih A4 Landscape.
+  2. Jika lebih dari 15 item, sistem otomatis membagi sisanya ke halaman berikutnya dengan header dan area tanda tangan lengkap.
+Tombol/perintah terkait: 🖨️ Cetak Dokumen STTPP, PRINT DOKUMEN
+
+### [QA-40 | STTPP | Blank Sheet STTPP]
+Tanya: Apakah STTPP bisa mencetak lembar formulir kosong tanpa isi data terlebih dahulu?
+Variasi kata/typo pengguna: cetak sttpp kosong, blank sheet sttpp, form kosong sttp
+Jawab singkat: Ya, klik menu ⚡ Menu STTPP → 📄 Cetak Lembar STTPP Kosong (Blank Sheet) di Google Sheets STTPP untuk mencetak formulir A4 Landscape kosong berisi 15 baris tabel dan kolom tanda tangan.
+Langkah detail:
+  1. Buka Google Sheets STTPP.
+  2. Klik ⚡ Menu STTPP → 📄 Cetak Lembar STTPP Kosong (Blank Sheet).
+Tombol/perintah terkait: ⚡ Menu STTPP, 📄 Cetak Lembar STTPP Kosong (Blank Sheet)
+
+### [QA-41 | STTPP | Upload Foto STTPP]
+Tanya: Bagaimana cara mengunggah foto STTPP langsung dari komputer tanpa memakai QR HP?
+Variasi kata/typo pengguna: upload foto sttpp pc, tambah foto sheet sttpp, ctrl v sttpp
+Jawab singkat: Dari komputer ada dua cara: (1) Klik ⚡ Menu STTPP → 🖼️ Upload / Tambah Foto Dokumentasi (di Sheet), atau (2) Buka 🖨️ Cetak Dokumen STTPP lalu tekan Ctrl+V (tempel gambar) atau drag-and-drop foto langsung ke area Keterangan, kemudian klik 💾 Simpan Foto Baru ke Drive.
+Langkah detail:
+  1. Salin gambar atau pilih file foto di komputer.
+  2. Buka 🖨️ Cetak Dokumen STTPP untuk baris terkait, lalu tempel (Ctrl+V) atau klik + Tambah Foto.
+  3. Klik tombol hijau Simpan Foto ke Drive agar tersimpan permanen ke Google Drive dan kolom U.
+Tombol/perintah terkait: 🖼️ Upload / Tambah Foto Dokumentasi (di Sheet), Simpan Foto ke Drive
+
+### [QA-42 | STTPP | Keamanan QR STTPP]
+Tanya: Bagaimana jika link/QR Kamera HP Pekerja STTPP tersebar ke orang luar dan perlu diganti?
+Variasi kata/typo pengguna: ganti link kamera sttpp, reset link kamera sttpp, kunci qr sttpp
+Jawab singkat: Admin atau pemilik sheet STTPP cukup mengklik ⚡ Menu STTPP → 🔁 Reset Link Kamera. Kunci rahasia (?k=) langsung diganti dengan token baru sehingga QR lama otomatis tidak berlaku lagi dan menampilkan "Link Kamera Tidak Valid".
+Langkah detail:
+  1. Buka Google Sheets STTPP.
+  2. Klik ⚡ Menu STTPP → 🔁 Reset Link Kamera.
+  3. Buka 📱 Link / QR Kamera HP Pekerja lagi untuk mendapatkan QR baru.
+Tombol/perintah terkait: ⚡ Menu STTPP, 🔁 Reset Link Kamera, 📱 Link / QR Kamera HP Pekerja
+
+### [QA-43 | STTPP | Komat Lookup STTPP]
+Tanya: Bagaimana urutan sumber pencarian otomatis saat mengetik Kode Material di STTPP?
+Variasi kata/typo pengguna: lookup komat sttpp, deskripsi barang otomatis sttpp, database log kedatangan
+Jawab singkat: Saat Anda mengetik Kode Material di kolom N pada sheet STTPP, sistem mencari deskripsi barang dan satuannya berurutan dari: (1) tab DataBase (katalog master), lalu (2) tab Log Kedatangan, lalu (3) riwayat baris STTPP sebelumnya.
+Langkah detail:
+  1. Ketik Kode Material (Komat) pada kolom N di baris STTPP.
+  2. Tunggu 1–2 detik: kolom O (DESKRIPSI BARANG) dan kolom S (SATUAN) akan terisi otomatis bila kodenya terdaftar.
+Tombol/perintah terkait: 🔄 Setup / Sinkronisasi IMPORTRANGE DataBase Material, 📥 Setup / Sinkronisasi IMPORTRANGE Log Kedatangan
+
+### [QA-44 | STTPP | Multiline STTPP]
+Tanya: Kapan memakai "Pecah Baris STTPP Aktif" dan "Gabungkan ke Multiline (Fix Format)" di STTPP?
+Variasi kata/typo pengguna: pecah baris sttpp, gabung multiline sttpp, fix format sttpp
+Jawab singkat: Gunakan 🔓 Pecah Baris STTPP Aktif (Edit per Item) jika beberapa barang menumpuk dalam satu sel (Alt+Enter) dan Anda ingin mengedit tiap barang di baris terpisah. Setelah rapi, 📐 Gabungkan ke Multiline & Perbaiki Format Sheet (Fix Format) merapikan tampilan kembali. Layar cetak STTPP dapat mencetak keduanya dengan hasil sama persis.
+Langkah detail:
+  1. Klik baris STTPP yang selnya berisi banyak baris (Alt+Enter).
+  2. Pilih ⚡ Menu STTPP → 🛠️ Pemeliharaan & Format → 🔓 Pecah Baris STTPP Aktif (Edit per Item).
+  3. Untuk merapikan format seluruh sheet, pilih Fix Format di menu yang sama.
+Tombol/perintah terkait: 🔓 Pecah Baris STTPP Aktif (Edit per Item), 📐 Gabungkan ke Multiline & Perbaiki Format Sheet (Fix Format)
+
+### [QA-45 | STTPP | Edit Cetakan STTPP]
+Tanya: Bagaimana cara mengisi No. SJN dan No. Kontrak pada dokumen cetak STTPP?
+Variasi kata/typo pengguna: no sjn sttpp, no kontrak sttpp, edit cetakan sttpp
+Jawab singkat: Di bagian atas jendela pratinjau 🖨️ Cetak Dokumen STTPP, tersedia kotak input Tanggal, No. SJN, dan No. Kontrak yang bisa langsung diketik sebelum Anda menekan tombol biru PRINT DOKUMEN.
+Langkah detail:
+  1. Buka ⚡ Menu STTPP → 🖨️ Cetak Dokumen STTPP.
+  2. Isi kotak No. SJN dan No. Kontrak di bilah alat paling atas preview.
+  3. Teks pada lembar STTPP di bawahnya langsung berubah mengikuti ketikan Anda, lalu klik PRINT DOKUMEN.
+Tombol/perintah terkait: 🖨️ Cetak Dokumen STTPP, PRINT DOKUMEN
+
+### [QA-46 | Stock Opname | Sheet OpName]
+Tanya: Apa beda tab Main-Interface dan Log-Interface di Google Sheets OpName?
+Variasi kata/typo pengguna: main-interface, log-interface, riwayat log opname
+Jawab singkat: Tab Main-Interface menyimpan kondisi stok terkini (posisi rak, stok saat ini, status Tersedia/Menipis/Kosong, dan ID 5-digit) untuk setiap barang. Tab Log-Interface adalah catatan sejarah (append-only) yang merekam setiap perubahan (+masuk, -keluar, koreksi), tanggal, dan nama operator.
+Langkah detail:
+  1. Untuk cek sisa stok sekarang → lihat Main-Interface atau menu Stock Opname di PWA.
+  2. Untuk audit siapa yang mengubah stok kemarin → lihat Log-Interface atau menu Riwayat Log di PWA / ⚡ Opname → 📋 Data Item → 📜 Lihat Log.
+Tombol/perintah terkait: Stock Opname, Riwayat Log, 📜 Lihat Log
+
+### [QA-47 | Stock Opname | Bot Stock Opname]
+Tanya: Bagaimana cara mendaftarkan barang gudang baru lewat Bot WhatsApp atau Telegram?
+Variasi kata/typo pengguna: tambah barang baru opname, !tambah, /tambah, + item baru opname
+Jawab singkat: Untuk mendaftarkan barang yang belum ada di daftar Stock Opname: ketik !tambah di WhatsApp (atau /tambah di Telegram) lalu ikuti panduan langkah nama barang, lokasi rak, stok awal, satuan, dan foto; atau klik tombol + Item Baru di menu Stock Opname PWA.
+Langkah detail:
+  1. Via Bot: kirim !tambah (WA) atau /tambah (Telegram) dan jawab pertanyaan bot berurutan.
+  2. Via PWA: buka Stock Opname → klik + Item Baru → isi detail lalu simpan.
+  3. Via Sheet: klik ⚡ Opname → 📋 Data Item → ➕ Tambah Item Baru.
+Tombol/perintah terkait: !tambah, /tambah, + Item Baru, ➕ Tambah Item Baru
+
+### [QA-48 | Stock Opname | Bot Stock Opname]
+Tanya: Bagaimana cara mencari barang di Bot Stock Opname jika lupa ID 5-digit-nya?
+Variasi kata/typo pengguna: cari nama barang bot, !cari, /cari, lupa id opname
+Jawab singkat: Ketik !cari <nama barang atau rak> di WhatsApp (atau /cari <kata> di Telegram), misalnya !cari MCB atau !cari Rak A1. Anda juga bisa langsung mengetik kata kunci barang di chat saat bot dalam posisi diam (IDLE).
+Langkah detail:
+  1. Kirim !cari MCB (WA) atau /cari MCB (Telegram).
+  2. Bot menampilkan daftar bernomor lengkap dengan ID 5-digit, rak, dan stok terakhir.
+  3. Balas dengan angka urut hasil pencarian bila ingin langsung melanjutkan mutasi.
+Tombol/perintah terkait: !cari, /cari
+
+### [QA-49 | Stock Opname | Ekspor Data Opname]
+Tanya: Bagaimana cara mengunduh daftar stok Stock Opname ke file Excel / CSV?
+Variasi kata/typo pengguna: download csv opname, ekspor excel opname, export csv stok
+Jawab singkat: Di Aplikasi Web PWA, buka menu Stock Opname (filter pencarian dulu bila perlu), lalu klik tombol Ekspor CSV di pojok kanan atas untuk mengunduh laporan stok dalam format CSV yang aman dibuka di Excel.
+Langkah detail:
+  1. Buka menu Stock Opname di PWA.
+  2. Ketik filter pencarian di kotak FIND bila hanya ingin mengunduh barang tertentu.
+  3. Klik tombol Ekspor CSV.
+Tombol/perintah terkait: Stock Opname, Ekspor CSV
+
+### [QA-50 | Stock Opname | Edit Manual Sheet OpName]
+Tanya: Bolehkah Admin mengedit angka stok langsung di sel Google Sheets Main-Interface?
+Variasi kata/typo pengguna: edit manual opname, input manual aktif nonaktif, onedit opname
+Jawab singkat: Bisa jika fitur input manual sedang aktif. Admin dapat menyalakan atau mematikan fitur tersebut lewat ⚡ Opname → ⚙️ Sistem → ⌨️ Input Manual: Aktif/Nonaktif. Setelah edit manual selesai, klik ✅ Rapikan Baris Manual agar penomoran ID dan urutan rapi kembali.
+Langkah detail:
+  1. Cek status via ⚡ Opname → ⚙️ Sistem → ⌨️ Input Manual: Aktif/Nonaktif.
+  2. Jika lebih aman dan anti-salah baris, gunakan dialog ⚡ Opname → 🔎 Cari / Opname Item atau Web PWA Stock Opname.
+Tombol/perintah terkait: ⌨️ Input Manual: Aktif/Nonaktif, ✅ Rapikan Baris Manual, 🔎 Cari / Opname Item
+
+### [QA-51 | Stock Opname | Reset Counter Id]
+Tanya: Kapan menu "Reset Counter Id (00000)" di Stock Opname boleh digunakan?
+Variasi kata/typo pengguna: reset counter id, reset id opname, mulai id dari 00000
+Jawab singkat: Menu ⚡ Opname → 📋 Data Item → 🔄 Reset Counter Id (00000) HANYA dipakai saat sheet Main-Interface dan Log-Interface benar-benar kosong (mulai periode gudang baru dari baris 6 kosong) agar nomor ID 5-digit mulai lagi dari 00000.
+Langkah detail:
+  1. Pastikan tidak ada data produksi di baris 6 ke bawah pada Main-Interface maupun Log-Interface.
+  2. Klik ⚡ Opname → 📋 Data Item → 🔄 Reset Counter Id (00000).
+Tombol/perintah terkait: 🔄 Reset Counter Id (00000)
+
+### [QA-52 | WPL (Work Progress Log) | Hitung Progres Volume WPL]
+Tanya: Apakah teknisi harus menghitung persentase (%) sendiri saat melapor di WPL jika ada target jumlah?
+Variasi kata/typo pengguna: hitung persen wpl, volume target wpl, target pekerjaan wpl
+Jawab singkat: Tidak perlu menghitung manual. Jika titik lokasi pada Master Data WPL memiliki Target (contoh: target 10 titik atau 20 meter), di formulir WPL Progress PWA dan di Bot WA/Telegram teknisi cukup mengisi volume yang sudah dikerjakan — sistem otomatis menghitung persentase (%) progresnya.
+Langkah detail:
+  1. Pilih Gedung, Sub Pekerjaan, dan Titik Lokasi di form WPL Progress PWA (atau wizard !lapor Bot).
+  2. Jika muncul target satuan (mis. 4 panel), isi volume selesai (mis. 3) atau isi langsung persen (75).
+  3. Sistem menyimpan angka persen yang konsisten ke sheet Laporan.
+Tombol/perintah terkait: WPL Progress, + Lapor Pekerjaan Baru, !lapor
+
+### [QA-53 | WPL (Work Progress Log) | Master Data WPL]
+Tanya: Bagaimana cara memperbarui daftar Gedung dan Titik Kerja pada WPL?
+Variasi kata/typo pengguna: update master wpl, tambah gedung wpl, sync master wpl
+Jawab singkat: Admin memperbarui file Google Sheet Master sumber, lalu membuka Google Sheets WaBot dan klik ⚡ WPL → 📚 Master Data → 🔄 Sync Master Sekarang (atau menghubungkannya lewat 🔗 Hubungkan & Sync Master (Link), atau langsung dari Panel Admin di Web PWA).
+Langkah detail:
+  1. Pastikan file Master titik kerja sudah terisi lengkap.
+  2. Di Google Sheets WaBot klik ⚡ WPL → 📚 Master Data → 🔄 Sync Master Sekarang.
+  3. Klik Muat Ulang di WPL Progress PWA untuk melihat titik kerja terbaru.
+Tombol/perintah terkait: ⚡ WPL, 🔄 Sync Master Sekarang, 🔗 Hubungkan & Sync Master (Link)
+
+### [QA-54 | WPL (Work Progress Log) | Kiosk Mode WPL]
+Tanya: Bagaimana jika 1 tablet atau akun dipakai bersama oleh beberapa teknisi di bengkel untuk melapor WPL?
+Variasi kata/typo pengguna: kiosk wpl, akun bersama teknisi, ganti nama pelapor wpl
+Jawab singkat: Untuk akun bertipe Kiosk/Shared di WPL PWA, di formulir + Lapor Pekerjaan Baru tersedia pilihan/input nama operator yang mengerjakan sehingga nama teknisi tetap tercatat akurat meskipun memakai satu perangkat bersama.
+Langkah detail:
+  1. Admin menandai akun perangkat bengkel sebagai Shared Kiosk di Panel Admin.
+  2. Setiap teknisi memilih atau mengetik namanya saat mengisi laporan di WPL Progress.
+Tombol/perintah terkait: WPL Progress, + Lapor Pekerjaan Baru, Panel Admin
+
+### [QA-55 | Bot WA & Telegram + FAQ | Telegram Mini App]
+Tanya: Apa itu fitur /app (Telegram Mini App) dan bagaimana cara kerjanya?
+Variasi kata/typo pengguna: mini app telegram, /app telegram, buka web dari telegram
+Jawab singkat: Perintah /app di Telegram (jika Admin sudah mengisi Mini App URL HTTPS di Panel Admin) membuka tampilan Web PWA Stock Opname & WPL langsung di dalam jendela aplikasi Telegram tanpa perlu login ulang pakai username dan password karena otomatis terverifikasi akun Telegram yang sudah disetujui.
+Langkah detail:
+  1. Kirim /app (atau ketuk tombol Buka App) di chat Bot Telegram yang sudah aktif.
+  2. Aplikasi PWA langsung terbuka di dalam Telegram dengan status sudah masuk sesuai hak akses operator Anda.
+Tombol/perintah terkait: /app, Panel Admin — Telegram Bot, Mini App URL HTTPS
+
+### [QA-56 | Bot WA & Telegram + FAQ | Admin Control Center Telegram]
+Tanya: Apakah Admin bisa menyetujui teknisi baru langsung lewat chat Telegram tanpa membuka komputer?
+Variasi kata/typo pengguna: /admin telegram, approve via chat telegram, admin bot telegram
+Jawab singkat: Ya. Pengguna dengan role Admin yang memakai Telegram dapat mengirim perintah /admin di chat Bot Telegram untuk melihat ringkasan status serta menyetujui pengguna baru yang baru saja mengirim /start.
+Langkah detail:
+  1. Pastikan akun Telegram Anda berstatus role Admin.
+  2. Kirim /admin di chat Bot Telegram dan ikuti tombol aksi inline yang tampil.
+Tombol/perintah terkait: /admin
+
+### [QA-57 | Bot WA & Telegram + FAQ | Update FAQ Pengadaan PWA]
+Tanya: Bagaimana cara Admin memperbarui daftar FAQ SOP atau data pengadaan PR/PO di PWA?
+Variasi kata/typo pengguna: update faq admin, import csv pengadaan, tambah sop baru
+Jawab singkat: Di Web PWA buka Panel Admin (/admin): Admin dapat menambah/menghapus item Panduan SOP Operasional secara langsung, serta mengunggah file CSV jadwal pengadaan terbaru di bagian Impor Pengadaan CSV agar langsung bisa dicari lewat !faq di Bot maupun /faq di PWA.
+Langkah detail:
+  1. Masuk ke Panel Admin (/admin) di Web PWA.
+  2. Scroll ke bagian manajemen FAQ SOP atau Impor Pengadaan CSV.
+  3. Tambahkan panduan SOP baru atau unggah file CSV pengadaan lalu simpan.
+Tombol/perintah terkait: Panel Admin, FAQ
+
+### [QA-58 | Google Sheets (Semua Sistem) | Fungsi Darurat / Pengujian]
+Tanya: Bolehkah staf operasional mengklik menu "Buat Data Dummy", "Jalankan Tes", atau "Clean" di Google Sheets?
+Variasi kata/typo pengguna: menu danger spreadsheet, data dummy sheet, jalankantes
+Jawab singkat: TIDAK BOLEH untuk operasional harian. Menu bertanda 🔴 DANGER (Buat Data Dummy, Hapus Data Dummy, Jalankan Tes) hanya khusus Admin/IT saat pengujian awal. Menjalankannya di data aktif dapat mencampur data uji ke laporan nyata.
+Langkah detail:
+  1. Gunakan hanya menu operasional harian sesuai peran Anda.
+  2. Jika tidak sengaja menekan menu uji dan muncul data [DUMMY-...], segera lapor ke Admin untuk dibersihkan dengan aman.
+Tombol/perintah terkait: 🔴 DANGER
+
+### [QA-59 | Umum / Semua Sistem | Single Source of Truth]
+Tanya: Jika Bot WhatsApp atau Web Portal sedang dimatikan/diperbaiki, apakah data di Google Sheets aman?
+Variasi kata/typo pengguna: data aman tidak, server mati data hilang, single source of truth
+Jawab singkat: Ya, data Anda aman 100%. Seluruh sistem menjadikan Google Sheets (KPM, STTPP, OpName, WaBot) sebagai pusat data utama (single source of truth). Web Portal, Bot WA/Telegram, dan PWA hanyalah pintu input tambahan — saat server atau bot mati, staf tetap dapat melihat dan bekerja melalui Google Sheets.
+Langkah detail:
+  1. Semua transaksi yang sudah sukses masuk langsung tersimpan di Google Sheets dan Google Drive Anda.
+  2. Transaksi PWA yang tertunda karena sinyal disimpan lokal di menu Antrean Offline (Outbox) sampai berhasil masuk ke Google Sheets.
+Tombol/perintah terkait: Antrean Offline (IndexedDB Outbox)
+
+### [QA-60 | Panduan AI / Dokumentasi Hub | Menggunakan Paket AI]
+Tanya: Bagaimana cara memakai Paket Pengetahuan AI (llms-full.txt / ai-kb.json) di NotebookLM, ChatGPT, atau Ollama?
+Variasi kata/typo pengguna: pakai llms-full.txt, notebooklm panduan, upload dokumen ai, ai kecil
+Jawab singkat: Buka tab Paket AI & Bot FAQ di Website Dokumentasi ini lalu unduh berkas llms-full.txt (untuk NotebookLM, ChatGPT, Gemini, atau Ollama) atau ai-kb.json (untuk integrasi RAG/bot). Unggah berkas tersebut sebagai sumber pengetahuan (Source/Knowledge) agar AI dapat menjawab setiap pertanyaan cara pakai dan solusi kendala harian dengan tepat tanpa mengarang.
+Langkah detail:
+  1. Buka tab Paket AI & Bot FAQ di website panduan ini.
+  2. Klik Unduh llms-full.txt (format teks paling mudah dipahami AI kecil maupun NotebookLM).
+  3. Unggah berkas tersebut ke AI pilihan Anda, lalu ajukan pertanyaan operasional dalam bahasa sehari-hari.
+Tombol/perintah terkait: Paket AI & Bot FAQ, Unduh llms-full.txt

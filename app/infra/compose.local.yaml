@@ -10,8 +10,9 @@
 
 services:
   web:
-    # Dibuka untuk loopback / WSL2 Podman relay ke localhost:8080; waha, api, bot tetap tertutup.
+    # Dibuka untuk akses LAN / loopback (port 80 & 8080); waha, api, bot tetap tertutup.
     ports:
+      - "80:8080"
       - "8080:8080"
 
   cloudflared:

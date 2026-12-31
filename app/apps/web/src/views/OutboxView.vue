@@ -10,14 +10,14 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="card stack-md">
-    <div class="row-wrap" style="justify-content: space-between">
+  <section class="card stack-md">
+    <div class="page-header">
       <div>
-        <h1 style="margin: 0; font-size: 1.3rem">Antrean Offline (IndexedDB Outbox)</h1>
-        <div class="muted" style="font-size: 0.9rem">
+        <h1 class="page-title">Antrean Offline (IndexedDB Outbox)</h1>
+        <p class="page-subtitle">
           Status jaringan: <strong>{{ outbox.isOnline ? 'Online' : 'Offline' }}</strong> ·
           {{ outbox.pendingCount }} item dalam antrean.
-        </div>
+        </p>
       </div>
 
       <button
@@ -45,7 +45,7 @@ onMounted(() => {
         v-for="entry in outbox.entries"
         :key="entry.txnId"
         class="card row-wrap"
-        style="justify-content: space-between"
+        style="justify-content: space-between; background: var(--bg-canvas)"
       >
         <div class="stack-sm">
           <div class="row-wrap">
@@ -75,5 +75,5 @@ onMounted(() => {
         </button>
       </div>
     </div>
-  </div>
+  </section>
 </template>

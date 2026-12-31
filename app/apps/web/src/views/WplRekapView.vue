@@ -18,9 +18,12 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="card stack-md">
-    <div class="row-wrap" style="justify-content: space-between">
-      <h1 style="margin: 0; font-size: 1.3rem">Rekap Progres WPL per Gedung</h1>
+  <section class="card stack-md">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Rekap Progres WPL per Gedung</h1>
+        <p class="page-subtitle">Ringkasan jumlah titik master, total laporan, dan rata-rata capaian progres.</p>
+      </div>
       <div class="row-wrap">
         <button type="button" class="btn" @click="exportCsv">Ekspor CSV</button>
         <button
@@ -63,5 +66,5 @@ onMounted(() => {
         </tbody>
       </table>
     </div>
-  </div>
+  </section>
 </template>

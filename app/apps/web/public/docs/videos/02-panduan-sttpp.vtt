@@ -1,0 +1,107 @@
+WEBVTT
+
+00:00:00.099 --> 00:00:03.567
+Panduan kedua ini menjelaskan sistem
+STTPP atau Surat Tanda Terima
+
+00:00:03.597 --> 00:00:04.626
+Penyerahan Produk.
+
+00:00:05.301 --> 00:00:08.854
+Sistem ini berjalan langsung di Google
+Sheets untuk memastikan penomoran urut,
+
+00:00:08.966 --> 00:00:10.873
+nama material, foto barang,
+
+00:00:10.986 --> 00:00:14.888
+hingga cetakan resmi A4 tersusun seragam
+tanpa edit manual yang rawan salah.
+
+00:00:16.235 --> 00:00:18.190
+Di dalam Google Sheets STTPP,
+
+00:00:18.363 --> 00:00:21.868
+staf dapat mengisi data melalui dialog
+form atau langsung di baris tabel.
+
+00:00:22.543 --> 00:00:25.350
+Kuncinya adalah mengisi kolom ITEM
+dengan angka satu pada baris pertama
+
+00:00:25.380 --> 00:00:28.368
+dokumen baru agar nomor urut
+tahun dan bulan otomatis dibuat,
+
+00:00:28.517 --> 00:00:31.878
+lalu mengetik kode material di kolom
+N untuk menarik deskripsi barang.
+
+00:00:33.235 --> 00:00:34.601
+Untuk dokumentasi barang,
+
+00:00:34.762 --> 00:00:38.195
+pekerja lapangan cukup memindai QR
+dari menu Link Kamera HP Pekerja.
+
+00:00:38.870 --> 00:00:41.534
+Setelah memilih nomor
+STTPP dan memotret barang,
+
+00:00:41.683 --> 00:00:45.138
+foto otomatis dikompres di HP dan
+tautannya langsung tersimpan ke kolom U di
+
+00:00:45.168 --> 00:00:46.017
+spreadsheet.
+
+00:00:47.360 --> 00:00:48.606
+Setelah foto terpasang,
+
+00:00:48.742 --> 00:00:51.887
+staf cukup mengklik salah satu sel
+pada baris dokumen yang diinginkan,
+
+00:00:52.048 --> 00:00:54.555
+lalu menekan menu Cetak Dokumen STTPP.
+
+00:00:55.220 --> 00:00:58.603
+Sistem akan merender formulir resmi
+A4 Lanskap maksimal lima belas item
+
+00:00:58.633 --> 00:01:01.982
+beserta foto barang yang siap
+dicetak atau disimpan menjadi PDF.
+
+00:01:03.307 --> 00:01:06.644
+Kendala paling sering di STTPP
+sangat mudah diperbaiki sendiri.
+
+00:01:07.308 --> 00:01:08.794
+Bila nomor urut tidak terbit,
+
+00:01:08.918 --> 00:01:11.270
+pastikan kolom ITEM sudah diisi angka satu.
+
+00:01:11.946 --> 00:01:14.081
+Bila nama material tidak terisi otomatis,
+
+00:01:14.206 --> 00:01:17.303
+cek apakah kode komat tersebut
+sudah terdaftar di tab Database.
+
+00:01:18.652 --> 00:01:19.657
+Dengan alur ini,
+
+00:01:19.818 --> 00:01:22.925
+proses pembuatan surat tanda terima
+penyerahan produk dari pencatatan hingga
+
+00:01:22.955 --> 00:01:25.703
+cetak berfoto dapat diselesaikan
+dalam hitungan menit.
+
+00:01:26.367 --> 00:01:30.173
+Silakan gunakan tab Panduan Langkah di
+situs panduan sebagai pegangan harian.
+

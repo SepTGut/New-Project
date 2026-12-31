@@ -1,0 +1,113 @@
+WEBVTT
+
+00:00:00.099 --> 00:00:03.422
+Panduan keempat membahas sistem WPL
+atau Work Progress Log beserta Bot
+
+00:00:03.452 --> 00:00:04.818
+WhatsApp dan Telegram.
+
+00:00:05.482 --> 00:00:08.853
+Tujuannya adalah memudahkan teknisi
+melaporkan persentase kemajuan pekerjaan
+
+00:00:08.883 --> 00:00:12.497
+gedung serta foto lapangan langsung
+dari aplikasi chat maupun web PWA.
+
+00:00:13.860 --> 00:00:16.103
+Pada menu WPL Progress di web PWA,
+
+00:00:16.216 --> 00:00:19.215
+teknisi dan pengawas dapat melihat
+seluruh pekerjaan yang masih berstatus
+
+00:00:19.245 --> 00:00:24.178
+Open beserta kode pekerjaannya
+seperti WI-1001. Di sebelahnya,
+
+00:00:24.315 --> 00:00:27.230
+menu Rekap Gedung merangkum rata-rata
+persentase penyelesaian dan jumlah
+
+00:00:27.260 --> 00:00:29.022
+titik kerja pada tiap bangunan.
+
+00:00:30.402 --> 00:00:32.429
+Melalui chat Bot WhatsApp atau Telegram,
+
+00:00:32.601 --> 00:00:34.833
+teknisi tidak perlu
+menghafal format panjang.
+
+00:00:35.508 --> 00:00:37.631
+Ketik !lapor untuk pekerjaan baru,
+
+00:00:37.756 --> 00:00:40.143
+!lanjut untuk meneruskan
+pekerjaan berstatus Open,
+
+00:00:40.280 --> 00:00:42.186
+!rekap untuk melihat kemajuan tiap gedung,
+
+00:00:42.323 --> 00:00:43.701
+!faq untuk mencari panduan,
+
+00:00:43.813 --> 00:00:46.562
+dan !batal kapan saja jika ingin mengulang.
+
+00:00:47.891 --> 00:00:50.903
+Seluruh pengelolaan bot dikendalikan
+lewat menu Panel Admin.
+
+00:00:51.578 --> 00:00:54.709
+Admin dapat memindai QR Pairing atau
+Pairing Code untuk menghubungkan nomor
+
+00:00:54.739 --> 00:00:55.588
+WhatsApp bot,
+
+00:00:55.700 --> 00:00:58.352
+menyetujui pendaftar Telegram
+baru hanya dengan satu klik,
+
+00:00:58.465 --> 00:01:01.766
+serta mengatur siapa saja yang
+berhak mengisi Opname atau WPL.
+
+00:01:03.110 --> 00:01:05.017
+Bila bot menolak akses pengguna baru,
+
+00:01:05.189 --> 00:01:08.477
+pastikan Admin sudah menyetujui nomor
+WhatsApp atau ID Telegram tersebut di
+
+00:01:08.507 --> 00:01:09.428
+Panel Admin.
+
+00:01:10.092 --> 00:01:12.312
+Jika alur chat terasa macet di tengah jalan,
+
+00:01:12.424 --> 00:01:14.235
+ketik !batal untuk reset.
+
+00:01:14.911 --> 00:01:16.770
+Sedangkan bila WhatsApp bot terputus,
+
+00:01:16.906 --> 00:01:20.231
+Admin cukup menekan Tampilkan QR
+Pairing untuk menautkannya kembali.
+
+00:01:21.568 --> 00:01:23.968
+Dengan WPL dan Bot WhatsApp maupun Telegram,
+
+00:01:24.141 --> 00:01:27.067
+pemantauan progres pekerjaan lapangan
+menjadi lebih cepat bagi teknisi
+
+00:01:27.097 --> 00:01:29.208
+sekaligus lebih transparan bagi pimpinan.
+
+00:01:29.873 --> 00:01:31.948
+Terima kasih telah mengikuti panduan ini.
+

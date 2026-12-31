@@ -79,13 +79,13 @@ onMounted(() => {
 <template>
   <div class="stack-md">
     <section class="card stack-md">
-      <div class="row-wrap" style="justify-content: space-between">
+      <div class="page-header">
         <div>
-          <h1 style="margin: 0; font-size: 1.3rem">FAQ SOP &amp; Pelacakan Pengadaan Material</h1>
-          <div class="muted" style="font-size: 0.88rem">
-            Basis data terpadu (sama dengan perintah WhatsApp <span class="mono">!faq</span>):
+          <h1 class="page-title">FAQ SOP &amp; Pelacakan Pengadaan Material</h1>
+          <p class="page-subtitle">
+            Basis data terpadu (sama dengan perintah Bot <span class="mono">!faq</span>):
             {{ result.sop.length }} panduan SOP · {{ result.totalProcurement }} item BOM/PR/PO tersimpan
-          </div>
+          </p>
         </div>
 
         <button
@@ -131,7 +131,7 @@ onMounted(() => {
       <div v-if="result.sop.length === 0" class="muted">
         Tidak ada panduan SOP yang cocok dengan pencarian Anda.
       </div>
-      <div class="stack-sm">
+      <div class="grid-cards">
         <article
           v-for="item in result.sop"
           :key="item.id"
@@ -139,7 +139,7 @@ onMounted(() => {
           style="background: var(--bg-canvas)"
         >
           <strong>{{ item.question }}</strong>
-          <div style="white-space: pre-line">{{ item.answer }}</div>
+          <div style="white-space: pre-line; font-size: 0.93rem">{{ item.answer }}</div>
         </article>
       </div>
     </section>

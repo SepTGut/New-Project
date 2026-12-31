@@ -11,9 +11,12 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="card stack-md">
-    <div class="row-wrap" style="justify-content: space-between">
-      <h1 style="margin: 0; font-size: 1.3rem">Riwayat Log Mutasi Opname</h1>
+  <section class="card stack-md">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Riwayat Log Mutasi Opname</h1>
+        <p class="page-subtitle">Menampilkan hingga 150 riwayat perubahan stok terbaru.</p>
+      </div>
       <div class="row-wrap">
         <button
           type="button"
@@ -59,5 +62,5 @@ onMounted(() => {
         </tbody>
       </table>
     </div>
-  </div>
+  </section>
 </template>

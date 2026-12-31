@@ -449,6 +449,10 @@ const MIME_TYPES = {
   '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.mp4': 'video/mp4',
+  '.vtt': 'text/vtt; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
   '.ico': 'image/x-icon'
 };
 
@@ -488,6 +492,12 @@ const webProxyServer = http.createServer((req, res) => {
 
   const normalized = path.normalize(urlPath).replace(/^(\.\.[/\\])+/, '');
   let candidate = path.join(webDistDir, normalized === '\\' || normalized === '/' ? 'index.html' : normalized);
+  if (candidate.startsWith(webDistDir) && existsSync(candidate) && statSync(candidate).isDirectory()) {
+    const dirIndex = path.join(candidate, 'index.html');
+    if (existsSync(dirIndex)) {
+      candidate = dirIndex;
+    }
+  }
   if (!candidate.startsWith(webDistDir) || !existsSync(candidate) || statSync(candidate).isDirectory()) {
     candidate = path.join(webDistDir, 'index.html');
   }
