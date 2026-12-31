@@ -1,0 +1,47 @@
+# Multi-stage rootless OCI image untuk @app/bot (WAHA GOWS webhook consumer + Sharp + ZXing)
+FROM docker.io/library/node:26-slim AS base
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME:$PATH"
+RUN npm install -g pnpm@10.34.10
+
+FROM base AS builder
+WORKDIR /app
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml tsconfig.base.json ./
+COPY packages/shared/package.json packages/shared/
+COPY apps/bot/package.json apps/bot/
+RUN pnpm install --frozen-lockfile --filter @app/bot...
+
+COPY packages/shared/ packages/shared/
+COPY apps/bot/ apps/bot/
+RUN pnpm --filter @app/shared build && pnpm --filter @app/bot build
+
+FROM base AS prod-deps
+WORKDIR /app
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+COPY packages/shared/package.json packages/shared/
+COPY apps/bot/package.json apps/bot/
+RUN pnpm install --frozen-lockfile --prod --filter @app/bot...
+
+FROM docker.io/library/node:26-slim AS runtime
+WORKDIR /app
+ENV NODE_ENV=production
+ENV TZ=Asia/Jakarta
+
+COPY --from=prod-deps /app/package.json /app/pnpm-workspace.yaml ./
+COPY --from=prod-deps /app/node_modules ./node_modules
+COPY --from=prod-deps /app/packages/shared/package.json ./packages/shared/
+COPY --from=prod-deps /app/packages/shared/node_modules ./packages/shared/node_modules
+COPY --from=builder /app/packages/shared/dist ./packages/shared/dist
+
+COPY --from=prod-deps /app/apps/bot/package.json ./apps/bot/
+COPY --from=prod-deps /app/apps/bot/node_modules ./apps/bot/node_modules
+COPY --from=builder /app/apps/bot/dist ./apps/bot/dist
+
+RUN chown -R node:node /app
+
+USER node
+EXPOSE 4100
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:' + (process.env.BOT_PORT || 4100) + '/health/live').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+
+CMD ["node", "apps/bot/dist/main.js"]

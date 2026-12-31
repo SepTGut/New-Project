@@ -1,0 +1,1051 @@
+no_sumber,baris_sumber,gedung,sub_pekerjaan,titik_lokasi
+1,3,G.GSG,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Gudang Alat)
+,4,G.GSG,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Area Persiapan)
+,5,G.GSG,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang Serbaguna)
+,6,G.GSG,Mekanikal,Instalasi Air Bersih Lantai 1 (Titik A) (Barat)
+,7,G.GSG,Mekanikal,Instalasi Air Bersih Lantai 1 (Titik B) (Timur)
+,8,G.GSG,Mekanikal,Instalasi Air Bersih Ke Mainline
+,9,G.GSG,Mekanikal,Instalasi Air Bekas dan Kotor Lantai-1 (Titik A) (Barat)
+,10,G.GSG,Mekanikal,Instalasi Air Bekas dan Kotor Lantai-1 (Titik B) (Timur)
+,11,G.GSG,Mekanikal,Instalasi Air Bekas dan Kotor Ke Biofilter (Timur)
+2,12,Rumah Pompa,Mekanikal,Pemipaan Ruang Pompa Kawasan
+3,13,Power House,Mekanikal,"Pekerjaan Exhaust Fan Power House (14"" sejumlah 4 Unit)"
+,14,Power House,Mekanikal,Grounding For Genset dan Power House
+4,15,Gedung Dapur dan Gudang,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Area Toilet)
+,16,Gedung Dapur dan Gudang,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Area Cuci)
+,17,Gedung Dapur dan Gudang,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Area Tandon)
+,18,Gedung Dapur dan Gudang,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang Penyajian)
+,19,Gedung Dapur dan Gudang,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Gudang Kitchen Lab)
+,20,Gedung Dapur dan Gudang,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang Alat Masak)
+,21,Gedung Dapur dan Gudang,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Kitchen Lab)
+,22,Gedung Dapur dan Gudang,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Area Memasak)
+,23,Gedung Dapur dan Gudang,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Area Cuci Alat)
+,24,Gedung Dapur dan Gudang,Mekanikal,Instalasi Air Bersih Lantai 1 (Titik A/Barat)
+,25,Gedung Dapur dan Gudang,Mekanikal,Instalasi Air Bersih Lantai 1 (Titik B/Timur)
+,26,Gedung Dapur dan Gudang,Mekanikal,Instalasi Air Bersih Ke Mainline
+,27,Gedung Dapur dan Gudang,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 1 (Titik A) (Barat) (Toilet)
+,28,Gedung Dapur dan Gudang,Mekanikal,"Instalasi Air Bekas dan Kotor Lantai 1 (Titik B) (Timur) (Kitchen Lab, Area Cuci Alat, Area Cuci Bahan)"
+,29,Gedung Dapur dan Gudang,Mekanikal,Instalasi Air Bekas dan Kotor Ke Biofilter (Timur)
+,30,Gedung Dapur dan Gudang,Mekanikal,Instalasi Air Bekas dan Kotor Ke Biofilter (Barat)
+,31,Gedung Dapur dan Gudang,Mekanikal,Pekerjaan Coring
+5,32,Rusun Guru 1 Lt. 1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (6 Ruangan Utara)
+,33,Rusun Guru 1 Lt. 1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (6 Ruangan Selatan)
+,34,Rusun Guru 1 Lt. 1,Mekanikal,Instalasi Air Bersih Lantai 1 (12 Titik)
+,35,Rusun Guru 1 Lt. 1,Mekanikal,Instalasi Air Bersih Ke Mainline
+,36,Rusun Guru 1 Lt. 1,Mekanikal,Instalasi Sprinkler Lantai-1
+,37,Rusun Guru 1 Lt. 1,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 1 (12 Titik)
+,38,Rusun Guru 1 Lt. 1,Mekanikal,Instalasi Air Bekas dan Kotor Ke Biofilter (Timur)
+,39,Rusun Guru 1 Lt. 1,Mekanikal,Instalasi Air Bekas dan Kotor Ke Biofilter (Barat)
+6,40,Rusun Guru 1 Lt. 2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (R. Asrama 16 orang 1 Timur/Selatan)
+,41,Rusun Guru 1 Lt. 2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (R. Asrama 16 orang 2 Barat/Selatan)
+,42,Rusun Guru 1 Lt. 2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (R. Asrama 16 orang 1 Timur/Utara)
+,43,Rusun Guru 1 Lt. 2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (R. Asrama 16 orang 2 Barat/Utara)
+,44,Rusun Guru 1 Lt. 2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (Kamar Mandi Barat)
+,45,Rusun Guru 1 Lt. 2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (Kamar Mandi Timur)
+,46,Rusun Guru 1 Lt. 2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (Ruang Pengasuh Barat)
+,47,Rusun Guru 1 Lt. 2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (Ruang Pengasuh Timur)
+,48,Rusun Guru 1 Lt. 2,Mekanikal,Instalasi Air Bersih Lantai 2 (Titik A) (Barat)
+,49,Rusun Guru 1 Lt. 2,Mekanikal,Instalasi Air Bersih Lantai 2 (Titik B) (Timur)
+,50,Rusun Guru 1 Lt. 2,Mekanikal,Instalasi Sprinkler Lantai-2
+,51,Rusun Guru 1 Lt. 2,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 2 (Titik A)(Barat)
+,52,Rusun Guru 1 Lt. 2,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 2 (Titik B)(Timur)
+,53,Rusun Guru 1 Lt. 2,Mekanikal,Peralatan utama lantai atap
+,54,Rusun Guru 1 Lt. 2,Mekanikal,Pekerjaan Coring
+7,55,Rusun Guru 2 Lt. 1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (6 Ruangan Utara)
+,56,Rusun Guru 2 Lt. 1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (6 Ruangan Selatan)
+,57,Rusun Guru 2 Lt. 1,Mekanikal,Instalasi Air Bersih Lantai 1 (12 Titik)
+,58,Rusun Guru 2 Lt. 1,Mekanikal,Instalasi Air Bersih Ke Mainline
+,59,Rusun Guru 2 Lt. 1,Mekanikal,Instalasi Sprinkler Lantai-1
+,60,Rusun Guru 2 Lt. 1,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 1 (12 Titik)
+,61,Rusun Guru 2 Lt. 1,Mekanikal,Instalasi Air Bekas dan Kotor Ke Biofilter (Timur)
+,62,Rusun Guru 2 Lt. 1,Mekanikal,Instalasi Air Bekas dan Kotor Ke Biofilter (Barat)
+,63,Rusun Guru 2 Lt. 1,Mekanikal,Pekerjaan Coring
+8,64,Rusun Guru 2 Lt. 2,Mekanikal,Pekerjaan Tata Udara Lantai 2 (6 Ruangan Utara)
+,65,Rusun Guru 2 Lt. 2,Mekanikal,Pekerjaan Tata Udara Lantai 2 (6 Ruangan Selatan)
+,66,Rusun Guru 2 Lt. 2,Mekanikal,Instalasi Air Bersih Lantai 2 (10 Titik)
+,67,Rusun Guru 2 Lt. 2,Mekanikal,Instalasi Sprinkler Lantai-2
+,68,Rusun Guru 2 Lt. 2,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 2 (10 Titik)
+,69,Rusun Guru 2 Lt. 2,Mekanikal,Peralatan utama lantai atap
+,70,Rusun Guru 2 Lt. 2,Mekanikal,Pekerjaan Coring
+9,71,G.SMP Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Area Toilet Sisi Barat)
+,72,G.SMP Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (R. Lab Kimia)
+,73,G.SMP Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (R. Lab Biologi)
+,74,G.SMP Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (R. Lab Fisika)
+,75,G.SMP Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (R. Lab Bahasa & Komputer)
+,76,G.SMP Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (R. Perpustakaan)
+,77,G.SMP Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (R. Server)
+,78,G.SMP Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Area Toilet Sisi Timur)
+,79,G.SMP Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang Gudang)
+,80,G.SMP Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang UKS dan Kamar UKS)
+,81,G.SMP Lt.1,Mekanikal,"Pekerjaan Tata Udara Lantai 1 (Ruang 1, Ruang 2, Ruang 3)"
+,82,G.SMP Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang UKS dan Kamar UKS)
+,83,G.SMP Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang BK OSIS)
+,84,G.SMP Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang Server)
+,85,G.SMP Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang TU)
+,86,G.SMP Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang Laktasi)
+,87,G.SMP Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang Guru)
+,88,G.SMP Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang Tunggu)
+,89,G.SMP Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang Wakasek)
+,90,G.SMP Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang Rapat Kepsek)
+,91,G.SMP Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang Kepsek)
+,92,G.SMP Lt.1,Mekanikal,Instalasi Air Bersih Lantai 1 (Titik A) (Barat)
+,93,G.SMP Lt.1,Mekanikal,Instalasi Air Bersih Lantai 1 (Titik B) Ruang Lab Kimia
+,94,G.SMP Lt.1,Mekanikal,Instalasi Air Bersih Lantai 1 (Titik C) Ruang Lab Biologi
+,95,G.SMP Lt.1,Mekanikal,Instalasi Air Bersih Lantai 1 (Titik D) Ruang Lab Fisika
+,96,G.SMP Lt.1,Mekanikal,Instalasi Air Bersih Lantai 1 (Titik E) (Timur)
+,97,G.SMP Lt.1,Mekanikal,Instalasi Air Bersih Ke Mainline
+,98,G.SMP Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 1 (Titik A) (Barat)
+,99,G.SMP Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 1 (Titik B) Ruang Lab Kimia
+,100,G.SMP Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 1 (Titik C) Ruang Lab Biologi
+,101,G.SMP Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 1 (Titik D) Ruang Lab Fisika
+,102,G.SMP Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 1 (Titik E) (Timur)
+,103,G.SMP Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Ke Biofilter (Barat)
+,104,G.SMP Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Ke Biofilter (Timur)
+,105,G.SMP Lt.1,Mekanikal,Pekerjaan Coring
+10,106,G.SMP Lt.2,Mekanikal,Pekerjaan Tata Udara Lantai 2 (Area Toilet Sisi Barat)
+,107,G.SMP Lt.2,Mekanikal,Pekerjaan Tata Udara Lantai 2 (4 Ruang Kelas Selatan)
+,108,G.SMP Lt.2,Mekanikal,Pekerjaan Tata Udara Lantai 2 (2 Ruang Kelas Timur)
+,109,G.SMP Lt.2,Mekanikal,Pekerjaan Tata Udara Lantai 2 (Area Toilet Sisi Timur)
+,110,G.SMP Lt.2,Mekanikal,Pekerjaan Tata Udara Lantai 2 (Ruang Gudang)
+,111,G.SMP Lt.2,Mekanikal,Pekerjaan Tata Udara Lantai 2 (4 Ruang Kelas Utara)
+,112,G.SMP Lt.2,Mekanikal,Instalasi Air Bersih Lantai 2 (Titik A) (Barat)
+,113,G.SMP Lt.2,Mekanikal,Instalasi Air Bersih Lantai 2 (Titik B) (Timur)
+,114,G.SMP Lt.2,Mekanikal,Instalasi Air Hujan
+,115,G.SMP Lt.2,Mekanikal,Instalasi Air Bekas dan Kotor Lantai-2 (Titik A) (Barat)
+,116,G.SMP Lt.2,Mekanikal,Instalasi Air Bekas dan Kotor Lantai-2 (Titik B) (Timur)
+,117,G.SMP Lt.2,Mekanikal,Pekerjaan Coring
+11,118,G.Asrama Putri SD1 Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 1 (R. Asrama 16 orang 1 Timur/Selatan)
+,119,G.Asrama Putri SD1 Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 1 (R. Asrama 16 orang 2 Barat/Selatan)
+,120,G.Asrama Putri SD1 Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 1 (R. Asrama 16 orang 1 Timur/Utara)
+,121,G.Asrama Putri SD1 Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 1 (R. Asrama 16 orang 2 Barat/Utara)
+,122,G.Asrama Putri SD1 Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 1 (Kamar Mandi Barat)
+,123,G.Asrama Putri SD1 Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 1 (Kamar Mandi Timur)
+,124,G.Asrama Putri SD1 Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 1 (Ruang Pengasuh Barat)
+,125,G.Asrama Putri SD1 Lt.1,Mekanikal,Instalasi Air Bersih Lantai 1 (Titik A) (Barat)
+,126,G.Asrama Putri SD1 Lt.1,Mekanikal,Instalasi Air Bersih Lantai 1 (Titik B) (Timur)
+,127,G.Asrama Putri SD1 Lt.1,Mekanikal,Instalasi Air Bersih Lantai 2 (Titik A) (Barat)
+,128,G.Asrama Putri SD1 Lt.1,Mekanikal,Instalasi Air Bersih Lantai 2 (Titik B) (Timur)
+,129,G.Asrama Putri SD1 Lt.1,Mekanikal,Instalasi Air Bersih Ke Mainline
+,130,G.Asrama Putri SD1 Lt.1,Mekanikal,Instalasi Sprinkler Lantai-1
+,131,G.Asrama Putri SD1 Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 1 (Titik A) (Barat)
+,132,G.Asrama Putri SD1 Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 1 (Titik B) (Timur)
+,133,G.Asrama Putri SD1 Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Ke Biofilter (Timur)
+,134,G.Asrama Putri SD1 Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Ke Biofilter (Barat)
+12,135,G.Asrama Putri SD1 Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (R. Asrama 16 orang 1 Timur/Selatan)
+,136,G.Asrama Putri SD1 Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (R. Asrama 16 orang 2 Barat/Selatan)
+,137,G.Asrama Putri SD1 Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (R. Asrama 16 orang 1 Timur/Utara)
+,138,G.Asrama Putri SD1 Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (R. Asrama 16 orang 2 Barat/Utara)
+,139,G.Asrama Putri SD1 Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (Kamar Mandi Barat)
+,140,G.Asrama Putri SD1 Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (Kamar Mandi Timur)
+,141,G.Asrama Putri SD1 Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (Ruang Pengasuh Barat)
+,142,G.Asrama Putri SD1 Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (Ruang Pengasuh Timur)
+,143,G.Asrama Putri SD1 Lt.2,Mekanikal,Instalasi Air Bersih Lantai 2 (Titik A) (Barat)
+,144,G.Asrama Putri SD1 Lt.2,Mekanikal,Instalasi Air Bersih Lantai 2 (Titik B) (Timur)
+,145,G.Asrama Putri SD1 Lt.2,Mekanikal,Instalasi Sprinkler Lantai-2
+,146,G.Asrama Putri SD1 Lt.2,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 2 (Titik A) (Barat)
+,147,G.Asrama Putri SD1 Lt.2,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 2 (Titik B) (Timur)
+,148,G.Asrama Putri SD1 Lt.2,Mekanikal,Peralatan utama lantai atap
+,149,G.Asrama Putri SD1 Lt.2,Mekanikal,Pekerjaan Coring
+13,150,G.Asrama Putra SD1 Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 1 (R. Asrama 16 orang 1 Timur/Selatan)
+,151,G.Asrama Putra SD1 Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 1 (R. Asrama 16 orang 2 Barat/Selatan)
+,152,G.Asrama Putra SD1 Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 1 (R. Asrama 16 orang 1 Timur/Utara)
+,153,G.Asrama Putra SD1 Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 1 (R. Asrama 16 orang 2 Barat/Utara)
+,154,G.Asrama Putra SD1 Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 1 (Kamar Mandi Barat)
+,155,G.Asrama Putra SD1 Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 1 (Kamar Mandi Timur)
+,156,G.Asrama Putra SD1 Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 1 (Ruang Pengasuh Barat)
+,157,G.Asrama Putra SD1 Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 1 (Ruang Pengasuh Timur)
+,158,G.Asrama Putra SD1 Lt.1,Mekanikal,Instalasi Air Bersih Lantai 1 (Titik A) (Barat)
+,159,G.Asrama Putra SD1 Lt.1,Mekanikal,Instalasi Air Bersih Lantai 1 (Titik B) (Timur)
+,160,G.Asrama Putra SD1 Lt.1,Mekanikal,Instalasi Air Bersih Ke Mainline
+,161,G.Asrama Putra SD1 Lt.1,Mekanikal,Instalasi Sprinkler Lantai-1
+,162,G.Asrama Putra SD1 Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 1 (Titik A) (Barat)
+,163,G.Asrama Putra SD1 Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 1 (Titik B) (Timur)
+,164,G.Asrama Putra SD1 Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Ke Biofilter (Timur)
+,165,G.Asrama Putra SD1 Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Ke Biofilter (Barat)
+14,166,G.Asrama Putra SD1 Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (R. Asrama 16 orang 1 Timur/Selatan)
+,167,G.Asrama Putra SD1 Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (R. Asrama 16 orang 2 Barat/Selatan)
+,168,G.Asrama Putra SD1 Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (R. Asrama 16 orang 1 Timur/Utara)
+,169,G.Asrama Putra SD1 Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (R. Asrama 16 orang 2 Barat/Utara)
+,170,G.Asrama Putra SD1 Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (Kamar Mandi Barat)
+,171,G.Asrama Putra SD1 Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (Kamar Mandi Timur)
+,172,G.Asrama Putra SD1 Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (Ruang Pengasuh Barat)
+,173,G.Asrama Putra SD1 Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (Ruang Pengasuh Timur)
+,174,G.Asrama Putra SD1 Lt.2,Mekanikal,Instalasi Air Bersih Lantai 2 (Titik A) (Barat)
+,175,G.Asrama Putra SD1 Lt.2,Mekanikal,Instalasi Air Bersih Lantai 2 (Titik B) (Timur)
+,176,G.Asrama Putra SD1 Lt.2,Mekanikal,Instalasi Sprinkler Lantai-2
+,177,G.Asrama Putra SD1 Lt.2,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 2 (Titik A) (Barat)
+,178,G.Asrama Putra SD1 Lt.2,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 2 (Titik B) (Timur)
+,179,G.Asrama Putra SD1 Lt.2,Mekanikal,Peralatan utama lantai atap
+,180,G.Asrama Putra SD1 Lt.2,Mekanikal,Pekerjaan Coring
+15,181,G.Asrama Putri SD2 Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (R. Asrama 16 orang 1 Timur/Selatan)
+,182,G.Asrama Putri SD2 Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (R. Asrama 16 orang 2 Barat/Selatan)
+,183,G.Asrama Putri SD2 Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (R. Asrama 16 orang 1 Timur/Utara)
+,184,G.Asrama Putri SD2 Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (R. Asrama 16 orang 2 Barat/Utara)
+,185,G.Asrama Putri SD2 Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (Kamar Mandi Barat)
+,186,G.Asrama Putri SD2 Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (Kamar Mandi Timur)
+,187,G.Asrama Putri SD2 Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (Ruang Pengasuh Barat)
+,188,G.Asrama Putri SD2 Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (Ruang Pengasuh Timur)
+,189,G.Asrama Putri SD2 Lt.1,Mekanikal,Instalasi Air Bersih Lantai 2 (Titik A) (Barat)
+,190,G.Asrama Putri SD2 Lt.1,Mekanikal,Instalasi Air Bersih Lantai 2 (Titik B) (Timur)
+,191,G.Asrama Putri SD2 Lt.1,Mekanikal,Instalasi Sprinkler Lantai-2
+,192,G.Asrama Putri SD2 Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 2 (Titik A) (Barat)
+,193,G.Asrama Putri SD2 Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 2 (Titik B) (Timur)
+,194,G.Asrama Putri SD2 Lt.1,Mekanikal,Peralatan utama lantai atap
+,195,G.Asrama Putri SD2 Lt.1,Mekanikal,Pekerjaan Coring
+16,196,G.Asrama Putri SD2 Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (R. Asrama 16 orang 1 Timur/Selatan)
+,197,G.Asrama Putri SD2 Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (R. Asrama 16 orang 2 Barat/Selatan)
+,198,G.Asrama Putri SD2 Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (R. Asrama 16 orang 1 Timur/Utara)
+,199,G.Asrama Putri SD2 Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (R. Asrama 16 orang 2 Barat/Utara)
+,200,G.Asrama Putri SD2 Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (Kamar Mandi Barat)
+,201,G.Asrama Putri SD2 Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (Kamar Mandi Timur)
+,202,G.Asrama Putri SD2 Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (Ruang Pengasuh Barat)
+,203,G.Asrama Putri SD2 Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (Ruang Pengasuh Timur)
+,204,G.Asrama Putri SD2 Lt.2,Mekanikal,Instalasi Air Bersih Lantai 2 (Titik A) (Barat)
+,205,G.Asrama Putri SD2 Lt.2,Mekanikal,Instalasi Air Bersih Lantai 2 (Titik B) (Timur)
+,206,G.Asrama Putri SD2 Lt.2,Mekanikal,Instalasi Sprinkler Lantai-2
+,207,G.Asrama Putri SD2 Lt.2,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 2 (Titik A)(Barat)
+,208,G.Asrama Putri SD2 Lt.2,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 2 (Titik B)(Timur)
+,209,G.Asrama Putri SD2 Lt.2,Mekanikal,Peralatan utama lantai atap
+,210,G.Asrama Putri SD2 Lt.2,Mekanikal,Pekerjaan Coring
+17,211,G.Asrama Putra SD2 Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 1 (R. Asrama 16 orang 1 Timur/Selatan)
+,212,G.Asrama Putra SD2 Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 1 (R. Asrama 16 orang 2 Barat/Selatan)
+,213,G.Asrama Putra SD2 Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 1 (R. Asrama 16 orang 1 Timur/Utara)
+,214,G.Asrama Putra SD2 Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 1 (R. Asrama 16 orang 2 Barat/Utara)
+,215,G.Asrama Putra SD2 Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 1 (Kamar Mandi Barat)
+,216,G.Asrama Putra SD2 Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 1 (Kamar Mandi Timur)
+,217,G.Asrama Putra SD2 Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 1 (Ruang Pengasuh Barat)
+,218,G.Asrama Putra SD2 Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 1 (Ruang Pengasuh Timur)
+,219,G.Asrama Putra SD2 Lt.1,Mekanikal,Instalasi Air Bersih Lantai 1 (Titik A) (Barat)
+,220,G.Asrama Putra SD2 Lt.1,Mekanikal,Instalasi Air Bersih Lantai 1 (Titik B) (Timur)
+,221,G.Asrama Putra SD2 Lt.1,Mekanikal,Instalasi Sprinkler Lantai-1
+,222,G.Asrama Putra SD2 Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 1 (Titik A) (Barat)
+,223,G.Asrama Putra SD2 Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 1 (Titik B) (Timur)
+,224,G.Asrama Putra SD2 Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Ke Biofilter (Timur)
+,225,G.Asrama Putra SD2 Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Ke Biofilter (Barat)
+18,226,G.Asrama Putra SD2 Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (R. Asrama 16 orang 1 Timur/Selatan)
+,227,G.Asrama Putra SD2 Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (R. Asrama 16 orang 2 Barat/Selatan)
+,228,G.Asrama Putra SD2 Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (R. Asrama 16 orang 1 Timur/Utara)
+,229,G.Asrama Putra SD2 Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (R. Asrama 16 orang 2 Barat/Utara)
+,230,G.Asrama Putra SD2 Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (Kamar Mandi Barat)
+,231,G.Asrama Putra SD2 Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (Kamar Mandi Timur)
+,232,G.Asrama Putra SD2 Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (Ruang Pengasuh Barat)
+,233,G.Asrama Putra SD2 Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (Ruang Pengasuh Timur)
+,234,G.Asrama Putra SD2 Lt.2,Mekanikal,Instalasi Air Bersih Lantai 2 (Titik A) (Barat)
+,235,G.Asrama Putra SD2 Lt.2,Mekanikal,Instalasi Air Bersih Lantai 2 (Titik B) (Timur)
+,236,G.Asrama Putra SD2 Lt.2,Mekanikal,Instalasi Sprinkler Lantai-2
+,237,G.Asrama Putra SD2 Lt.2,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 2 (Titik A) (Barat)
+,238,G.Asrama Putra SD2 Lt.2,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 2 (Titik B) (Timur)
+,239,G.Asrama Putra SD2 Lt.2,Mekanikal,Peralatan utama lantai atap
+,240,G.Asrama Putra SD2 Lt.2,Mekanikal,Pekerjaan Coring
+19,241,Kantin SD,Mekanikal,Pekerjaan Tata Udara Lantai 1
+,242,Kantin SD,Mekanikal,Instalasi Air Bersih Lantai 1 (Utara)
+,243,Kantin SD,Mekanikal,Instalasi Air Bersih Lantai 1 (Selatan)
+,244,Kantin SD,Mekanikal,Instalasi Air Bersih Ke Mainline
+,245,Kantin SD,Mekanikal,Instalasi Air Bekas Lantai-1
+,246,Kantin SD,Mekanikal,Instalasi Air Bekas Ke Uditch (Utara)
+,247,Kantin SD,Mekanikal,Instalasi Air Bekas Ke Uditch (Selatan)
+20,248,Kantin SMP,Mekanikal,Pekerjaan Tata Udara Lantai 1
+,249,Kantin SMP,Mekanikal,Instalasi Air Bersih Lantai 1 (Utara)
+,250,Kantin SMP,Mekanikal,Instalasi Air Bersih Lantai 1 (Selatan)
+,251,Kantin SMP,Mekanikal,Instalasi Air Bersih Ke Mainline
+,252,Kantin SMP,Mekanikal,Instalasi Air Bekas Lantai-1
+,253,Kantin SMP,Mekanikal,Instalasi Air Bekas Ke Uditch (Utara)
+,254,Kantin SMP,Mekanikal,Instalasi Air Bekas Ke Uditch (Selatan)
+21,255,Kantin SMA,Mekanikal,Pekerjaan Tata Udara Lantai 1
+,256,Kantin SMA,Mekanikal,Instalasi Air Bersih Lantai 1 (Utara)
+,257,Kantin SMA,Mekanikal,Instalasi Air Bersih Lantai 1 (Selatan)
+,258,Kantin SMA,Mekanikal,Instalasi Air Bersih Ke Mainline
+,259,Kantin SMA,Mekanikal,Instalasi Air Bekas Lantai-1
+,260,Kantin SMA,Mekanikal,Instalasi Air Bekas Ke Uditch (Utara)
+,261,Kantin SMA,Mekanikal,Instalasi Air Bekas Ke Uditch (Selatan)
+22,262,G.Asrama Putra SMP Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (R. Asrama 16 orang 1 Timur/Selatan)
+,263,G.Asrama Putra SMP Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (R. Asrama 16 orang 2 Barat/Selatan)
+,264,G.Asrama Putra SMP Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (R. Asrama 16 orang 1 Timur/Utara)
+,265,G.Asrama Putra SMP Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (R. Asrama 16 orang 2 Barat/Utara)
+,266,G.Asrama Putra SMP Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Kamar Mandi Barat)
+,267,G.Asrama Putra SMP Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Kamar Mandi Timur)
+,268,G.Asrama Putra SMP Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang Pengasuh Barat)
+,269,G.Asrama Putra SMP Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang Pengasuh Timur)
+,270,G.Asrama Putra SMP Lt.1,Mekanikal,Instalasi Air Bersih Lantai 1 (Titik A/ Barat)
+,271,G.Asrama Putra SMP Lt.1,Mekanikal,Instalasi Air Bersih Lantai 1 (Titik B/Timur)
+,272,G.Asrama Putra SMP Lt.1,Mekanikal,Instalasi Air Bersih Ke Mainline
+,273,G.Asrama Putra SMP Lt.1,Mekanikal,Instalasi Sprinkler Lantai-1
+,274,G.Asrama Putra SMP Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 1 (Titik A) (Barat) (Tanpa Biofilter)
+,275,G.Asrama Putra SMP Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 1 (Titik B) (Timur) (Tanpa Biofilter)
+,276,G.Asrama Putra SMP Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Ke Biofilter (Timur)
+,277,G.Asrama Putra SMP Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Ke Biofilter (Barat)
+23,278,G.Asrama Putra SMP Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (R. Asrama 16 orang 1 Timur/Selatan)
+,279,G.Asrama Putra SMP Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (R. Asrama 16 orang 2 Barat/Selatan)
+,280,G.Asrama Putra SMP Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (R. Asrama 16 orang 1 Timur/Utara)
+,281,G.Asrama Putra SMP Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (R. Asrama 16 orang 2 Barat/Utara)
+,282,G.Asrama Putra SMP Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (Kamar Mandi Barat)
+,283,G.Asrama Putra SMP Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (Kamar Mandi Timur)
+,284,G.Asrama Putra SMP Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (Ruang Pengasuh Barat)
+,285,G.Asrama Putra SMP Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (Ruang Pengasuh Timur)
+,286,G.Asrama Putra SMP Lt.2,Mekanikal,Instalasi Air Bersih Lantai 2 (Titik A/Barat)
+,287,G.Asrama Putra SMP Lt.2,Mekanikal,Instalasi Air Bersih Lantai 2 (Titik B/Timur)
+,288,G.Asrama Putra SMP Lt.2,Mekanikal,Instalasi Sprinkler Lantai-2
+,289,G.Asrama Putra SMP Lt.2,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 2 (Titik A) (Barat)
+,290,G.Asrama Putra SMP Lt.2,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 2 (Titik B) (Timur)
+,291,G.Asrama Putra SMP Lt.2,Mekanikal,Peralatan utama lantai atap
+,292,G.Asrama Putra SMP Lt.2,Mekanikal,Pekerjaan Coring
+24,293,G.Asrama Putri SMP Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 1 (R. Asrama 16 orang 1 Timur/Selatan)
+,294,G.Asrama Putri SMP Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 1 (R. Asrama 16 orang 2 Barat/Selatan)
+,295,G.Asrama Putri SMP Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 1 (R. Asrama 16 orang 1 Timur/Utara)
+,296,G.Asrama Putri SMP Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 1 (R. Asrama 16 orang 2 Barat/Utara)
+,297,G.Asrama Putri SMP Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 1 (Kamar Mandi Barat)
+,298,G.Asrama Putri SMP Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 1 (Kamar Mandi Timur)
+,299,G.Asrama Putri SMP Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 1 (Ruang Pengasuh Barat)
+,300,G.Asrama Putri SMP Lt.1,Mekanikal,Pekerjaan Tata Udara  Lantai 1 (Ruang Pengasuh Timur)
+,301,G.Asrama Putri SMP Lt.1,Mekanikal,Instalasi Air Bersih Lantai 1 (Titik A) (Barat)
+,302,G.Asrama Putri SMP Lt.1,Mekanikal,Instalasi Air Bersih Lantai 1 (Titik B) (Timur)
+,303,G.Asrama Putri SMP Lt.1,Mekanikal,Instalasi Air Bersih Ke Mainline
+,304,G.Asrama Putri SMP Lt.1,Mekanikal,Instalasi Sprinkler Lantai-1
+,305,G.Asrama Putri SMP Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 1 (Titik A)(Barat)
+,306,G.Asrama Putri SMP Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 1 (Titik B)(Timur)
+,307,G.Asrama Putri SMP Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Ke Biofilter (Timur)
+,308,G.Asrama Putri SMP Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Ke Biofilter (Barat)
+25,309,G.Asrama Putri SMP Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (R. Asrama 16 orang 1 Timur/Selatan)
+,310,G.Asrama Putri SMP Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (R. Asrama 16 orang 2 Barat/Selatan)
+,311,G.Asrama Putri SMP Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (R. Asrama 16 orang 1 Timur/Utara)
+,312,G.Asrama Putri SMP Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (R. Asrama 16 orang 2 Barat/Utara)
+,313,G.Asrama Putri SMP Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (Kamar Mandi Barat)
+,314,G.Asrama Putri SMP Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (Kamar Mandi Timur)
+,315,G.Asrama Putri SMP Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (Ruang Pengasuh Barat)
+,316,G.Asrama Putri SMP Lt.2,Mekanikal,Pekerjaan Tata Udara  Lantai 2 (Ruang Pengasuh Timur)
+,317,G.Asrama Putri SMP Lt.2,Mekanikal,Instalasi Air Bersih Lantai 2 (Titik A) (Barat)
+,318,G.Asrama Putri SMP Lt.2,Mekanikal,Instalasi Air Bersih Lantai 2 (Titik B) (Timur)
+,319,G.Asrama Putri SMP Lt.2,Mekanikal,Instalasi Sprinkler Lantai-2
+,320,G.Asrama Putri SMP Lt.2,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 2 (Titik A) (Barat)
+,321,G.Asrama Putri SMP Lt.2,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 2 (Titik B) (Timur)
+,322,G.Asrama Putri SMP Lt.2,Mekanikal,Peralatan utama lantai atap
+,323,G.Asrama Putri SMP Lt.2,Mekanikal,Pekerjaan Coring
+26,324,Kawasan,Mekanikal,Instalasi Penyambungan ke Pipa PDAM
+,325,Kawasan,Mekanikal,Instalasi Penyambungan dari Mobil Tangki
+,326,Kawasan,Mekanikal,"Instalasi Peralatan Utama Lantai 1 (Pompa Transfer Distribusi, Pompa Submersible)"
+,327,Kawasan,Mekanikal,Pemipaan Ruang Pompa Kawasan
+,328,Kawasan,Mekanikal,Instalasi Air Bersih Kawasan
+,329,Kawasan,Mekanikal,"Lighting Kawasan (PJU, Lampu Taman, dan Instalasi)"
+,330,Kawasan,Mekanikal,Pemipaan Hydrant Kawasan
+,331,Kawasan,Mekanikal,Instalasi Pemipaan Hydrant Box  ( Kawasan )
+,332,Kawasan,Mekanikal,Instalasi LVMDP ke MDP-1.1 Gedung SMA (Kabel NYFGBY 4 X 240 mmsq)
+,333,Kawasan,Mekanikal,Instalasi LVMDP ke MDP-2.1 Gedung Asrama Putra SMA (Kabel NYFGBY 4 X 150 mmsq)
+,334,Kawasan,Mekanikal,Instalasi LVMDP ke PP.Elektronik (Kabel NYY 3 X 6 mmsq)
+,335,Kawasan,Mekanikal,Instalasi LVMDP ke PC.Pompa Distribusi (Kabel NYY 4 X 10 mmsq)
+,336,Kawasan,Mekanikal,Instalasi LVMDP ke LP & PP Power House (Kabel NYY 4 X 6 mmsq)
+,337,Kawasan,Mekanikal,Instalasi LVMDP ke PC.Pompa Electric Pump (Kabel NYFGBY 4 X 150mm2)
+,338,Kawasan,Mekanikal,Instalasi LVMDP ke PC.Pompa Electric Pump (Kabel NYA 1 X 50 mmsq)
+,339,Kawasan,Mekanikal,Instalasi LVMDP ke PC.Pompa Jockey Pump (Kabel FRC 4 X 1 X 6 mmsq)
+,340,Kawasan,Mekanikal,Instalasi LVMDP ke PC.Pompa Jockey Pump (Kabel FRC 1 X 6 mmsq (Grounding))
+,341,Kawasan,Mekanikal,Instalasi LVMDP ke PC.Diesel Pump (RECTIFIER) (Kabel NYY 3 X 4mmsq)
+,342,Kawasan,Mekanikal,Instalasi MDP-1.1 Gedung SMA ke SDP-5 Gedung SD (Kabel NYFGBY 4 X 240 mmsq)
+,343,Kawasan,Mekanikal,Instalasi MDP-1.1 Gedung SMA ke PP&LP Gd.SERBAGUNA (Kabel NYFGBY 4 X 6mmsq)
+,344,Kawasan,Mekanikal,Instalasi MDP-2.1 Gedung Asrama Putra SMA ke PP&LP Dapur (Kabel NYFGBY 4 X 6 mM2)
+,345,Kawasan,Mekanikal,Instalasi MDP-2.1 Gedung Asrama Putra SMA ke PP&LP Gedung Ibadah (Kabel NYFGBY 4 X 6 mM2)
+,346,Kawasan,Mekanikal,Instalasi MDP-2.1 Gedung Asrama Putra SMA ke SDP-8 Gedung Asrama Putra SMA
+,347,Kawasan,Mekanikal,Instalasi MDP-2.1 Gedung Asrama Putra SMA ke SDP-3 Gedung Asrama Putri SMP
+,348,Kawasan,Mekanikal,Instalasi MDP-2.1 Gedung Asrama Putra SMA ke SDP-12 Gedung Rusun Guru Putra
+,349,Kawasan,Mekanikal,Instalasi SDP-5 Gedung SD ke SDP-2 Gedung SMP (Kabel NYFGBY 4 X 35 mmsq)
+,350,Kawasan,Mekanikal,Instalasi SDP-5 Gedung SD ke SDP-6 Gedung Asrama Putri 2 SD (Kabel NYFGBY 4 X 95 mmsq)
+,351,Kawasan,Mekanikal,Instalasi SDP-6 Gedung Asrama Putri 2 SD ke SDP-7 Gedung Asrama Putri 1 SD (Kabel NYFGBY 4 X 70 mmsq)
+,352,Kawasan,Mekanikal,Instalasi SDP-7 Gedung Asrama Putri 1 SD ke PP&LP KANTIN SD (Kabel NYFGBY 3 X 6 mmsq)
+,353,Kawasan,Mekanikal,Instalasi SDP-7 Gedung Asrama Putri 1 SD KE SDP-4 Gedung Asrama Putra 2 SD (Kabel NYFGBY 4 X 35 mmsq)
+,354,Kawasan,Mekanikal,Instalasi SDP-4 Gedung Asrama Putra 2 SD ke SDP-9 Gedung Asrama Putra 1 SD (Kabel NYFGBY 4 X 35 mmsq)
+,355,Kawasan,Mekanikal,Instalasi SDP-8 Gedung Asrama Putra SMA ke SDP-10 Gedung Asrama Putri SMA (Kabel NYFGBY 4 X 50 mmsq)
+,356,Kawasan,Mekanikal,Instalasi SDP-8 Gedung Asrama Putra SMA ke PP&LP Kantin SMA (Kabel NYFGBY 3 X 6 mM2)
+,357,Kawasan,Mekanikal,Instalasi SDP-10 Gedung Asrama Putri SMA ke SDP-11 Gedung Asrama Putra SMP (Kabel NYFGBY 4 X 35 mmsq)
+,358,Kawasan,Mekanikal,Instalasi SDP-11 Gedung Asrama Putra SMP ke LP&PP KANTIN SMP (Kabel NYFGBY 3 X 6 mmsq)
+,359,Kawasan,Mekanikal,Instalasi SDP-12 Gedung Rusun Guru Putra ke MCB Box MASJID (Kabel NYFGBY 3 X 6 mmsq)
+,360,Kawasan,Mekanikal,Instalasi PP&LP Power House ke MCB BOX Guest House (Kabel NYFGBY 3 X 6 mmsq)
+,361,Kawasan,Mekanikal,"Instalasi PP&LP Power House ke MCB Box Pos Jaga Depan (Kabel NYFGBY 3 X 2,5 mmsq)"
+,362,Kawasan,Mekanikal,"Instalasi PP&LP Dapur ke MCB Box Pos Jaga Belakang (Kabel NYFGBY 3 X 2,5 mmsq)"
+,363,Kawasan,Mekanikal,"Instalasi Panel PC.Pompa Distribusi Ke unit Pompa Distribusi (Kabel NYY 4 X 2,5 mmsq)"
+,364,Kawasan,Mekanikal,Instalasi PC.Pompa Electric Pump Ke Pompa Electrik Pump (Kabel FRC 4 X 1 X 150mm2 dan FRC  1 X 50 mM2  (Grounding))
+,365,Kawasan,Mekanikal,Pekerjaan Instalasi Panel PC.Jockey Pump Ke Pompa Jockey Menggunakan Kabel FRC 4 X 1 X 6mm2 dan FRC 1 X 6mm2 (Grounding)
+,366,Kawasan,Mekanikal,Pekerjaan Instalasi SDP SD ke LP&PP LT-1 Gedung SD Menggunakan Kabel NYY 4 X 16 mmsq
+,367,Kawasan,Mekanikal,Pekerjaan Instalasi SDP SD ke LP&PP LT-1 Gedung SD Menggunakan Kabel NYA 1 X 6 mmsq
+,368,Kawasan,Mekanikal,Pekerjaan Instalasi SDP SD ke LP&PP LT-2 Gedung SD Menggunakan Kabel NYY 4 X 16 mmsq
+,369,Kawasan,Mekanikal,Pekerjaan Instalasi SDP SD ke LP&PP LT-2 Gedung SD Menggunakan Kabel NYA 1 X 6 mmsq
+,370,Kawasan,Mekanikal,Pekerjaan Instalasi SDP SMP ke LP&PP LT-1 Gedung SMP Menggunakan Kabel NYY 4 X 16 mmsq
+,371,Kawasan,Mekanikal,Pekerjaan Instalasi SDP SMP ke LP&PP LT-1 Gedung SMP Menggunakan Kabel NYA 1 X 6 mmsq
+,372,Kawasan,Mekanikal,Pekerjaan Instalasi SDP SMP ke LP&PP LT-2 Gedung SMP Menggunakan Kabel NYY 4 X 16 mmsq
+,373,Kawasan,Mekanikal,Pekerjaan Instalasi SDP SMP ke LP&PP LT-2 Gedung SMP Menggunakan Kabel NYA 1 X 6 mmsq
+,374,Kawasan,Mekanikal,Pekerjaan Instalasi SDP SMA ke LP&PP LT-1 Gedung SMA Menggunakan Kabel NYY 4 X 16 mmsq
+,375,Kawasan,Mekanikal,Pekerjaan Instalasi SDP SMA ke LP&PP LT-1 Gedung SMA Menggunakan Kabel NYA 1 X 6 mmsq
+,376,Kawasan,Mekanikal,Pekerjaan Instalasi SDP SMA ke LP&PP LT-2 Gedung SMA Menggunakan Kabel NYY 4 X 16 mmsq
+,377,Kawasan,Mekanikal,Pekerjaan Instalasi SDP SMA ke LP&PP LT-2 Gedung SMA Menggunakan Kabel NYA 1 X 6 mmsq
+,378,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Rusun Guru-1 ke LP&PP LT-1 Gedung Rusun Guru-1 Menggunakan Kabel NYY 4 X 10 mmsq
+,379,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Rusun Guru-1 ke LP&PP LT-1 Gedung Rusun Guru-1 Menggunakan Kabel NYA 1 X 6 mmsq
+,380,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Rusun Guru-1 ke LP&PP LT-2 Gedung Rusun Guru-1 Menggunakan Kabel NYY 4 X 10 mmsq
+,381,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Rusun Guru-1 ke LP&PP LT-2 Gedung Rusun Guru-1 Menggunakan Kabel NYA 1 X 6 mmsq
+,382,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Rusun Guru-2 ke LP&PP LT-1 Gedung Rusun Guru-2 Menggunakan Kabel NYY 4 X 10 mmsq
+,383,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Rusun Guru-2 ke LP&PP LT-1 Gedung Rusun Guru-2 Menggunakan Kabel NYA 1 X 6 mmsq
+,384,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Rusun Guru-2 ke LP&PP LT-2 Gedung Rusun Guru-2 Menggunakan Kabel NYY 4 X 10 mmsq
+,385,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Rusun Guru-2 ke LP&PP LT-2 Gedung Rusun Guru-2 Menggunakan Kabel NYA 1 X 6 mmsq
+,386,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Asrama Putri SD-1 ke LP & PP LT-1 Gedung Asrama Putri SD-1 Menggunakan Kabel NYY 4 X 16 mmsq
+,387,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Asrama Putri SD-1 ke LP & PP LT-1 Gedung Asrama Putri SD-1 Menggunakan Kabel NYA 1 X 6 mmsq
+,388,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Asrama Putri SD-1 ke LP & PP LT-2 Gedung Asrama Putri SD-1 Menggunakan Kabel NYY 4 X 10 mmsq
+,389,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Asrama Putri SD-1 ke LP & PP LT-2 Gedung Asrama Putri SD-1 Menggunakan Kabel NYA 1 X 6 mmsq
+,390,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Asrama Putri SD-2 ke LP & PP LT-1 Gedung Asrama Putri SD-2 Menggunakan Kabel NYY 4 X 16 mmsq
+,391,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Asrama Putri SD-2 ke LP & PP LT-1 Gedung Asrama Putri SD-2 Menggunakan Kabel NYA 1 X 6 mmsq
+,392,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Asrama Putri SD-2 ke LP & PP LT-2 Gedung Asrama Putri SD-2 Menggunakan Kabel NYY 4 X 10 mmsq
+,393,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Asrama Putri SD-2 ke LP & PP LT-2 Gedung Asrama Putri SD-2 Menggunakan Kabel NYA 1 X 6 mmsq
+,394,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Asrama Putra SD-1 ke LP & PP LT-1 Gedung Asrama Putra SD-1 Menggunakan Kabel NYY 4 X 16 mmsq
+,395,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Asrama Putra SD-1 ke LP & PP LT-1 Gedung Asrama Putra SD-1 Menggunakan Kabel NYA 1 X 6 mmsq
+,396,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Asrama Putra SD-1 ke LP & PP LT-2 Gedung Asrama Putra SD-1 Menggunakan Kabel NYY 4 X 10 mmsq
+,397,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Asrama Putra SD-1 ke LP & PP LT-2 Gedung Asrama Putra SD-1 Menggunakan Kabel NYA 1 X 6 mmsq
+,398,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Asrama Putra SD-2 ke LP & PP LT-1 Gedung Asrama Putra SD-2 Menggunakan Kabel NYY 4 X 16 mmsq
+,399,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Asrama Putra SD-2 ke LP & PP LT-1 Gedung Asrama Putra SD-2 Menggunakan Kabel NYA 1 X 6 mmsq
+,400,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Asrama Putra SD-2 ke LP & PP LT-2 Gedung Asrama Putra SD-2 Menggunakan Kabel NYY 4 X 10 mmsq
+,401,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Asrama Putra SD-2 ke LP & PP LT-2 Gedung Asrama Putra SD-2 Menggunakan Kabel NYA 1 X 6 mmsq
+,402,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Asrama Putri SMP ke LP & PP LT-1 Gedung Asrama Putri SMP Menggunakan Kabel NYY 4 X 16 mmsq
+,403,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Asrama Putri SMP ke LP & PP LT-1 Gedung Asrama Putri SMP Menggunakan Kabel NYA 1 X 6 mmsq
+,404,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Asrama Putri SMP ke LP & PP LT-2 Gedung Asrama Putri SMP Menggunakan Kabel NYY 4 X 10 mmsq
+,405,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Asrama Putri SMP ke LP & PP LT-2 Gedung Asrama Putri SMP Menggunakan Kabel NYA 1 X 6 mmsq
+,406,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Asrama Putra SMP ke LP & PP LT-1 Gedung Asrama Putra SMP Menggunakan Kabel NYY 4 X 16 mmsq
+,407,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Asrama Putra SMP ke LP & PP LT-1 Gedung Asrama Putra SMP Menggunakan Kabel NYA 1 X 6 mmsq
+,408,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Asrama Putra SMP ke LP & PP LT-2 Gedung Asrama Putra SMP Menggunakan Kabel NYY 4 X 10 mmsq
+,409,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Asrama Putra SMP ke LP & PP LT-2 Gedung Asrama Putra SMP Menggunakan Kabel NYA 1 X 6 mmsq
+,410,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Asrama Putri SMA ke LP & PP LT-1 Gedung Asrama Putri SMA Menggunakan Kabel NYY 4 X 16 mmsq
+,411,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Asrama Putri SMA ke LP & PP LT-1 Gedung Asrama Putri SMA Menggunakan Kabel NYA 1 X 6 mmsq
+,412,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Asrama Putri SMA ke LP & PP LT-2 Gedung Asrama Putri SMA Menggunakan Kabel NYY 4 X 10 mmsq
+,413,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Asrama Putri SMA ke LP & PP LT-2 Gedung Asrama Putri SMA Menggunakan Kabel NYA 1 X 6 mmsq
+,414,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Asrama Putra SMA ke LP & PP LT-1 Gedung Asrama Putra SMA Menggunakan Kabel NYY 4 X 16 mmsq
+,415,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Asrama Putra SMA ke LP & PP LT-1 Gedung Asrama Putra SMA Menggunakan Kabel NYA 1 X 6 mmsq
+,416,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Asrama Putra SMA ke LP & PP LT-2 Gedung Asrama Putra SMA Menggunakan Kabel NYY 4 X 10 mmsq
+,417,Kawasan,Mekanikal,Pekerjaan Instalasi SDP Asrama Putra SMA ke LP & PP LT-2 Gedung Asrama Putra SMA Menggunakan Kabel NYA 1 X 6 mmsq
+,418,Kawasan,Mekanikal,Grounding Elektrikal Dan Elektronik Dalam Gedung
+27,419,G. SD Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Area Toilet Sisi Barat)
+,420,G. SD Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang Gudang Sisi Barat)
+,421,G. SD Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang UKS dan Kamar UKS)
+,422,G. SD Lt.1,Mekanikal,"Pekerjaan Tata Udara Lantai 1 (Ruang 1, Ruang 2)"
+,423,G. SD Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang BK OSIS)
+,424,G. SD Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang Server)
+,425,G. SD Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang Kepala TU)
+,426,G. SD Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang TU)
+,427,G. SD Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang Laktasi)
+,428,G. SD Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang Guru)
+,429,G. SD Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang Tamu)
+,430,G. SD Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang Wakasek)
+,431,G. SD Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang Rapat)
+,432,G. SD Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang Kepsek)
+,433,G. SD Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (R. Lab Kesenian)
+,434,G. SD Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (R. Lobby)
+,435,G. SD Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (R. Lab Keterampilan)
+,436,G. SD Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (R. Komunal)
+,437,G. SD Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Area Toilet Sisi Timur)
+,438,G. SD Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang Gudang Sisi Timur)
+,439,G. SD Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (4 Ruang Kelas Utara)
+,440,G. SD Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (R. Lab Komputer)
+,441,G. SD Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (R. Lab Bahasa)
+,442,G. SD Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (R. Perpustakaan)
+,443,G. SD Lt.1,Mekanikal,Instalasi Air Bersih Lantai 1 (Titik A) (Barat)
+,444,G. SD Lt.1,Mekanikal,Instalasi Air Bersih Lantai 1 (Titik B) (Timur)
+,445,G. SD Lt.1,Mekanikal,Instalasi Air Bersih Lantai 1 (Titik C) (Ruang Laktasi)
+,446,G. SD Lt.1,Mekanikal,Instalasi Air Bersih Ke Mainline
+,447,G. SD Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 1 (Titik A) (Barat)
+,448,G. SD Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 1 (Titik B) (Timur)
+,449,G. SD Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Ke Biofilter (Timur)
+,450,G. SD Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Ke Biofilter (Barat)
+28,451,G. SD Lt.2,Mekanikal,Pekerjaan Tata Udara Lantai 2 (Area Toilet Sisi Barat)
+,452,G. SD Lt.2,Mekanikal,Pekerjaan Tata Udara Lantai 2 (5 Ruang Kelas Selatan)
+,453,G. SD Lt.2,Mekanikal,Pekerjaan Tata Udara Lantai 2 (3 Ruang Kelas Timur)
+,454,G. SD Lt.2,Mekanikal,Pekerjaan Tata Udara Lantai 2 (Area Toilet Sisi Timur)
+,455,G. SD Lt.2,Mekanikal,Pekerjaan Tata Udara Lantai 2 (Ruang Gudang)
+,456,G. SD Lt.2,Mekanikal,Pekerjaan Tata Udara Lantai 2 (5 Ruang Kelas Utara)
+,457,G. SD Lt.2,Mekanikal,Pekerjaan Tata Udara Lantai 2 (3 Ruang Kelas Barat)
+,458,G. SD Lt.2,Mekanikal,Instalasi Air Bersih Lantai 2 (Titik A) (Barat)
+,459,G. SD Lt.2,Mekanikal,Instalasi Air Bersih Lantai 2 (Titik B) (Timur)
+,460,G. SD Lt.2,Mekanikal,Instalasi Air Hujan
+,461,G. SD Lt.2,Mekanikal,Instalasi Air Bekas dan Kotor Lantai-2 (Titik A) (Barat)
+,462,G. SD Lt.2,Mekanikal,Instalasi Air Bekas dan Kotor Lantai-2 (Titik B) (Timur)
+,463,G. SD Lt.2,Mekanikal,Pekerjaan Coring
+29,464,Gedung Masjid,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang Sholat)
+,465,Gedung Masjid,Mekanikal,Instalasi Air Bersih Lantai 1 (Titik A) (Utara/Barat)
+,466,Gedung Masjid,Mekanikal,Instalasi Air Bersih Lantai 1 (Titik B) (Selatan/Barat)
+,467,Gedung Masjid,Mekanikal,Instalasi Air Bersih Lantai 1 (Titik C) (Utara/Timur)
+,468,Gedung Masjid,Mekanikal,Instalasi Air Bersih Lantai 1 (Titik D) (Selatan/TImur)
+,469,Gedung Masjid,Mekanikal,Instalasi Air Bersih Ke Mainline
+,470,Gedung Masjid,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 1(Titik A) (Utara)
+,471,Gedung Masjid,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 1(Titik B) (Selatan)
+,472,Gedung Masjid,Mekanikal,Instalasi Air Bekas dan Kotor Ke Biofilter (Utara)
+,473,Gedung Masjid,Mekanikal,Instalasi Air Bekas dan Kotor Ke Biofilter (Selatan)
+30,474,Gedung Ibadah,Mekanikal,Pekerjaan Tata Udara
+,475,Gedung Ibadah,Mekanikal,Instalasi Air Bersih
+,476,Gedung Ibadah,Mekanikal,Instalasi Air Bersih Ke Mainline
+,477,Gedung Ibadah,Mekanikal,Instalasi Air Bekas dan Kotor
+,478,Gedung Ibadah,Mekanikal,Instalasi Air Bekas dan Kotor Ke Biofilter
+31,479,Gedung Guesthouse Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Kamar Tidur + Kamar Mandi)
+,480,Gedung Guesthouse Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang Komunal)
+,481,Gedung Guesthouse Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Area Loby)
+,482,Gedung Guesthouse Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 2 (Kamar Tidur + Kamar Mandi)
+,483,Gedung Guesthouse Lt.1,Mekanikal,Instalasi Air Bersih Lantai 1 (Titik A) (Barat)
+,484,Gedung Guesthouse Lt.1,Mekanikal,Instalasi Air Bersih Lantai 1 (Titik B) (Timur)
+,485,Gedung Guesthouse Lt.1,Mekanikal,Instalasi Air Bersih Lantai 2
+,486,Gedung Guesthouse Lt.1,Mekanikal,Instalasi Air Bersih Ke Mainline
+,487,Gedung Guesthouse Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 1 (Titik A)
+,488,Gedung Guesthouse Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Ke Biofilter (Timur)
+,489,Gedung Guesthouse Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 2 (Titik A)
+32,490,Gedung Guesthouse Lt.2,Mekanikal,Pekerjaan Tata Udara Lantai 2 (Kamar Tidur + Kamar Mandi)
+,491,Gedung Guesthouse Lt.2,Mekanikal,Instalasi Air Bersih Lantai 2
+,492,Gedung Guesthouse Lt.2,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 2 (Titik A)
+,493,Gedung Guesthouse Lt.2,Mekanikal,Pekerjaan Coring
+33,494,G.Asrama Putra SMA Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (R. Asrama 16 orang 1 Timur/Selatan)
+,495,G.Asrama Putra SMA Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (R. Asrama 16 orang 2 Barat/Selatan)
+,496,G.Asrama Putra SMA Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (R. Asrama 16 orang 1 Timur/Utara)
+,497,G.Asrama Putra SMA Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (R. Asrama 16 orang 2 Barat/Utara)
+,498,G.Asrama Putra SMA Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Kamar Mandi Barat)
+,499,G.Asrama Putra SMA Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Kamar Mandi Timur)
+,500,G.Asrama Putra SMA Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang Pengasuh Barat)
+,501,G.Asrama Putra SMA Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang Pengasuh Timur)
+,502,G.Asrama Putra SMA Lt.1,Mekanikal,Instalasi Air Bersih Lantai 1 (Titik A)
+,503,G.Asrama Putra SMA Lt.1,Mekanikal,Instalasi Air Bersih Lantai 1 (Titik B)
+,504,G.Asrama Putra SMA Lt.1,Mekanikal,Instalasi Air Bersih Ke Mainline
+,505,G.Asrama Putra SMA Lt.1,Mekanikal,Instalasi Sprinkler Lantai-1
+,506,G.Asrama Putra SMA Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 1 (Titik A)(Barat)
+,507,G.Asrama Putra SMA Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 1 (Titik B)(Timur)
+,508,G.Asrama Putra SMA Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Ke Biofilter (Timur)
+,509,G.Asrama Putra SMA Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Ke Biofilter (Barat)
+34,510,G.Asrama Putra SMA Lt.2,Mekanikal,Pekerjaan Tata Udara Lantai 2 (R. Asrama 16 orang 1 Timur/Selatan)
+,511,G.Asrama Putra SMA Lt.2,Mekanikal,Pekerjaan Tata Udara Lantai 2 (R. Asrama 16 orang 2 Barat/Selatan)
+,512,G.Asrama Putra SMA Lt.2,Mekanikal,Pekerjaan Tata Udara Lantai 2 (R. Asrama 16 orang 1 Timur/Utara)
+,513,G.Asrama Putra SMA Lt.2,Mekanikal,Pekerjaan Tata Udara Lantai 2 (R. Asrama 16 orang 2 Barat/Utara)
+,514,G.Asrama Putra SMA Lt.2,Mekanikal,Pekerjaan Tata Udara Lantai 2 (Kamar Mandi Barat)
+,515,G.Asrama Putra SMA Lt.2,Mekanikal,Pekerjaan Tata Udara Lantai 2 (Kamar Mandi Timur)
+,516,G.Asrama Putra SMA Lt.2,Mekanikal,Pekerjaan Tata Udara Lantai 2 (Ruang Pengasuh Barat)
+,517,G.Asrama Putra SMA Lt.2,Mekanikal,Pekerjaan Tata Udara Lantai 2 (Ruang Pengasuh Timur)
+,518,G.Asrama Putra SMA Lt.2,Mekanikal,Instalasi Air Bersih Lantai 2 (Titik A)
+,519,G.Asrama Putra SMA Lt.2,Mekanikal,Instalasi Air Bersih Lantai 2 (Titik B)
+,520,G.Asrama Putra SMA Lt.2,Mekanikal,Instalasi Sprinkler Lantai-2
+,521,G.Asrama Putra SMA Lt.2,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 2 (Titik A) (Barat)
+,522,G.Asrama Putra SMA Lt.2,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 2 (Titik B) (Timur)
+,523,G.Asrama Putra SMA Lt.2,Mekanikal,Peralatan utama lantai atap
+,524,G.Asrama Putra SMA Lt.2,Mekanikal,Pekerjaan Coring
+35,525,G.Asrama Putri SMA Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (R. Asrama 16 orang 1 Timur/Selatan)
+,526,G.Asrama Putri SMA Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (R. Asrama 16 orang 2 Barat/Selatan)
+,527,G.Asrama Putri SMA Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (R. Asrama 16 orang 1 Timur/Utara)
+,528,G.Asrama Putri SMA Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (R. Asrama 16 orang 2 Barat/Utara)
+,529,G.Asrama Putri SMA Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Kamar Mandi Barat)
+,530,G.Asrama Putri SMA Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Kamar Mandi Timur)
+,531,G.Asrama Putri SMA Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang Pengasuh Barat)
+,532,G.Asrama Putri SMA Lt.1,Mekanikal,Pekerjaan Tata Udara Lantai 1 (Ruang Pengasuh Timur)
+,533,G.Asrama Putri SMA Lt.1,Mekanikal,Instalasi Air Bersih Lantai 1 (Titik A)
+,534,G.Asrama Putri SMA Lt.1,Mekanikal,Instalasi Air Bersih Lantai 1 (Titik B)
+,535,G.Asrama Putri SMA Lt.1,Mekanikal,Instalasi Air Bersih Ke Mainline
+,536,G.Asrama Putri SMA Lt.1,Mekanikal,Instalasi Sprinkler Lantai-1
+,537,G.Asrama Putri SMA Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 1 (Titik A)(Barat)
+,538,G.Asrama Putri SMA Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 1 (Titik B)(Timur)
+,539,G.Asrama Putri SMA Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Ke Biofilter (Timur)
+,540,G.Asrama Putri SMA Lt.1,Mekanikal,Instalasi Air Bekas dan Kotor Ke Biofilter (Barat)
+36,541,G.Asrama Putri SMA Lt.2,Mekanikal,Pekerjaan Tata Udara Lantai 2 (R. Asrama 16 orang 1 Timur/Selatan)
+,542,G.Asrama Putri SMA Lt.2,Mekanikal,Pekerjaan Tata Udara Lantai 2 (R. Asrama 16 orang 2 Barat/Selatan)
+,543,G.Asrama Putri SMA Lt.2,Mekanikal,Pekerjaan Tata Udara Lantai 2 (R. Asrama 16 orang 1 Timur/Utara)
+,544,G.Asrama Putri SMA Lt.2,Mekanikal,Pekerjaan Tata Udara Lantai 2 (R. Asrama 16 orang 2 Barat/Utara)
+,545,G.Asrama Putri SMA Lt.2,Mekanikal,Pekerjaan Tata Udara Lantai 2 (Kamar Mandi Barat)
+,546,G.Asrama Putri SMA Lt.2,Mekanikal,Pekerjaan Tata Udara Lantai 2 (Kamar Mandi Timur)
+,547,G.Asrama Putri SMA Lt.2,Mekanikal,Pekerjaan Tata Udara Lantai 2 (Ruang Pengasuh Barat)
+,548,G.Asrama Putri SMA Lt.2,Mekanikal,Pekerjaan Tata Udara Lantai 2 (Ruang Pengasuh Timur)
+,549,G.Asrama Putri SMA Lt.2,Mekanikal,Instalasi Air Bersih Lantai 2 (Titik A)
+,550,G.Asrama Putri SMA Lt.2,Mekanikal,Instalasi Air Bersih Lantai 2 (Titik B)
+,551,G.Asrama Putri SMA Lt.2,Mekanikal,Instalasi Air Hujan
+,552,G.Asrama Putri SMA Lt.2,Mekanikal,Instalasi Sprinkler Lantai-2
+,553,G.Asrama Putri SMA Lt.2,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 2 (Titik A) (Barat)
+,554,G.Asrama Putri SMA Lt.2,Mekanikal,Instalasi Air Bekas dan Kotor Lantai 2 (Titik B) (Timur)
+,555,G.Asrama Putri SMA Lt.2,Mekanikal,Peralatan utama lantai atap
+,556,G.Asrama Putri SMA Lt.2,Mekanikal,Pekerjaan Coring
+1,557,G.GSG,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Direktur)
+,558,G.GSG,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Toilet Pria Barat)
+,559,G.GSG,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Toilet Wanita Barat)
+,560,G.GSG,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Toilet Difabel Barat)
+,561,G.GSG,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Janitor)
+,562,G.GSG,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Gudang Alat)
+,563,G.GSG,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Persiapan)
+,564,G.GSG,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Kontrol)
+,565,G.GSG,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Area Panel)
+,566,G.GSG,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Toilet Pria Timur)
+,567,G.GSG,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Toilet Wanita Timur)
+,568,G.GSG,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Staf Administrasi)
+,569,G.GSG,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Serbaguna)
+,570,G.GSG,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Multifungsi Barat)
+,571,G.GSG,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Multifungsi Timur)
+,572,G.GSG,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Area Teras Barat)
+,573,G.GSG,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Area Teras Timur)
+,574,G.GSG,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Area Teras Selatan)
+,575,G.GSG,Elektrikal,Koneksi ke Panel Lantai 1
+,576,G.GSG,Elektrikal,Instalasi Kabel Tray Lantai 1
+2,577,Rumah Pompa,Elektrikal,Lighting Dan Stop Kontak
+,578,Rumah Pompa,Elektrikal,Koneksi ke Panel
+3,579,Power House,Elektrikal,Lighting Dan Stop Kontak
+,580,Power House,Elektrikal,Koneksi ke Panel
+,581,Power House,Elektrikal,Instalasi Kabel Ladder
+,582,Power House,Elektrikal,Kabel Feeder P.Cubicle Teg. Menengah sisi PLN Out going Ke Panel Cubicle Incoming Pelanggan
+,583,Power House,Elektrikal,Kabel Feeder P.Cubicle Teg. Menengah sisi Pelanggan Ke Trafo 630KVA
+,584,Power House,Elektrikal,Kabel Feeder Pekerjaan Skun dan Isolator Untuk Penggantian kabel 20 KV Joint sleeve 120mM2 Cu Compression [ skun lubang (unit)
+,585,Power House,Elektrikal,Kabel Feeder Pengadaan dan Pemasangan instalasi Reychem 20kV
+,586,Power House,Elektrikal,Kabel Feeder Trafo Baru 630 KVA ke In Coming LVMDP Power House
+,587,Power House,Elektrikal,Kabel Feeder Genset ke LVMDP
+,588,Power House,Elektrikal,"Pekerjaan Tanki Mingguan Genset 1000L Lengkap dengan Support, Alat Bantu dan Assesoris"
+,589,Power House,Elektrikal,"Pekerjaan Knalpot silincer Ø 6"" + jaketing (ex lokal) Lengkap dengan Support & Assesoris"
+4,590,Gedung Dapur dan Gudang,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Area Toilet)
+,591,Gedung Dapur dan Gudang,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Penerimaan)
+,592,Gedung Dapur dan Gudang,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Area Cuci)
+,593,Gedung Dapur dan Gudang,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Area Tandon)
+,594,Gedung Dapur dan Gudang,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Penyajian)
+,595,Gedung Dapur dan Gudang,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Gudang Kitchen Lab)
+,596,Gedung Dapur dan Gudang,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Cool Storage)
+,597,Gedung Dapur dan Gudang,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Dry Storage)
+,598,Gedung Dapur dan Gudang,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Alat Masak)
+,599,Gedung Dapur dan Gudang,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Kitchen Lab)
+,600,Gedung Dapur dan Gudang,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Area Memasak)
+,601,Gedung Dapur dan Gudang,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Area Cuci Alat)
+,602,Gedung Dapur dan Gudang,Elektrikal,Koneksi ke Panel Lantai 1
+,603,Gedung Dapur dan Gudang,Elektrikal,Instalasi Kabel Tray Dapur dan Gudang
+,604,Gedung Dapur dan Gudang,Elektrikal,Proteksi Petir Dapur dan Gudang
+5,605,Rusun Guru 1 Lt. 1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (6 Ruangan Utara)
+,606,Rusun Guru 1 Lt. 1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (6 Ruangan Selatan)
+,607,Rusun Guru 1 Lt. 1,Elektrikal,Koneksi ke Panel Lantai 1
+,608,Rusun Guru 1 Lt. 1,Elektrikal,Instalasi Kabel Tray Lantai 1
+6,609,Rusun Guru 1 Lt. 2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (6 Ruangan Utara)
+,610,Rusun Guru 1 Lt. 2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (6 Ruangan Selatan)
+,611,Rusun Guru 1 Lt. 2,Elektrikal,Koneksi ke Panel Lantai 2
+,612,Rusun Guru 1 Lt. 2,Elektrikal,Instalasi Kabel Tray Lantai 2
+,613,Rusun Guru 1 Lt. 2,Elektrikal,Proteksi Petir
+7,614,Rusun Guru 2 Lt. 1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (6 Titik Utara)
+,615,Rusun Guru 2 Lt. 1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (6 Titik Selatan)
+,616,Rusun Guru 2 Lt. 1,Elektrikal,Koneksi ke Panel Lantai 1
+,617,Rusun Guru 2 Lt. 1,Elektrikal,Instalasi Kabel Tray Lantai 1
+8,618,Rusun Guru 2 Lt. 2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (6 Titik Utara)
+,619,Rusun Guru 2 Lt. 2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (6 Titik Selatan)
+,620,Rusun Guru 2 Lt. 2,Elektrikal,Koneksi ke Panel Lantai 2
+,621,Rusun Guru 2 Lt. 2,Elektrikal,Instalasi Kabel Tray Lantai 2
+,622,Rusun Guru 2 Lt. 2,Elektrikal,Proteksi Petir
+9,623,G.SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Area Toilet Sisi Barat)
+,624,G.SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Area Selasar / Tangga Barat)
+,625,G.SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Lab Kimia)
+,626,G.SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Lab Biologi)
+,627,G.SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Lab Fisika)
+,628,G.SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Lab Bahasa & Komputer)
+,629,G.SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Perpustakaan)
+,630,G.SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Server)
+,631,G.SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Area Toilet Sisi Timur)
+,632,G.SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Gudang)
+,633,G.SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang UKS dan Kamar UKS)
+,634,G.SMP Lt.1,Elektrikal,"Lighting Dan Stop Kontak Lantai 1 (Ruang 1, Ruang 2, Ruang 3)"
+,635,G.SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang UKS dan Kamar UKS)
+,636,G.SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang BK OSIS)
+,637,G.SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Server)
+,638,G.SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang TU)
+,639,G.SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Laktasi)
+,640,G.SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Guru)
+,641,G.SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Tunggu)
+,642,G.SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Wakasek)
+,643,G.SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Rapat Kepsek)
+,644,G.SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Kepsek)
+,645,G.SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Area Selasar Utama)
+,646,G.SMP Lt.1,Elektrikal,Koneksi ke Panel Lantai 1
+,647,G.SMP Lt.1,Elektrikal,Instalasi Kabel Tray Lantai 1
+10,648,G.SMP Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Area Toilet Sisi Barat)
+,649,G.SMP Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Area Selasar / Tangga Barat)
+,650,G.SMP Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (4 Ruang Kelas Selatan)
+,651,G.SMP Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (2 Ruang Kelas Timur)
+,652,G.SMP Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Area Toilet Sisi Timur)
+,653,G.SMP Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Gudang)
+,654,G.SMP Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (4 Ruang Kelas Utara)
+,655,G.SMP Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Area Selasar Utama)
+,656,G.SMP Lt.2,Elektrikal,Koneksi ke Panel Lantai 2
+,657,G.SMP Lt.2,Elektrikal,Instalasi Kabel Tray Lantai 2
+,658,G.SMP Lt.2,Elektrikal,Proteksi Petir
+11,659,G.Asrama Putri SD1 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Cuci Jemur Barat)
+,660,G.Asrama Putri SD1 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Cuci Jemur Timur)
+,661,G.Asrama Putri SD1 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Asrama 16 orang 1 Timur/Selatan)
+,662,G.Asrama Putri SD1 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Asrama 16 orang 2 Barat/Selatan)
+,663,G.Asrama Putri SD1 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Asrama 16 orang 1 Timur/Utara)
+,664,G.Asrama Putri SD1 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Asrama 16 orang 2 Barat/Utara)
+,665,G.Asrama Putri SD1 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Kamar Mandi Barat)
+,666,G.Asrama Putri SD1 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Kamar Mandi Timur)
+,667,G.Asrama Putri SD1 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Pengasuh Barat)
+,668,G.Asrama Putri SD1 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Pengasuh Timur)
+,669,G.Asrama Putri SD1 Lt.1,Elektrikal,Koneksi ke Panel Lantai 1
+,670,G.Asrama Putri SD1 Lt.1,Elektrikal,Instalasi Kabel Tray Lantai 1
+12,671,G.Asrama Putri SD1 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Cuci Jemur Barat)
+,672,G.Asrama Putri SD1 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Cuci Jemur Timur)
+,673,G.Asrama Putri SD1 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 1 Timur/Selatan)
+,674,G.Asrama Putri SD1 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 2 Barat/Selatan)
+,675,G.Asrama Putri SD1 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 1 Timur/Utara)
+,676,G.Asrama Putri SD1 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 2 Barat/Utara)
+,677,G.Asrama Putri SD1 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Mandi Barat)
+,678,G.Asrama Putri SD1 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Mandi Timur)
+,679,G.Asrama Putri SD1 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Pengasuh Barat)
+,680,G.Asrama Putri SD1 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Pengasuh Timur)
+,681,G.Asrama Putri SD1 Lt.2,Elektrikal,Koneksi ke Panel Lantai 2
+,682,G.Asrama Putri SD1 Lt.2,Elektrikal,Instalasi Kabel Tray Lantai 2
+,683,G.Asrama Putri SD1 Lt.2,Elektrikal,Proteksi Petir
+13,684,G.Asrama Putra SD1 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Cuci Jemur Barat)
+,685,G.Asrama Putra SD1 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Cuci Jemur Timur)
+,686,G.Asrama Putra SD1 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Asrama 16 orang 1 Timur/Selatan)
+,687,G.Asrama Putra SD1 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Asrama 16 orang 2 Barat/Selatan)
+,688,G.Asrama Putra SD1 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Asrama 16 orang 1 Timur/Utara)
+,689,G.Asrama Putra SD1 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Asrama 16 orang 2 Barat/Utara)
+,690,G.Asrama Putra SD1 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Kamar Mandi Barat)
+,691,G.Asrama Putra SD1 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Kamar Mandi Timur)
+,692,G.Asrama Putra SD1 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Pengasuh Barat)
+,693,G.Asrama Putra SD1 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Pengasuh Timur)
+,694,G.Asrama Putra SD1 Lt.1,Elektrikal,Koneksi ke Panel Lantai 1
+,695,G.Asrama Putra SD1 Lt.1,Elektrikal,Instalasi Kabel Tray Lantai 1
+14,696,G.Asrama Putra SD1 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Cuci Jemur Barat)
+,697,G.Asrama Putra SD1 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Cuci Jemur Timur)
+,698,G.Asrama Putra SD1 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 1 Timur/Selatan)
+,699,G.Asrama Putra SD1 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 2 Barat/Selatan)
+,700,G.Asrama Putra SD1 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 1 Timur/Utara)
+,701,G.Asrama Putra SD1 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 2 Barat/Utara)
+,702,G.Asrama Putra SD1 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Mandi Barat)
+,703,G.Asrama Putra SD1 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Mandi Timur)
+,704,G.Asrama Putra SD1 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Pengasuh Barat)
+,705,G.Asrama Putra SD1 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Pengasuh Timur)
+,706,G.Asrama Putra SD1 Lt.2,Elektrikal,Koneksi ke Panel Lantai 2
+,707,G.Asrama Putra SD1 Lt.2,Elektrikal,Instalasi Kabel Tray Lantai 2
+,708,G.Asrama Putra SD1 Lt.2,Elektrikal,Proteksi Petir
+15,709,G.Asrama Putri SD2 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Cuci Jemur Barat)
+,710,G.Asrama Putri SD2 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Cuci Jemur Timur)
+,711,G.Asrama Putri SD2 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 1 Timur/Selatan)
+,712,G.Asrama Putri SD2 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 2 Barat/Selatan)
+,713,G.Asrama Putri SD2 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 1 Timur/Utara)
+,714,G.Asrama Putri SD2 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 2 Barat/Utara)
+,715,G.Asrama Putri SD2 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Mandi Barat)
+,716,G.Asrama Putri SD2 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Mandi Timur)
+,717,G.Asrama Putri SD2 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Pengasuh Barat)
+,718,G.Asrama Putri SD2 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Pengasuh Timur)
+,719,G.Asrama Putri SD2 Lt.1,Elektrikal,Koneksi ke Panel Lantai 2
+,720,G.Asrama Putri SD2 Lt.1,Elektrikal,Instalasi Kabel Tray Lantai 2
+,721,G.Asrama Putri SD2 Lt.1,Elektrikal,Proteksi Petir
+16,722,G.Asrama Putri SD2 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Cuci Jemur Barat)
+,723,G.Asrama Putri SD2 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Cuci Jemur Timur)
+,724,G.Asrama Putri SD2 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 1 Timur/Selatan)
+,725,G.Asrama Putri SD2 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 2 Barat/Selatan)
+,726,G.Asrama Putri SD2 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 1 Timur/Utara)
+,727,G.Asrama Putri SD2 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 2 Barat/Utara)
+,728,G.Asrama Putri SD2 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Mandi Barat)
+,729,G.Asrama Putri SD2 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Mandi Timur)
+,730,G.Asrama Putri SD2 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Pengasuh Barat)
+,731,G.Asrama Putri SD2 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Pengasuh Timur)
+,732,G.Asrama Putri SD2 Lt.2,Elektrikal,Koneksi ke Panel Lantai 2
+,733,G.Asrama Putri SD2 Lt.2,Elektrikal,Instalasi Kabel Tray Lantai 2
+,734,G.Asrama Putri SD2 Lt.2,Elektrikal,Proteksi Petir
+17,735,G.Asrama Putra SD2 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Cuci Jemur Barat)
+,736,G.Asrama Putra SD2 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Cuci Jemur Timur)
+,737,G.Asrama Putra SD2 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Asrama 16 orang 1 Timur/Selatan)
+,738,G.Asrama Putra SD2 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Asrama 16 orang 2 Barat/Selatan)
+,739,G.Asrama Putra SD2 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Asrama 16 orang 1 Timur/Utara)
+,740,G.Asrama Putra SD2 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Asrama 16 orang 2 Barat/Utara)
+,741,G.Asrama Putra SD2 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Kamar Mandi Barat)
+,742,G.Asrama Putra SD2 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Kamar Mandi Timur)
+,743,G.Asrama Putra SD2 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Pengasuh Barat)
+,744,G.Asrama Putra SD2 Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Pengasuh Timur)
+,745,G.Asrama Putra SD2 Lt.1,Elektrikal,Koneksi ke Panel Lantai 1
+,746,G.Asrama Putra SD2 Lt.1,Elektrikal,Instalasi Kabel Tray Lantai 1
+18,747,G.Asrama Putra SD2 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Cuci Jemur Barat)
+,748,G.Asrama Putra SD2 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Cuci Jemur Timur)
+,749,G.Asrama Putra SD2 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 1 Timur/Selatan)
+,750,G.Asrama Putra SD2 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 2 Barat/Selatan)
+,751,G.Asrama Putra SD2 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 1 Timur/Utara)
+,752,G.Asrama Putra SD2 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 2 Barat/Utara)
+,753,G.Asrama Putra SD2 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Mandi Barat)
+,754,G.Asrama Putra SD2 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Mandi Timur)
+,755,G.Asrama Putra SD2 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Pengasuh Barat)
+,756,G.Asrama Putra SD2 Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Pengasuh Timur)
+,757,G.Asrama Putra SD2 Lt.2,Elektrikal,Koneksi ke Panel Lantai 2
+,758,G.Asrama Putra SD2 Lt.2,Elektrikal,Instalasi Kabel Tray Lantai 2
+,759,G.Asrama Putra SD2 Lt.2,Elektrikal,Proteksi Petir
+19,760,Kantin SD,Elektrikal,Lighting Dan Stop Kontak Lantai 1
+,761,Kantin SD,Elektrikal,Koneksi ke Panel Lantai 1
+,762,Kantin SD,Elektrikal,Instalasi Kabel Tray Lantai 1
+,763,Kantin SD,Elektrikal,Proteksi Petir
+20,764,Kantin SMP,Elektrikal,Lighting Dan Stop Kontak Lantai 1
+,765,Kantin SMP,Elektrikal,Koneksi ke Panel Lantai 1
+,766,Kantin SMP,Elektrikal,Instalasi Kabel Tray Lantai 1
+,767,Kantin SMP,Elektrikal,Proteksi Petir
+21,768,Kantin SMA,Elektrikal,Lighting Dan Stop Kontak Lantai 1
+,769,Kantin SMA,Elektrikal,Koneksi ke Panel Lantai 1
+,770,Kantin SMA,Elektrikal,Instalasi Kabel Tray Lantai 1
+,771,Kantin SMA,Elektrikal,Proteksi Petir
+22,772,G.Asrama Putra SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Cuci Jemur Barat)
+,773,G.Asrama Putra SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Cuci Jemur Timur)
+,774,G.Asrama Putra SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Asrama 16 orang 1 Timur/Selatan)
+,775,G.Asrama Putra SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Asrama 16 orang 2 Barat/Selatan)
+,776,G.Asrama Putra SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Asrama 16 orang 1 Timur/Utara)
+,777,G.Asrama Putra SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Asrama 16 orang 2 Barat/Utara)
+,778,G.Asrama Putra SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Kamar Mandi Barat)
+,779,G.Asrama Putra SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Kamar Mandi Timur)
+,780,G.Asrama Putra SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Pengasuh Barat)
+,781,G.Asrama Putra SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Pengasuh Timur)
+,782,G.Asrama Putra SMP Lt.1,Elektrikal,Koneksi ke Panel Lantai 1
+,783,G.Asrama Putra SMP Lt.1,Elektrikal,Instalasi Kabel Tray Lantai 1
+23,784,G.Asrama Putra SMP Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Cuci Jemur Barat)
+,785,G.Asrama Putra SMP Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Cuci Jemur Timur)
+,786,G.Asrama Putra SMP Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 1 Timur/Selatan)
+,787,G.Asrama Putra SMP Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 2 Barat/Selatan)
+,788,G.Asrama Putra SMP Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 1 Timur/Utara)
+,789,G.Asrama Putra SMP Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 2 Barat/Utara)
+,790,G.Asrama Putra SMP Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Mandi Barat)
+,791,G.Asrama Putra SMP Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Mandi Timur)
+,792,G.Asrama Putra SMP Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Pengasuh Barat)
+,793,G.Asrama Putra SMP Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Pengasuh Timur)
+,794,G.Asrama Putra SMP Lt.2,Elektrikal,Koneksi ke Panel Lantai 2
+,795,G.Asrama Putra SMP Lt.2,Elektrikal,Instalasi Kabel Tray Lantai 2
+,796,G.Asrama Putra SMP Lt.2,Elektrikal,Proteksi Petir
+24,797,G.Asrama Putri SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Cuci Jemur Barat)
+,798,G.Asrama Putri SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Cuci Jemur Timur)
+,799,G.Asrama Putri SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 1 Timur/Selatan)
+,800,G.Asrama Putri SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 2 Barat/Selatan)
+,801,G.Asrama Putri SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 1 Timur/Utara)
+,802,G.Asrama Putri SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 2 Barat/Utara)
+,803,G.Asrama Putri SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Mandi Barat)
+,804,G.Asrama Putri SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Mandi Timur)
+,805,G.Asrama Putri SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Pengasuh Barat)
+,806,G.Asrama Putri SMP Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Pengasuh Timur)
+,807,G.Asrama Putri SMP Lt.1,Elektrikal,Koneksi ke Panel Lantai 2
+,808,G.Asrama Putri SMP Lt.1,Elektrikal,Instalasi Kabel Tray Lantai 2
+,809,G.Asrama Putri SMP Lt.1,Elektrikal,Proteksi Petir
+25,810,G.Asrama Putri SMP Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Cuci Jemur Barat)
+,811,G.Asrama Putri SMP Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Cuci Jemur Timur)
+,812,G.Asrama Putri SMP Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 1 Timur/Selatan)
+,813,G.Asrama Putri SMP Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 2 Barat/Selatan)
+,814,G.Asrama Putri SMP Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 1 Timur/Utara)
+,815,G.Asrama Putri SMP Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 2 Barat/Utara)
+,816,G.Asrama Putri SMP Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Mandi Barat)
+,817,G.Asrama Putri SMP Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Mandi Timur)
+,818,G.Asrama Putri SMP Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Pengasuh Barat)
+,819,G.Asrama Putri SMP Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Pengasuh Timur)
+,820,G.Asrama Putri SMP Lt.2,Elektrikal,Koneksi ke Panel Lantai 2
+,821,G.Asrama Putri SMP Lt.2,Elektrikal,Instalasi Kabel Tray Lantai 2
+,822,G.Asrama Putri SMP Lt.2,Elektrikal,Proteksi Petir
+26,823,Kawasan,Elektrikal,Instalasi Penyambungan ke Pipa PDAM
+,824,Kawasan,Elektrikal,Instalasi Penyambungan dari Mobil Tangki
+,825,Kawasan,Elektrikal,"Instalasi Peralatan Utama Lantai 1 (Pompa Transfer Distribusi, Pompa Submersible)"
+,826,Kawasan,Elektrikal,Pemipaan Ruang Pompa Kawasan
+,827,Kawasan,Elektrikal,Instalasi Air Bersih Kawasan
+,828,Kawasan,Elektrikal,"Lighting Kawasan (PJU, Lampu Taman, dan Instalasi)"
+,829,Kawasan,Elektrikal,Pekerjaan Pemipaan Hydrant Kawasan
+,830,Kawasan,Elektrikal,Pekerjaan Instalasi Pemipaan Hydrant Box ( Kawasan )
+,831,Kawasan,Elektrikal,Pekerjaan Instalasi LVMDP ke MDP-1.1 Gedung SMA Menggunakan Kabel NYFGBY 4 X 240 mmsq
+,832,Kawasan,Elektrikal,Pekerjaan Instalasi LVMDP ke MDP-2.1 Gedung Asrama Putra SMA Menggunakan Kabel NYFGBY 4 X 150 mmsq
+,833,Kawasan,Elektrikal,Pekerjaan Instalasi LVMDP ke PP.Elektronik Menggunakan Kabel NYY 3 X 6 mmsq
+,834,Kawasan,Elektrikal,Pekerjaan Instalasi LVMDP ke PC.Pompa Distribusi Menggunakan Kabel NYY 4 X 10 mmsq
+,835,Kawasan,Elektrikal,Pekerjaan Instalasi LVMDP ke LP & PP Power House Menggunakan Kabel NYY 4 X 6 mmsq
+,836,Kawasan,Elektrikal,Pekerjaan Instalasi LVMDP ke PC.Pompa Electric Pump Menggunakan Kabel NYFGBY 4 X 150mm2
+,837,Kawasan,Elektrikal,Pekerjaan Instalasi LVMDP ke PC.Pompa Electric Pump Menggunakan Kabel NYA 1 X 50 mmsq
+,838,Kawasan,Elektrikal,Pekerjaan Instalasi LVMDP ke PC.Pompa Jockey Pump Menggunakan Kabel FRC 4 X 1 X 6 mmsq
+,839,Kawasan,Elektrikal,Pekerjaan Instalasi LVMDP ke PC.Pompa Jockey Pump Menggunakan Kabel FRC 1 X 6 mmsq (Grounding)
+,840,Kawasan,Elektrikal,Pekerjaan Instalasi LVMDP ke PC.Diesel Pump (RECTIFIER) Menggunakan Kabel NYY 3 X 4mmsq
+,841,Kawasan,Elektrikal,Pekerjaan Instalasi MDP-1.1 Gedung SMA ke SDP-5 Gedung SD Menggunakan Kabel NYFGBY 4 X 240 mmsq
+,842,Kawasan,Elektrikal,Pekerjaan Instalasi MDP-1.1 Gedung SMA ke PP&LP Gd.SERBAGUNA Menggunakan Kabel NYFGBY 4 X 6mmsq
+,843,Kawasan,Elektrikal,Pekerjaan Instalasi MDP-2.1 Gedung Asrama Putra SMA ke PP&LP Dapur Menggunakan Kabel NYFGBY 4 X 6 mM2
+,844,Kawasan,Elektrikal,Pekerjaan Instalasi MDP-2.1 Gedung Asrama Putra SMA ke PP&LP Gedung Ibadah Menggunakan Kabel NYFGBY 4 X 6 mM2
+,845,Kawasan,Elektrikal,Pekerjaan Instalasi MDP-2.1 Gedung Asrama Putra SMA ke SDP-8 Gedung Asrama Putra SMA
+,846,Kawasan,Elektrikal,Pekerjaan Instalasi MDP-2.1 Gedung Asrama Putra SMA ke SDP-3 Gedung Asrama Putri SMP
+,847,Kawasan,Elektrikal,Pekerjaan Instalasi MDP-2.1 Gedung Asrama Putra SMA ke SDP-12 Gedung Rusun Guru Putra
+,848,Kawasan,Elektrikal,Pekerjaan Instalasi SDP-5 Gedung SD ke SDP-2 Gedung SMP Menggunakan Kabel NYFGBY 4 X 35 mmsq
+,849,Kawasan,Elektrikal,Pekerjaan Instalasi SDP-5 Gedung SD ke SDP-6 Gedung Asrama Putri 2 SD Menggunakan Kabel NYFGBY 4 X 95 mmsq
+,850,Kawasan,Elektrikal,Pekerjaan Instalasi SDP-6 Gedung Asrama Putri 2 SD ke SDP-7 Gedung Asrama Putri 1 SD Menggunakan Kabel NYFGBY 4 X 70 mmsq
+,851,Kawasan,Elektrikal,Pekerjaan Instalasi SDP-7 Gedung Asrama Putri 1 SD ke PP&LP KANTIN SD Menggunakan Kabel NYFGBY 3 X 6 mmsq
+,852,Kawasan,Elektrikal,Pekerjaan Instalasi SDP-7 Gedung Asrama Putri 1 SD KE SDP-4 Gedung Asrama Putra 2 SD Menggunakan Kabel NYFGBY 4 X 35 mmsq
+,853,Kawasan,Elektrikal,Pekerjaan Instalasi SDP-4 Gedung Asrama Putra 2 SD ke SDP-9 Gedung Asrama Putra 1 SD Menggunakan Kabel NYFGBY 4 X 35 mmsq
+,854,Kawasan,Elektrikal,Pekerjaan Instalasi SDP-8 Gedung Asrama Putra SMA ke SDP-10 Gedung Asrama Putri SMA Menggunakan Kabel NYFGBY 4 X 50 mmsq
+,855,Kawasan,Elektrikal,Pekerjaan Instalasi SDP-8 Gedung Asrama Putra SMA ke PP&LP Kantin SMA Menggunakan Kabel NYFGBY 3 X 6 mM2
+,856,Kawasan,Elektrikal,Pekerjaan Instalasi SDP-10 Gedung Asrama Putri SMA ke SDP-11 Gedung Asrama Putra SMP Menggunakan Kabel NYFGBY 4 X 35 mmsq
+,857,Kawasan,Elektrikal,Pekerjaan Instalasi SDP-11 Gedung Asrama Putra SMP ke LP&PP KANTIN SMP Menggunakan Kabel NYFGBY 3 X 6 mmsq
+,858,Kawasan,Elektrikal,Pekerjaan Instalasi SDP-12 Gedung Rusun Guru Putra ke MCB Box MASJID Menggunakan Kabel NYFGBY 3 X 6 mmsq
+,859,Kawasan,Elektrikal,Pekerjaan Instalasi PP&LP Power House ke MCB BOX Guest House Menggunakan Kabel NYFGBY 3 X 6 mmsq
+,860,Kawasan,Elektrikal,"Pekerjaan Instalasi PP&LP Power House ke MCB Box Pos Jaga Depan Menggunakan Kabel NYFGBY 3 X 2,5 mmsq"
+,861,Kawasan,Elektrikal,"Pekerjaan Instalasi PP&LP Dapur ke MCB Box Pos Jaga Belakang Menggunakan Kabel NYFGBY 3 X 2,5 mmsq"
+,862,Kawasan,Elektrikal,"Pekerjaan Instalasi Panel PC.Pompa Distribusi Ke unit Pompa Distribusi Menggunakan Kabel NYY 4 X 2,5 mmsq"
+,863,Kawasan,Elektrikal,Pekerjaan Instalasi PC.Pompa Electric Pump Ke Pompa Electrik Pump Menggunakan Kabel FRC 4 X 1 X 150mm2 dan FRC 1 X 50 mM2 (Grounding)
+,864,Kawasan,Elektrikal,Pekerjaan Instalasi Panel PC.Jockey Pump Ke Pompa Jockey Menggunakan Kabel FRC 4 X 1 X 6mm2 dan FRC 1 X 6mm2 (Grounding)
+,865,Kawasan,Elektrikal,Pekerjaan Instalasi SDP SD ke LP&PP LT-1 Gedung SD Menggunakan Kabel NYY 4 X 16 mmsq
+,866,Kawasan,Elektrikal,Pekerjaan Instalasi SDP SD ke LP&PP LT-1 Gedung SD Menggunakan Kabel NYA 1 X 6 mmsq
+,867,Kawasan,Elektrikal,Pekerjaan Instalasi SDP SD ke LP&PP LT-2 Gedung SD Menggunakan Kabel NYY 4 X 16 mmsq
+,868,Kawasan,Elektrikal,Pekerjaan Instalasi SDP SD ke LP&PP LT-2 Gedung SD Menggunakan Kabel NYA 1 X 6 mmsq
+,869,Kawasan,Elektrikal,Pekerjaan Instalasi SDP SMP ke LP&PP LT-1 Gedung SMP Menggunakan Kabel NYY 4 X 16 mmsq
+,870,Kawasan,Elektrikal,Pekerjaan Instalasi SDP SMP ke LP&PP LT-1 Gedung SMP Menggunakan Kabel NYA 1 X 6 mmsq
+,871,Kawasan,Elektrikal,Pekerjaan Instalasi SDP SMP ke LP&PP LT-2 Gedung SMP Menggunakan Kabel NYY 4 X 16 mmsq
+,872,Kawasan,Elektrikal,Pekerjaan Instalasi SDP SMP ke LP&PP LT-2 Gedung SMP Menggunakan Kabel NYA 1 X 6 mmsq
+,873,Kawasan,Elektrikal,Pekerjaan Instalasi SDP SMA ke LP&PP LT-1 Gedung SMA Menggunakan Kabel NYY 4 X 16 mmsq
+,874,Kawasan,Elektrikal,Pekerjaan Instalasi SDP SMA ke LP&PP LT-1 Gedung SMA Menggunakan Kabel NYA 1 X 6 mmsq
+,875,Kawasan,Elektrikal,Pekerjaan Instalasi SDP SMA ke LP&PP LT-2 Gedung SMA Menggunakan Kabel NYY 4 X 16 mmsq
+,876,Kawasan,Elektrikal,Pekerjaan Instalasi SDP SMA ke LP&PP LT-2 Gedung SMA Menggunakan Kabel NYA 1 X 6 mmsq
+,877,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Rusun Guru-1 ke LP&PP LT-1 Gedung Rusun Guru-1 Menggunakan Kabel NYY 4 X 10 mmsq
+,878,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Rusun Guru-1 ke LP&PP LT-1 Gedung Rusun Guru-1 Menggunakan Kabel NYA 1 X 6 mmsq
+,879,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Rusun Guru-1 ke LP&PP LT-2 Gedung Rusun Guru-1 Menggunakan Kabel NYY 4 X 10 mmsq
+,880,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Rusun Guru-1 ke LP&PP LT-2 Gedung Rusun Guru-1 Menggunakan Kabel NYA 1 X 6 mmsq
+,881,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Rusun Guru-2 ke LP&PP LT-1 Gedung Rusun Guru-2 Menggunakan Kabel NYY 4 X 10 mmsq
+,882,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Rusun Guru-2 ke LP&PP LT-1 Gedung Rusun Guru-2 Menggunakan Kabel NYA 1 X 6 mmsq
+,883,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Rusun Guru-2 ke LP&PP LT-2 Gedung Rusun Guru-2 Menggunakan Kabel NYY 4 X 10 mmsq
+,884,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Rusun Guru-2 ke LP&PP LT-2 Gedung Rusun Guru-2 Menggunakan Kabel NYA 1 X 6 mmsq
+,885,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Asrama Putri SD-1 ke LP & PP LT-1 Gedung Asrama Putri SD-1 Menggunakan Kabel NYY 4 X 16 mmsq
+,886,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Asrama Putri SD-1 ke LP & PP LT-1 Gedung Asrama Putri SD-1 Menggunakan Kabel NYA 1 X 6 mmsq
+,887,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Asrama Putri SD-1 ke LP & PP LT-2 Gedung Asrama Putri SD-1 Menggunakan Kabel NYY 4 X 10 mmsq
+,888,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Asrama Putri SD-1 ke LP & PP LT-2 Gedung Asrama Putri SD-1 Menggunakan Kabel NYA 1 X 6 mmsq
+,889,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Asrama Putri SD-2 ke LP & PP LT-1 Gedung Asrama Putri SD-2 Menggunakan Kabel NYY 4 X 16 mmsq
+,890,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Asrama Putri SD-2 ke LP & PP LT-1 Gedung Asrama Putri SD-2 Menggunakan Kabel NYA 1 X 6 mmsq
+,891,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Asrama Putri SD-2 ke LP & PP LT-2 Gedung Asrama Putri SD-2 Menggunakan Kabel NYY 4 X 10 mmsq
+,892,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Asrama Putri SD-2 ke LP & PP LT-2 Gedung Asrama Putri SD-2 Menggunakan Kabel NYA 1 X 6 mmsq
+,893,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Asrama Putra SD-1 ke LP & PP LT-1 Gedung Asrama Putra SD-1 Menggunakan Kabel NYY 4 X 16 mmsq
+,894,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Asrama Putra SD-1 ke LP & PP LT-1 Gedung Asrama Putra SD-1 Menggunakan Kabel NYA 1 X 6 mmsq
+,895,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Asrama Putra SD-1 ke LP & PP LT-2 Gedung Asrama Putra SD-1 Menggunakan Kabel NYY 4 X 10 mmsq
+,896,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Asrama Putra SD-1 ke LP & PP LT-2 Gedung Asrama Putra SD-1 Menggunakan Kabel NYA 1 X 6 mmsq
+,897,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Asrama Putra SD-2 ke LP & PP LT-1 Gedung Asrama Putra SD-2 Menggunakan Kabel NYY 4 X 16 mmsq
+,898,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Asrama Putra SD-2 ke LP & PP LT-1 Gedung Asrama Putra SD-2 Menggunakan Kabel NYA 1 X 6 mmsq
+,899,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Asrama Putra SD-2 ke LP & PP LT-2 Gedung Asrama Putra SD-2 Menggunakan Kabel NYY 4 X 10 mmsq
+,900,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Asrama Putra SD-2 ke LP & PP LT-2 Gedung Asrama Putra SD-2 Menggunakan Kabel NYA 1 X 6 mmsq
+,901,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Asrama Putri SMP ke LP & PP LT-1 Gedung Asrama Putri SMP Menggunakan Kabel NYY 4 X 16 mmsq
+,902,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Asrama Putri SMP ke LP & PP LT-1 Gedung Asrama Putri SMP Menggunakan Kabel NYA 1 X 6 mmsq
+,903,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Asrama Putri SMP ke LP & PP LT-2 Gedung Asrama Putri SMP Menggunakan Kabel NYY 4 X 10 mmsq
+,904,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Asrama Putri SMP ke LP & PP LT-2 Gedung Asrama Putri SMP Menggunakan Kabel NYA 1 X 6 mmsq
+,905,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Asrama Putra SMP ke LP & PP LT-1 Gedung Asrama Putra SMP Menggunakan Kabel NYY 4 X 16 mmsq
+,906,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Asrama Putra SMP ke LP & PP LT-1 Gedung Asrama Putra SMP Menggunakan Kabel NYA 1 X 6 mmsq
+,907,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Asrama Putra SMP ke LP & PP LT-2 Gedung Asrama Putra SMP Menggunakan Kabel NYY 4 X 10 mmsq
+,908,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Asrama Putra SMP ke LP & PP LT-2 Gedung Asrama Putra SMP Menggunakan Kabel NYA 1 X 6 mmsq
+,909,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Asrama Putri SMA ke LP & PP LT-1 Gedung Asrama Putri SMA Menggunakan Kabel NYY 4 X 16 mmsq
+,910,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Asrama Putri SMA ke LP & PP LT-1 Gedung Asrama Putri SMA Menggunakan Kabel NYA 1 X 6 mmsq
+,911,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Asrama Putri SMA ke LP & PP LT-2 Gedung Asrama Putri SMA Menggunakan Kabel NYY 4 X 10 mmsq
+,912,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Asrama Putri SMA ke LP & PP LT-2 Gedung Asrama Putri SMA Menggunakan Kabel NYA 1 X 6 mmsq
+,913,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Asrama Putra SMA ke LP & PP LT-1 Gedung Asrama Putra SMA Menggunakan Kabel NYY 4 X 16 mmsq
+,914,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Asrama Putra SMA ke LP & PP LT-1 Gedung Asrama Putra SMA Menggunakan Kabel NYA 1 X 6 mmsq
+,915,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Asrama Putra SMA ke LP & PP LT-2 Gedung Asrama Putra SMA Menggunakan Kabel NYY 4 X 10 mmsq
+,916,Kawasan,Elektrikal,Pekerjaan Instalasi SDP Asrama Putra SMA ke LP & PP LT-2 Gedung Asrama Putra SMA Menggunakan Kabel NYA 1 X 6 mmsq
+,917,Kawasan,Elektrikal,Grounding Elektrikal Dan Elektronik Dalam Gedung
+27,918,G. SD Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Area Toilet Sisi Barat)
+,919,G. SD Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Area Selasar / Tangga Barat)
+,920,G. SD Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Gudang Sisi Barat)
+,921,G. SD Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang UKS dan Kamar UKS)
+,922,G. SD Lt.1,Elektrikal,"Lighting Dan Stop Kontak Lantai 1 (Ruang 1, Ruang 2)"
+,923,G. SD Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang BK OSIS)
+,924,G. SD Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Server)
+,925,G. SD Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Kepala TU)
+,926,G. SD Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang TU)
+,927,G. SD Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Laktasi)
+,928,G. SD Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Guru)
+,929,G. SD Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Tamu)
+,930,G. SD Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Wakasek)
+,931,G. SD Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Rapat)
+,932,G. SD Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Kepsek)
+,933,G. SD Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Lab Kesenian)
+,934,G. SD Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Lobby)
+,935,G. SD Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Lab Keterampilan)
+,936,G. SD Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Komunal)
+,937,G. SD Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Area Toilet Sisi Timur)
+,938,G. SD Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Gudang Sisi Timur)
+,939,G. SD Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (4 Ruang Kelas Utara)
+,940,G. SD Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Lab Komputer)
+,941,G. SD Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Lab Bahasa)
+,942,G. SD Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Perpustakaan)
+,943,G. SD Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Area Selasar Utama)
+,944,G. SD Lt.1,Elektrikal,Koneksi ke Panel Lantai 1
+,945,G. SD Lt.1,Elektrikal,Instalasi Kabel Tray Lantai 1
+28,946,G. SD Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Area Toilet Sisi Barat)
+,947,G. SD Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Area Selasar / Tangga Barat)
+,948,G. SD Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (5 Ruang Kelas Selatan)
+,949,G. SD Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (3 Ruang Kelas Timur)
+,950,G. SD Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Area Toilet Sisi Timur)
+,951,G. SD Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Gudang)
+,952,G. SD Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (5 Ruang Kelas Utara)
+,953,G. SD Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (3 Ruang Kelas Barat)
+,954,G. SD Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Area Selasar Utama)
+,955,G. SD Lt.2,Elektrikal,Koneksi ke Panel Lantai 2
+,956,G. SD Lt.2,Elektrikal,Instalasi Kabel Tray Lantai 2
+,957,G. SD Lt.2,Elektrikal,Proteksi Petir
+29,958,Gedung Masjid,Elektrikal,Pekerjaan Tata Udara Lantai 1 (Ruang Sholat)
+,959,Gedung Masjid,Elektrikal,Instalasi Air Bersih Lantai 1 (Titik A) (Utara/Barat)
+,960,Gedung Masjid,Elektrikal,Instalasi Air Bersih Lantai 1 (Titik B) (Selatan/Barat)
+,961,Gedung Masjid,Elektrikal,Instalasi Air Bersih Lantai 1 (Titik C) (Utara/Timur)
+,962,Gedung Masjid,Elektrikal,Instalasi Air Bersih Lantai 1 (Titik D) (Selatan/TImur)
+,963,Gedung Masjid,Elektrikal,Instalasi Air Bersih Ke Mainline
+,964,Gedung Masjid,Elektrikal,Instalasi Air Bekas dan Kotor Lantai 1(Titik A) (Utara)
+,965,Gedung Masjid,Elektrikal,Instalasi Air Bekas dan Kotor Lantai 1(Titik B) (Selatan)
+,966,Gedung Masjid,Elektrikal,Instalasi Air Bekas dan Kotor Ke Biofilter (Utara)
+,967,Gedung Masjid,Elektrikal,Instalasi Air Bekas dan Kotor Ke Biofilter (Selatan)
+30,968,Gedung Ibadah,Elektrikal,Lighting Dan Stop Kontak Lantai 1
+,969,Gedung Ibadah,Elektrikal,Instalasi Kabel Tray Gedung Ibadah
+,970,Gedung Ibadah,Elektrikal,Proteksi Petir Gedung Ibadah
+31,971,Gedung Guesthouse Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Area Teras)
+,972,Gedung Guesthouse Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Lobby)
+,973,Gedung Guesthouse Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Kamar Tidur 1)
+,974,Gedung Guesthouse Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Kamar Mandi Kamar Tidur 1)
+,975,Gedung Guesthouse Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Kamar Tidur 2)
+,976,Gedung Guesthouse Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Kamar Mandi Kamar Tidur 2)
+,977,Gedung Guesthouse Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Kamar Tidur 3)
+,978,Gedung Guesthouse Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Kamar Mandi Kamar Tidur 3)
+,979,Gedung Guesthouse Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Kamar Tidur 4)
+,980,Gedung Guesthouse Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Kamar Mandi Kamar Tidur 4)
+,981,Gedung Guesthouse Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Komunal)
+,982,Gedung Guesthouse Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Kamar Mandi Ruang Komunal)
+,983,Gedung Guesthouse Lt.1,Elektrikal,Koneksi ke Panel Lantai 1
+,984,Gedung Guesthouse Lt.1,Elektrikal,Instalasi Kabel Tray Lantai 1
+32,985,Gedung Guesthouse Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Tidur 1)
+,986,Gedung Guesthouse Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Mandi Kamar Tidur 1)
+,987,Gedung Guesthouse Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Tidur 2)
+,988,Gedung Guesthouse Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Mandi Kamar Tidur 2)
+,989,Gedung Guesthouse Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Tidur 3)
+,990,Gedung Guesthouse Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Mandi Kamar Tidur 3)
+,991,Gedung Guesthouse Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Tidur 4)
+,992,Gedung Guesthouse Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Mandi Kamar Tidur 4)
+,993,Gedung Guesthouse Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Tidur 5)
+,994,Gedung Guesthouse Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Mandi Kamar Tidur 5)
+,995,Gedung Guesthouse Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Tidur 6)
+,996,Gedung Guesthouse Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Mandi Kamar Tidur 6)
+,997,Gedung Guesthouse Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Tidur 7)
+,998,Gedung Guesthouse Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Mandi Kamar Tidur 7)
+,999,Gedung Guesthouse Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Area Tangga)
+,1000,Gedung Guesthouse Lt.2,Elektrikal,Koneksi ke Panel Lantai 2
+,1001,Gedung Guesthouse Lt.2,Elektrikal,Instalasi Kabel Tray Lantai 2
+,1002,Gedung Guesthouse Lt.2,Elektrikal,Proteksi Petir
+33,1003,G.Asrama Putra SMA Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Cuci Jemur Barat)
+,1004,G.Asrama Putra SMA Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Cuci Jemur Timur)
+,1005,G.Asrama Putra SMA Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Asrama 16 orang 1 Timur/Selatan)
+,1006,G.Asrama Putra SMA Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Asrama 16 orang 2 Barat/Selatan)
+,1007,G.Asrama Putra SMA Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Asrama 16 orang 1 Timur/Utara)
+,1008,G.Asrama Putra SMA Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Asrama 16 orang 2 Barat/Utara)
+,1009,G.Asrama Putra SMA Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Kamar Mandi Barat)
+,1010,G.Asrama Putra SMA Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Kamar Mandi Timur)
+,1011,G.Asrama Putra SMA Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Pengasuh Barat)
+,1012,G.Asrama Putra SMA Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Pengasuh Timur)
+,1013,G.Asrama Putra SMA Lt.1,Elektrikal,Koneksi ke Panel Lantai 1
+,1014,G.Asrama Putra SMA Lt.1,Elektrikal,Instalasi Kabel Tray Lantai 1
+34,1015,G.Asrama Putra SMA Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Cuci Jemur Barat)
+,1016,G.Asrama Putra SMA Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Cuci Jemur Timur)
+,1017,G.Asrama Putra SMA Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 1 Timur/Selatan)
+,1018,G.Asrama Putra SMA Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 2 Barat/Selatan)
+,1019,G.Asrama Putra SMA Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 1 Timur/Utara)
+,1020,G.Asrama Putra SMA Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 2 Barat/Utara)
+,1021,G.Asrama Putra SMA Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Mandi Barat)
+,1022,G.Asrama Putra SMA Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Mandi Timur)
+,1023,G.Asrama Putra SMA Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Pengasuh Barat)
+,1024,G.Asrama Putra SMA Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Pengasuh Timur)
+,1025,G.Asrama Putra SMA Lt.2,Elektrikal,Koneksi ke Panel Lantai 2
+,1026,G.Asrama Putra SMA Lt.2,Elektrikal,Instalasi Kabel Tray Lantai 2
+,1027,G.Asrama Putra SMA Lt.2,Elektrikal,Proteksi Petir
+35,1028,G.Asrama Putri SMA Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Cuci Jemur Barat)
+,1029,G.Asrama Putri SMA Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Cuci Jemur Timur)
+,1030,G.Asrama Putri SMA Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Asrama 16 orang 1 Timur/Selatan)
+,1031,G.Asrama Putri SMA Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Asrama 16 orang 2 Barat/Selatan)
+,1032,G.Asrama Putri SMA Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Asrama 16 orang 1 Timur/Utara)
+,1033,G.Asrama Putri SMA Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (R. Asrama 16 orang 2 Barat/Utara)
+,1034,G.Asrama Putri SMA Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Kamar Mandi Barat)
+,1035,G.Asrama Putri SMA Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Kamar Mandi Timur)
+,1036,G.Asrama Putri SMA Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Pengasuh Barat)
+,1037,G.Asrama Putri SMA Lt.1,Elektrikal,Lighting Dan Stop Kontak Lantai 1 (Ruang Pengasuh Timur)
+,1038,G.Asrama Putri SMA Lt.1,Elektrikal,Koneksi ke Panel Lantai 1
+,1039,G.Asrama Putri SMA Lt.1,Elektrikal,Instalasi Kabel Tray Lantai 1
+36,1040,G.Asrama Putri SMA Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Cuci Jemur Barat)
+,1041,G.Asrama Putri SMA Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Cuci Jemur Timur)
+,1042,G.Asrama Putri SMA Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 1 Timur/Selatan)
+,1043,G.Asrama Putri SMA Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 2 Barat/Selatan)
+,1044,G.Asrama Putri SMA Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 1 Timur/Utara)
+,1045,G.Asrama Putri SMA Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (R. Asrama 16 orang 2 Barat/Utara)
+,1046,G.Asrama Putri SMA Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Mandi Barat)
+,1047,G.Asrama Putri SMA Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Kamar Mandi Timur)
+,1048,G.Asrama Putri SMA Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Pengasuh Barat)
+,1049,G.Asrama Putri SMA Lt.2,Elektrikal,Lighting Dan Stop Kontak Lantai 2 (Ruang Pengasuh Timur)
+,1050,G.Asrama Putri SMA Lt.2,Elektrikal,Koneksi ke Panel Lantai 2
+,1051,G.Asrama Putri SMA Lt.2,Elektrikal,Instalasi Kabel Tray Lantai 2
+,1052,G.Asrama Putri SMA Lt.2,Elektrikal,Proteksi Petir

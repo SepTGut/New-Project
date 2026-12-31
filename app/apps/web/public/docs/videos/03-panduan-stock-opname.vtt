@@ -1,0 +1,113 @@
+WEBVTT
+
+00:00:00.099 --> 00:00:03.278
+Panduan ketiga membahas sistem Stock
+Opname untuk memantau jumlah stok
+
+00:00:03.308 --> 00:00:04.314
+barang di gudang.
+
+00:00:04.977 --> 00:00:08.168
+Setiap material dibekali ID unik lima
+digit agar tidak pernah salah potong
+
+00:00:08.198 --> 00:00:11.848
+stok walaupun nama barang mirip atau
+urutan tabel di Google Sheets digeser.
+
+00:00:13.193 --> 00:00:15.244
+Di menu Stock Opname pada aplikasi web,
+
+00:00:15.393 --> 00:00:17.985
+petugas cukup mengetik
+nama barang, lokasi rak,
+
+00:00:18.073 --> 00:00:20.281
+atau ID lima digit di kotak kuning FIND.
+
+00:00:20.956 --> 00:00:22.226
+Setelah barang ditemukan,
+
+00:00:22.362 --> 00:00:25.928
+tekan tombol Hitung atau Mutasi untuk
+mencatat barang masuk dengan tanda tambah,
+
+00:00:26.052 --> 00:00:27.634
+barang keluar dengan tanda kurang,
+
+00:00:27.747 --> 00:00:29.437
+atau input hasil hitung fisik.
+
+00:00:30.818 --> 00:00:32.725
+Untuk mempermudah pengecekan di rak gudang,
+
+00:00:32.898 --> 00:00:35.958
+Admin maupun petugas bisa
+membuka menu Cetak Kartu A4.
+
+00:00:36.623 --> 00:00:39.838
+Sistem otomatis menyusun empat kartu
+material T-Card lengkap dengan barcode
+
+00:00:39.868 --> 00:00:43.950
+Code128 per lembar A4 yang siap
+dipotong dan ditempel di kotak rak.
+
+00:00:45.318 --> 00:00:46.372
+Pada layar HP,
+
+00:00:46.520 --> 00:00:51.143
+menu tetap ringkas dengan tombol
+bawah untuk Opname, FAQ, serta Outbox.
+
+00:00:51.819 --> 00:00:54.327
+Bila petugas sedang berada
+di area gudang tanpa sinyal,
+
+00:00:54.463 --> 00:00:57.534
+input stok tetap tersimpan aman di
+menu Outbox dan dapat dikirim ulang
+
+00:00:57.564 --> 00:00:59.038
+ketika koneksi kembali pulih.
+
+00:00:59.704 --> 00:01:03.739
+Staf juga bisa mengirim foto barcode
+langsung ke bot dengan perintah !opname.
+
+00:01:05.057 --> 00:01:07.193
+Ada tiga kendala umum di Stock Opname.
+
+00:01:07.867 --> 00:01:09.786
+Jika kamera barcode ditolak browser,
+
+00:01:09.946 --> 00:01:13.091
+pastikan izin kamera dibuka atau
+gunakan kotak pencarian FIND.
+
+00:01:13.768 --> 00:01:16.132
+Jika pengurangan stok
+ditolak karena sisa kurang,
+
+00:01:16.280 --> 00:01:18.091
+cek saldo terbaru terlebih dahulu.
+
+00:01:18.768 --> 00:01:20.675
+Dan bila laporan mengantre di Outbox,
+
+00:01:20.776 --> 00:01:23.019
+bawa perangkat ke area
+bersinyal untuk dikirim.
+
+00:01:24.402 --> 00:01:27.643
+Dengan kombinasi ID lima
+digit, kartu rak barcode A4,
+
+00:01:27.755 --> 00:01:30.696
+aplikasi PWA ber-Outbox
+offline, dan bot chat,
+
+00:01:30.832 --> 00:01:34.049
+pencatatan Stock Opname menjadi
+jauh lebih cepat dan minim selisih.
+

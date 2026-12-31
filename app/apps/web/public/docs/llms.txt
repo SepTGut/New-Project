@@ -1,0 +1,17 @@
+# Panduan Sistem Operasional — KPM, STTPP, Stock Opname, & WPL
+
+> Pusat panduan non-IT berbahasa Indonesia untuk 4 sistem operasional PT Rekaindo Global Jasa (KPM / Line Feeding, STTPP, Stock Opname, dan WPL + Bot WA/Telegram + PWA) — by Internship Project. Semua kredensial, token API, dan password telah diredaksi.
+
+## Berkas Pengetahuan Lengkap untuk AI
+- [Basis Pengetahuan Lengkap (Plain Text untuk LLM / NotebookLM / RAG)](./llms-full.txt): Berisi ringkasan 4 sistem, 8 panduan langkah demi langkah tiap peran, 18 solusi kendala harian, 26 istilah kamus, dan 60 tanya-jawab atomik.
+- [Basis Pengetahuan Terstruktur JSON](./ai-kb.json): Format JSON untuk pencarian otomatis, bot, atau integrasi RAG.
+- [Dataset FAQ Siap Impor untuk Bot Opname/WPL (JSON)](./opname-bot-sop-faq.json): Siap diimpor ke database faq_sop_items Bot WhatsApp & Telegram.
+
+## Ringkasan Cepat 4 Sistem
+- **KPM — Pengiriman Material Antar Workshop**: Mencatat, melacak GPS, memverifikasi gerbang, dan menyerahkan material antar workshop. Perbedaan: Fokus pada PERJALANAN barang dari workshop asal ke workshop tujuan (status Baru Dibuat → Belum Berangkat → Jalan → Tiba → Selesai). Berbeda dengan STTPP yang untuk penyerahan produk ke konsumen/user.
+- **STTPP — Surat Tanda Terima Penyerahan Produk**: Penomoran otomatis, lookup material, cetak lanskap A4 resmi, dan upload foto lewat QR HP. Perbedaan: Fokus pada DOKUMEN RESMI PENYERAHAN PRODUK dan berita acara cetak 15 baris dengan foto barang menempel di kolom Keterangan. Berbeda dengan KPM yang melacak perjalanan truk antar workshop.
+- **Stock Opname — Penghitungan Stok Gudang**: Cek jumlah stok fisik gudang lewat Google Sheets, Aplikasi Web PWA, atau Bot WhatsApp/Telegram. Perbedaan: Fokus pada JUMLAH STOK BARANG DI GUDANG (masuk +, keluar -, hitung fisik =). Seluruh catatan tetap tersimpan aman di spreadsheet OpName (single source of truth).
+- **WPL — Catatan Progres Pekerjaan Lapangan**: Melaporkan progres pekerjaan teknisi (%), kendala, dan foto Before/After lewat Bot atau PWA. Perbedaan: Fokus pada PROGRES PERSENTASE PEKERJAAN (0–100%) per gedung dan titik kerja beserta foto Mulai dan Selesai. Data tersimpan resmi ke spreadsheet WaBot.
+
+## Aturan Keamanan
+- Dokumen ini tidak menyimpan API token, HMAC secret, PIN, atau password akun. Untuk pembuatan akun atau lupa PIN/password, pengguna harus menghubungi Admin sistem terkait.

@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <?!= HtmlService.createHtmlOutputFromFile('Styles').getContent(); ?>
+</head>
+<body>
+
+<div class="app">
+  <!-- ═══ Header ═══ -->
+  <header class="app-header">
+    <div>
+      <div class="app-title">⚡ Opname</div>
+      <div class="app-subtitle" id="headerSub">Memuat…</div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn btn-ghost btn-sm" id="btnRefresh" title="Muat ulang daftar item">
+      🔄 Muat Ulang
+    </button>
+  </header>
+
+  <!-- ═══ Body ═══ -->
+  <div class="app-body">
+
+    <!-- ── Left: search + results ── -->
+    <section class="panel panel-left">
+      <div class="panel-head">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" class="search-input" id="searchInput"
+                 placeholder="Cari nama barang, kode material, lokasi, atau No…"
+                 autocomplete="off" spellcheck="false">
+          <button class="search-clear" id="searchClear" title="Hapus">✕</button>
+        </div>
+        <div id="schemaNotice"></div>
+      </div>
+
+      <div class="panel-scroll">
+        <div class="result-meta" id="resultMeta"></div>
+        <div class="result-list" id="resultList"></div>
+      </div>
+    </section>
+
+    <!-- ── Right: detail + form ── -->
+    <section class="panel panel-right">
+      <div class="panel-scroll" id="detailPane">
+        <div class="empty-state" id="detailEmpty">
+          <span class="big">📦</span>
+          Pilih item di sebelah kiri untuk mencatat stok masuk / keluar.
+        </div>
+
+        <!-- Selected item card -->
+        <div id="detailBody" class="hidden">
+          <div class="detail-card">
+            <div class="detail-name" id="dName"></div>
+            <div class="detail-sub" id="dSub"></div>
+            <div class="kv-grid">
+              <div class="kv">
+                <div class="kv-label">Qty</div>
+                <div class="kv-value mono" id="dQty">-</div>
+              </div>
+              <div class="kv">
+                <div class="kv-label">Status</div>
+                <div class="kv-value" id="dStatus">-</div>
+              </div>
+              <div class="kv">
+                <div class="kv-label">UoM</div>
+                <div class="kv-value" id="dUom">-</div>
+              </div>
+              <div class="kv">
+                <div class="kv-label">Lokasi</div>
+                <div class="kv-value mono" id="dLokasi">-</div>
+              </div>
+              <div class="kv">
+                <div class="kv-label">Kode</div>
+                <div class="kv-value mono" id="dKode">-</div>
+              </div>
+              <div class="kv">
+                <div class="kv-label">Id</div>
+                <div class="kv-value mono" id="dId">-</div>
+              </div>
+              <div class="kv">
+                <div class="kv-label">No</div>
+                <div class="kv-value mono" id="dNo">-</div>
+              </div>
+            </div>
+            <div class="kv-grid" style="margin-top:8px;">
+              <div class="kv" style="grid-column: 1 / -1;">
+                <div class="kv-label">Update Terakhir</div>
+                <div class="kv-value" id="dUpdated" style="font-weight:600;font-size:13.5px;">-</div>
+              </div>
+            </div>
+            <div id="dFotoWrap" style="margin-top:10px;" class="hidden">
+              <a id="dFotoLink" href="#" target="_blank" rel="noopener"
+                 class="btn btn-ghost btn-sm btn-block">📷 Buka Foto</a>
+            </div>
+          </div>
+
+          <!-- Mode toggle -->
+          <div class="form-section">
+            <div class="form-section-title">Jenis Pergerakan</div>
+            <div class="mode-toggle" id="modeToggle">
+              <button class="mode-btn" data-mode="ADD">➕ Masuk</button>
+              <button class="mode-btn" data-mode="REMOVE">➖ Keluar</button>
+              <button class="mode-btn" data-mode="SET">✏️ Set Qty</button>
+            </div>
+
+            <div class="preview" id="preview">
+              <span class="before" id="pvBefore">0</span>
+              <span class="arrow">→</span>
+              <span class="after" id="pvAfter">0</span>
+              <span class="delta" id="pvDelta">0</span>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="qtyInput">Jumlah <span class="req">*</span></label>
+              <input type="text" class="input qty-input" id="qtyInput"
+                     placeholder="+3 / -2 / 50" autocomplete="off" spellcheck="false">
+              <div class="field-hint" id="qtyHint">
+                <b>+3</b> tambah · <b>-2</b> kurang · <b>50</b> set jumlah pasti
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="byInput">Diinput oleh <span class="req">*</span></label>
+              <input type="text" class="input" id="byInput" list="operatorList"
+                     placeholder="Nama Anda" autocomplete="off">
+              <datalist id="operatorList"></datalist>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="noteInput">Catatan <span style="color:var(--text-faint);font-weight:500;">(opsional)</span></label>
+              <input type="text" class="input" id="noteInput"
+                     placeholder="mis. barang rusak, salah hitung" autocomplete="off">
+            </div>
+
+            <div class="field">
+              <label class="field-label">Foto <span style="color:var(--text-faint);font-weight:500;">(opsional)</span></label>
+              <div class="photo-row">
+                <div class="photo-thumb" id="photoThumb">📷</div>
+                <div class="photo-info">
+                  <div class="photo-name" id="photoName">Belum ada foto dipilih</div>
+                  <div class="photo-size" id="photoSize">JPG/PNG, otomatis dikompres</div>
+                </div>
+                <input type="file" id="photoFile" accept="image/*" class="hidden">
+                <button class="btn btn-ghost btn-sm" id="btnPhoto" type="button">Pilih</button>
+                <button class="btn btn-ghost btn-sm hidden" id="btnPhotoClear" type="button">✕</button>
+              </div>
+            </div>
+
+            <div class="btn-row" style="margin-top:14px;">
+              <button class="btn btn-ghost" id="btnBadFlag" type="button"
+                      title="Tandai barang rusak (status bad)">🚩 Tandai Rusak</button>
+              <div class="spacer"></div>
+              <button class="btn btn-primary" id="btnSubmit" type="button">Simpan</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- New item form -->
+        <div id="newItemBody" class="hidden">
+          <div class="form-section">
+            <div class="form-section-title">➕ Daftarkan Item Baru</div>
+
+            <div class="field">
+              <label class="field-label" for="nSpec">Nama / Spesification <span class="req">*</span></label>
+              <input type="text" class="input" id="nSpec" placeholder="mis. Relay mors smitt KCD-U201 24VDC" autocomplete="off">
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="nLokasi">Lokasi / Rak <span class="req">*</span></label>
+              <input type="text" class="input" id="nLokasi" placeholder="mis. RE02.1" autocomplete="off">
+            </div>
+
+            <div class="two-col">
+              <div class="field">
+                <label class="field-label" for="nKode">Kode Material</label>
+                <input type="text" class="input" id="nKode" placeholder="opsional, default -" autocomplete="off">
+              </div>
+              <div class="field">
+                <label class="field-label" for="nUom">UoM</label>
+                <input type="text" class="input" id="nUom" placeholder="Pcs" autocomplete="off">
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="nQty">Qty Awal <span class="req">*</span></label>
+              <input type="text" class="input qty-input" id="nQty" placeholder="0" autocomplete="off" style="height:46px;font-size:18px;">
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="nDesc">Description</label>
+              <textarea class="textarea" id="nDesc" placeholder="Keterangan tambahan (opsional)"></textarea>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="nBy">Diinput oleh <span class="req">*</span></label>
+              <input type="text" class="input" id="nBy" list="operatorList" placeholder="Nama Anda" autocomplete="off">
+            </div>
+
+            <div class="field">
+              <label class="field-label">Foto <span style="color:var(--text-faint);font-weight:500;">(opsional)</span></label>
+              <div class="photo-row">
+                <div class="photo-thumb" id="nPhotoThumb">📷</div>
+                <div class="photo-info">
+                  <div class="photo-name" id="nPhotoName">Belum ada foto dipilih</div>
+                  <div class="photo-size" id="nPhotoSize">JPG/PNG, otomatis dikompres</div>
+                </div>
+                <input type="file" id="nPhotoFile" accept="image/*" class="hidden">
+                <button class="btn btn-ghost btn-sm" id="nBtnPhoto" type="button">Pilih</button>
+                <button class="btn btn-ghost btn-sm hidden" id="nBtnPhotoClear" type="button">✕</button>
+              </div>
+            </div>
+
+            <div class="btn-row" style="margin-top:14px;">
+              <button class="btn btn-ghost" id="btnCancelNew" type="button">Batal</button>
+              <div class="spacer"></div>
+              <button class="btn btn-success" id="btnSaveNew" type="button">Simpan Item</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ═══ Footer ═══ -->
+  <footer class="app-footer">
+    <button class="btn btn-ghost btn-sm" id="btnNewItem" type="button">➕ Item Baru</button>
+    <button class="btn btn-ghost btn-sm" id="btnSort" type="button">🔃 Urutkan</button>
+    <button class="btn btn-ghost btn-sm" id="btnStatus" type="button">🔄 Status</button>
+    <div class="spacer"></div>
+    <span id="footerInfo"></span>
+  </footer>
+</div>
+
+<div class="busy-overlay" id="busy">
+  <div class="spinner spinner-dark" style="width:26px;height:26px;border-width:3px;"></div>
+  <div id="busyText">Memproses…</div>
+</div>
+
+<div class="toast-host" id="toastHost"></div>
+
+<script>
+/* ============================================================================
+ * OpnameDialog — client controller
+ * ============================================================================
+ * Runs inside the Apps Script iframe sandbox. No external requests, no direct
+ * DOM access outside this document. Every server call goes through google.script.run
+ * and every handler checks the {success, data, error} envelope.
+ *
+ * The dialog NEVER assumes a write succeeded: after a movement it re-reads the
+ * item from the server (apiGetItem) and repaints from that authoritative copy.
+ * ==========================================================================*/
+
+(function () {
+  'use strict';
+
+  // ── Bootstrap injected by the server ──────────────────────────────────
+  var BOOT = <?!= bootstrapJson ?>;
+
+  // ── State ─────────────────────────────────────────────────────────────
+  var presetMode = (BOOT && (BOOT.mode === 'ADD' || BOOT.mode === 'REMOVE' || BOOT.mode === 'SET'))
+    ? BOOT.mode
+    : null;
+
+  var state = {
+    presetMode: presetMode,
+    mode: presetMode || 'ADD',
+    selected: null,
+    results: [],
+    operators: (BOOT && BOOT.recentOperators) || [],
+    photo: null,        // { dataUrl, base64, mime, name, size }
+    newPhoto: null,
+    busy: false,
+    lowThreshold: (BOOT && BOOT.lowThreshold) || 10,
+    sortMode: (BOOT && BOOT.sortMode) || 'SPEC'
+  };
+
+  // ── DOM cache ─────────────────────────────────────────────────────────
+  var $ = function (id) { return document.getElementById(id); };
+  var el = {
+    headerSub: $('headerSub'),
+    searchInput: $('searchInput'),
+    searchClear: $('searchClear'),
+    schemaNotice: $('schemaNotice'),
+    resultMeta: $('resultMeta'),
+    resultList: $('resultList'),
+    detailEmpty: $('detailEmpty'),
+    detailBody: $('detailBody'),
+    newItemBody: $('newItemBody'),
+    dName: $('dName'), dSub: $('dSub'), dQty: $('dQty'), dStatus: $('dStatus'),
+    dUom: $('dUom'), dLokasi: $('dLokasi'), dKode: $('dKode'), dNo: $('dNo'), dId: $('dId'),
+    dUpdated: $('dUpdated'), dFotoWrap: $('dFotoWrap'), dFotoLink: $('dFotoLink'),
+    modeToggle: $('modeToggle'),
+    qtyInput: $('qtyInput'), qtyHint: $('qtyHint'),
+    byInput: $('byInput'), operatorList: $('operatorList'), noteInput: $('noteInput'),
+    preview: $('preview'), pvBefore: $('pvBefore'), pvAfter: $('pvAfter'), pvDelta: $('pvDelta'),
+    photoThumb: $('photoThumb'), photoName: $('photoName'), photoSize: $('photoSize'),
+    photoFile: $('photoFile'), btnPhoto: $('btnPhoto'), btnPhotoClear: $('btnPhotoClear'),
+    btnSubmit: $('btnSubmit'), btnBadFlag: $('btnBadFlag'),
+    nSpec: $('nSpec'), nLokasi: $('nLokasi'), nKode: $('nKode'), nUom: $('nUom'),
+    nQty: $('nQty'), nDesc: $('nDesc'), nBy: $('nBy'),
+    nPhotoThumb: $('nPhotoThumb'), nPhotoName: $('nPhotoName'), nPhotoSize: $('nPhotoSize'),
+    nPhotoFile: $('nPhotoFile'), nBtnPhoto: $('nBtnPhoto'), nBtnPhotoClear: $('nBtnPhotoClear'),
+    btnSaveNew: $('btnSaveNew'), btnCancelNew: $('btnCancelNew'),
+    btnNewItem: $('btnNewItem'), btnSort: $('btnSort'), btnStatus: $('btnStatus'),
+    btnRefresh: $('btnRefresh'),
+    busy: $('busy'), busyText: $('busyText'),
+    toastHost: $('toastHost'),
+    footerInfo: $('footerInfo')
+  };
+
+  // ── Utilities ─────────────────────────────────────────────────────────
+  function escapeHtml(text) {
+    return String(text === null || text === undefined ? '' : text)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function formatQty(value) {
+    var n = Number(value);
+    if (!isFinite(n)) return '0';
+    return Math.abs(n - Math.round(n)) < 1e-9 ? String(Math.round(n)) : String(n);
+  }
+
+  function statusChipClass(status) {
+    switch (String(status || '').toLowerCase()) {
+      case 'good': return 'chip-good';
+      case 'low': return 'chip-low';
+      case 'empty': return 'chip-empty';
+      case 'bad': return 'chip-bad';
+      default: return 'chip-plain';
+    }
+  }
+
+  function statusLabel(status) {
+    switch (String(status || '').toLowerCase()) {
+      case 'good': return 'Good';
+      case 'low': return 'Low';
+      case 'empty': return 'Empty';
+      case 'bad': return 'Bad';
+      default: return status || '-';
+    }
+  }
+
+  function toast(message, kind) {
+    var node = document.createElement('div');
+    node.className = 'toast toast-' + (kind || 'info');
+    node.textContent = message;
+    el.toastHost.appendChild(node);
+    setTimeout(function () {
+      node.style.transition = 'opacity .25s';
+      node.style.opacity = '0';
+      setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 260);
+    }, kind === 'error' ? 5200 : 3200);
+  }
+
+  function setBusy(on, text) {
+    state.busy = !!on;
+    el.busyText.textContent = text || 'Memproses…';
+    el.busy.classList.toggle('visible', !!on);
+    el.btnSubmit.disabled = !!on;
+    el.btnSaveNew.disabled = !!on;
+  }
+
+  /**
+   * Wraps google.script.run in a promise with a hard timeout.
+   *
+   * The timeout matters: Apps Script calls can hang, and without it the dialog
+   * would sit on a spinner forever with no way for the operator to recover.
+   */
+  function serverCall(fnName, args, timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      var settled = false;
+      var timer = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        reject(new Error('Server tidak merespons dalam ' + Math.round((timeoutMs || 45000) / 1000) + ' detik. Coba lagi.'));
+      }, timeoutMs || 45000);
+
+      var runner = google.script.run
+        .withSuccessHandler(function (result) {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve(result);
+        })
+        .withFailureHandler(function (err) {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          reject(new Error((err && err.message) ? err.message : String(err)));
+        });
+
+      runner[fnName].apply(runner, args || []);
+    });
+  }
+
+  // ── Rendering: results list ───────────────────────────────────────────
+  function renderResults() {
+    var list = state.results || [];
+    var query = el.searchInput.value.trim();
+
+    el.resultMeta.textContent = list.length === 0
+      ? (query ? 'Tidak ada item cocok.' : 'Belum ada item.')
+      : list.length + ' item' + (query ? ' cocok dengan "' + query + '"' : '');
+
+    if (list.length === 0) {
+      var msg = query
+        ? 'Tidak ada item cocok dengan "<b>' + escapeHtml(query) + '</b>".'
+        : 'Belum ada item di sheet. Klik <b>➕ Item Baru</b> untuk memulai.';
+      el.resultList.innerHTML =
+        '<div class="empty-state"><span class="big">🔍</span>' + msg + '</div>';
+      return;
+    }
+
+    var html = '';
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i];
+      var active = state.selected && state.selected.key === it.key ? ' active' : '';
+      html +=
+        '<button type="button" class="result-item' + active + '" data-key="' + escapeHtml(it.key) + '">' +
+          '<div class="result-row1">' +
+            '<span class="result-no">' + escapeHtml(it.id || it.no) + '</span>' +
+            '<span class="result-name">' + escapeHtml(it.spesification) + '</span>' +
+          '</div>' +
+          '<div class="result-row2">' +
+            '<span class="chip ' + statusChipClass(it.status) + '">' + escapeHtml(statusLabel(it.status)) + '</span>' +
+            '<span class="chip chip-qty">' + formatQty(it.qty) + ' ' + escapeHtml(it.uom) + '</span>' +
+            '<span class="chip chip-plain">📍 ' + escapeHtml(it.lokasi) + '</span>' +
+            (it.kodeMaterial && it.kodeMaterial !== '-'
+              ? '<span class="chip chip-plain">🔖 ' + escapeHtml(it.kodeMaterial) + '</span>'
+              : '') +
+          '</div>' +
+        '</button>';
+    }
+    el.resultList.innerHTML = html;
+  }
+
+  // ── Rendering: selected item detail ───────────────────────────────────
+  function renderDetail() {
+    var it = state.selected;
+
+    if (!it) {
+      el.detailEmpty.classList.remove('hidden');
+      el.detailBody.classList.add('hidden');
+      return;
+    }
+
+    el.detailEmpty.classList.add('hidden');
+    el.detailBody.classList.remove('hidden');
+    el.newItemBody.classList.add('hidden');
+
+    el.dName.textContent = it.spesification || '(tanpa nama)';
+    el.dSub.textContent = (it.description || 'Tidak ada deskripsi');
+
+    el.dQty.textContent = formatQty(it.qty) + ' ' + (it.uom || '');
+    el.dStatus.innerHTML = '<span class="chip ' + statusChipClass(it.status) + '">' +
+      escapeHtml(statusLabel(it.status)) + '</span>';
+    el.dUom.textContent = it.uom || '-';
+    el.dLokasi.textContent = it.lokasi || '-';
+    el.dKode.textContent = it.kodeMaterial || '-';
+    el.dNo.textContent = it.no || '-';
+    el.dId.textContent = it.id || '-';
+    el.dUpdated.textContent = it.latestUpdate
+      ? it.latestUpdate + (it.by ? '  ·  ' + it.by : '')
+      : '-';
+
+    if (it.foto) {
+      el.dFotoWrap.classList.remove('hidden');
+      el.dFotoLink.href = it.foto;
+    } else {
+      el.dFotoWrap.classList.add('hidden');
+      el.dFotoLink.href = '#';
+    }
+
+    // Keep the "bad" button in sync with the current flag.
+    var isBad = String(it.status || '').toLowerCase() === 'bad';
+    el.btnBadFlag.textContent = isBad ? '✅ Hapus Tanda Rusak' : '🚩 Tandai Rusak';
+
+    updatePreview();
+  }
+
+  // ── Preview + validation ──────────────────────────────────────────────
+  /**
+   * Parses the qty input exactly the way the server does, so the operator sees
+   * the true outcome BEFORE submitting. Duplicating this small grammar is
+   * deliberate: a round-trip per keystroke would be slow, and the server remains
+   * the authority — it re-validates and returns an error if they ever disagree.
+   */
+  function parseQty(raw) {
+    var text = String(raw === null || raw === undefined ? '' : raw)
+      .replace(/\u00A0/g, ' ').replace(/[\t\r\n]+/g, ' ').replace(/ {2,}/g, ' ').trim();
+
+    if (text === '') return { ok: false, reason: 'empty' };
+
+    var setMatch = text.match(/^(?:set|=|:)\s*([+-]?\d+(?:[.,]\d+)?)$/i);
+    if (setMatch) {
+      var sv = Number(String(setMatch[1]).replace(',', '.'));
+      if (!isFinite(sv) || sv < 0) return { ok: false, reason: 'invalid' };
+      return { ok: true, mode: 'SET', value: sv };
+    }
+
+    var m = text.match(/^([+-]?)\s*(\d+(?:[.,]\d+)?)$/);
+    if (!m) return { ok: false, reason: 'invalid' };
+
+    var mag = Number(String(m[2]).replace(',', '.'));
+    if (!isFinite(mag)) return { ok: false, reason: 'invalid' };
+
+    if (m[1] === '+') return mag > 0 ? { ok: true, mode: 'ADD', value: mag } : { ok: false, reason: 'invalid' };
+    if (m[1] === '-') return mag > 0 ? { ok: true, mode: 'REMOVE', value: mag } : { ok: false, reason: 'invalid' };
+    return { ok: true, mode: 'SET', value: mag };
+  }
+
+  function computeTarget(current, parsed) {
+    if (!parsed || !parsed.ok) return null;
+    var base = Number(current) || 0;
+    var target;
+    if (parsed.mode === 'ADD') target = base + parsed.value;
+    else if (parsed.mode === 'REMOVE') target = base - parsed.value;
+    else target = parsed.value;
+
+    var clamped = false;
+    if (target < 0) { target = 0; clamped = true; }
+    return { target: target, delta: target - base, clamped: clamped };
+  }
+
+  function updatePreview() {
+    var it = state.selected;
+    if (!it) return;
+
+    var parsed = parseQty(el.qtyInput.value);
+    var before = Number(it.qty) || 0;
+
+    el.pvBefore.textContent = formatQty(before);
+
+    if (!parsed.ok) {
+      el.pvAfter.textContent = '?';
+      el.pvAfter.className = 'after';
+      el.pvDelta.textContent = parsed.reason === 'empty' ? '—' : 'format salah';
+      el.pvDelta.style.color = parsed.reason === 'invalid' ? 'var(--red)' : '';
+      el.qtyInput.classList.toggle('invalid', parsed.reason === 'invalid');
+      return;
+    }
+
+    var calc = computeTarget(before, parsed);
+    el.pvAfter.textContent = formatQty(calc.target);
+    el.pvAfter.className = 'after' + (calc.delta > 0 ? ' up' : calc.delta < 0 ? ' down' : '');
+
+    var deltaText = calc.delta > 0 ? '+' + formatQty(calc.delta)
+                  : calc.delta < 0 ? formatQty(calc.delta)
+                  : '0';
+    el.pvDelta.textContent = deltaText + (calc.clamped ? ' (min 0)' : '');
+    el.pvDelta.style.color = calc.delta > 0 ? 'var(--green)'
+                           : calc.delta < 0 ? 'var(--red)'
+                           : 'var(--text-muted)';
+
+    el.qtyInput.classList.remove('invalid');
+  }
+
+  /**
+   * Warns when the typed input disagrees with the selected mode button.
+   * The server keys off the prefix, so the mode button is guidance — but silent
+   * disagreement would confuse the operator, so we surface it.
+   */
+  function checkModeConsistency() {
+    var parsed = parseQty(el.qtyInput.value);
+    if (!parsed.ok) { el.qtyHint.innerHTML = defaultHint(); return; }
+
+    var modeName = parsed.mode === 'ADD' ? 'Masuk'
+                 : parsed.mode === 'REMOVE' ? 'Keluar' : 'Set Qty';
+
+    el.qtyHint.innerHTML = defaultHint() +
+      '<br><b style="color:var(--primary);">Terbaca sebagai: ' + modeName + '</b>';
+  }
+
+  function defaultHint() {
+    return '<b>+3</b> tambah · <b>-2</b> kurang · <b>50</b> set jumlah pasti';
+  }
+
+  // ── Selection ─────────────────────────────────────────────────────────
+  function applyModeSelection(mode, shouldFocus) {
+    state.mode = mode;
+    var btns = el.modeToggle.querySelectorAll('.mode-btn');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('active', btns[i].getAttribute('data-mode') === mode);
+    }
+
+    // If the field already holds a bare number, re-prefix it to match.
+    var current = el.qtyInput.value.trim();
+    var bare = current.replace(/^[+-]\s*/, '');
+    if (bare !== '' && /^\d/.test(bare)) {
+      el.qtyInput.value = mode === 'ADD' ? '+' + bare
+                        : mode === 'REMOVE' ? '-' + bare
+                        : bare;
+    } else if (current === '') {
+      el.qtyInput.value = mode === 'ADD' ? '+' : mode === 'REMOVE' ? '-' : '';
+    }
+
+    updatePreview();
+    checkModeConsistency();
+    if (shouldFocus) el.qtyInput.focus();
+  }
+
+  function selectItem(item) {
+    state.selected = item;
+    state.mode = state.presetMode || 'ADD';
+    el.noteInput.value = '';
+
+    // Reset the mode buttons to a neutral state; the operator types the sign.
+    var btns = el.modeToggle.querySelectorAll('.mode-btn');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+
+    el.qtyInput.value = '';
+    el.qtyHint.innerHTML = defaultHint();
+    el.qtyInput.classList.remove('invalid');
+
+    renderResults();
+    renderDetail();
+    if (state.presetMode) {
+      applyModeSelection(state.presetMode, true);
+    } else {
+      el.qtyInput.focus();
+    }
+  }
+
+  function findResultByKey(key) {
+    for (var i = 0; i < state.results.length; i++) {
+      if (state.results[i].key === key) return state.results[i];
+    }
+    return null;
+  }
+
+  // ── Photo handling ────────────────────────────────────────────────────
+  /**
+   * Compresses an image client-side using a canvas before upload.
+   *
+   * Warehouse phone cameras produce 3-8 MB files. Uploading those through
+   * google.script.run is slow and can hit the payload ceiling, so we downscale
+   * to a 1280 px long edge at JPEG quality 0.72. The old system's D6 finding was
+   * that photos were silently saved with the wrong extension; here the mime is
+   * decided from the canvas output, not guessed.
+   */
+  function compressImage(file, maxEdge, quality) {
+    return new Promise(function (resolve, reject) {
+      if (!file) { reject(new Error('Tidak ada berkas.')); return; }
+
+      if (!/^image\//.test(file.type)) {
+        reject(new Error('Berkas bukan gambar.'));
+        return;
+      }
+
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error('Gagal membaca berkas.')); };
+      reader.onload = function (e) {
+        var img = new Image();
+        img.onerror = function () { reject(new Error('Gambar tidak dapat dibuka.')); };
+        img.onload = function () {
+          var w = img.naturalWidth || img.width;
+          var h = img.naturalHeight || img.height;
+          if (!w || !h) { reject(new Error('Dimensi gambar tidak valid.')); return; }
+
+          var scale = Math.min(1, (maxEdge || 1280) / Math.max(w, h));
+          var outW = Math.max(1, Math.round(w * scale));
+          var outH = Math.max(1, Math.round(h * scale));
+
+          var canvas = document.createElement('canvas');
+          canvas.width = outW;
+          canvas.height = outH;
+          var ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, outW, outH);
+          ctx.drawImage(img, 0, 0, outW, outH);
+
+          var dataUrl;
+          try {
+            dataUrl = canvas.toDataURL('image/jpeg', quality || 0.72);
+          } catch (err) {
+            reject(new Error('Gagal mengompres gambar.'));
+            return;
+          }
+
+          var base64 = dataUrl.split(',')[1] || '';
+          if (!base64) { reject(new Error('Hasil kompresi kosong.')); return; }
+
+          resolve({
+            dataUrl: dataUrl,
+            base64: base64,
+            mime: 'image/jpeg',
+            name: file.name || 'foto.jpg',
+            size: Math.round(base64.length * 0.75)
+          });
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function humanSize(bytes) {
+    if (!bytes) return '0 KB';
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' KB';
+    return (bytes / 1024 / 1024).toFixed(1) + ' MB';
+  }
+
+  function paintPhoto(which, photo) {
+    var isNew = which === 'new';
+    var thumb = isNew ? el.nPhotoThumb : el.photoThumb;
+    var nameEl = isNew ? el.nPhotoName : el.photoName;
+    var sizeEl = isNew ? el.nPhotoSize : el.photoSize;
+    var clearBtn = isNew ? el.nBtnPhotoClear : el.btnPhotoClear;
+
+    if (!photo) {
+      thumb.innerHTML = '📷';
+      nameEl.textContent = 'Belum ada foto dipilih';
+      sizeEl.textContent = 'JPG/PNG, otomatis dikompres';
+      clearBtn.classList.add('hidden');
+      return;
+    }
+
+    thumb.innerHTML = '<img src="' + photo.dataUrl + '" alt="preview">';
+    nameEl.textContent = photo.name;
+    sizeEl.textContent = humanSize(photo.size) + ' · siap diunggah';
+    clearBtn.classList.remove('hidden');
+  }
+  function handlePhotoPick(inputEl, which) {
+    var file = inputEl.files && inputEl.files[0];
+    if (!file) return;
+
+    setBusy(true, 'Mengompres foto…');
+    compressImage(file, 1280, 0.72).then(function (photo) {
+      if (which === 'new') state.newPhoto = photo;
+      else state.photo = photo;
+      paintPhoto(which, photo);
+      setBusy(false);
+    }).catch(function (err) {
+      setBusy(false);
+      toast('Foto gagal diproses: ' + err.message, 'error');
+    });
+
+    // Allow re-picking the same file.
+    inputEl.value = '';
+  }
+
+  // ── Operator datalist ─────────────────────────────────────────────────
+  /**
+   * Offers previously-used names as SUGGESTIONS only.
+   *
+   * The By field is deliberately NOT pre-filled. Attribution is the operator's
+   * own statement — a shared warehouse terminal would otherwise credit whoever
+   * used it last, which is a false record that looks authoritative. Typing three
+   * letters and picking from the dropdown is a small cost for an honest audit
+   * trail.
+   */
+  function renderOperators() {
+    var html = '';
+    for (var i = 0; i < state.operators.length; i++) {
+      html += '<option value="' + escapeHtml(state.operators[i]) + '"></option>';
+    }
+    el.operatorList.innerHTML = html;
+  }
+
+  // ── Submit: movement ──────────────────────────────────────────────────
+  function submitMovement() {
+    if (state.busy) return;
+
+    var it = state.selected;
+    if (!it) { toast('Pilih item dulu.', 'warn'); return; }
+
+    var qtyText = el.qtyInput.value.trim();
+    var parsed = parseQty(qtyText);
+    if (!parsed.ok) {
+      toast(parsed.reason === 'empty'
+        ? 'Jumlah belum diisi.'
+        : 'Format jumlah tidak dikenal. Gunakan +3, -2, atau 50.', 'error');
+      el.qtyInput.classList.add('invalid');
+      el.qtyInput.focus();
+      return;
+    }
+
+    var by = el.byInput.value.trim();
+    if (!by) {
+      toast('Nama penginput wajib diisi.', 'error');
+      el.byInput.focus();
+      return;
+    }
+
+    var payload = {
+      key: it.key,
+      qty: qtyText,
+      by: by,
+      note: el.noteInput.value.trim(),
+      txnId: 'ui-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10),
+      photo: state.photo ? state.photo.base64 : '',
+      photoMime: state.photo ? state.photo.mime : ''
+    };
+
+    setBusy(true, 'Menyimpan…');
+
+    serverCall('apiApplyMovement', [payload]).then(function (res) {
+      if (!res || !res.success) {
+        setBusy(false);
+        var err = (res && res.error) || {};
+        toast(err.message || 'Gagal menyimpan.', 'error');
+        return;
+      }
+
+      var data = res.data;
+      toast('Tersimpan: ' + data.changeLabel + ' → ' + formatQty(data.afterQty) +
+        ' ' + (data.item ? data.item.uom : ''), 'ok');
+
+      if (data.warning) toast(data.warning, 'warn');
+      if (data.photoWarning) toast(data.photoWarning, 'warn');
+
+      // Repaint from the authoritative server copy.
+      state.selected = data.item;
+      state.photo = null;
+      paintPhoto('current', null);
+      el.qtyInput.value = '';
+      el.noteInput.value = '';
+      el.qtyHint.innerHTML = defaultHint();
+
+      refreshOperators(by);
+      renderResults();
+      renderDetail();
+      setBusy(false);
+      updateFooter();
+    }).catch(function (err) {
+      setBusy(false);
+      toast(err.message, 'error');
+    });
+  }
+
+  // ── Submit: new item ──────────────────────────────────────────────────
+  function submitNewItem() {
+    if (state.busy) return;
+
+    var spec = el.nSpec.value.trim();
+    var lokasi = el.nLokasi.value.trim();
+    var qtyText = el.nQty.value.trim();
+    var by = el.nBy.value.trim();
+
+    if (!spec) { toast('Nama barang wajib diisi.', 'error'); el.nSpec.focus(); return; }
+    if (!lokasi) { toast('Lokasi wajib diisi.', 'error'); el.nLokasi.focus(); return; }
+    if (!by) { toast('Nama penginput wajib diisi.', 'error'); el.nBy.focus(); return; }
+
+    var qtyNum = parseQty(qtyText);
+    if (!qtyNum.ok || qtyNum.mode !== 'SET') {
+      toast('Qty awal harus angka bulat ≥ 0.', 'error');
+      el.nQty.focus();
+      return;
+    }
+
+    var payload = {
+      spesification: spec,
+      lokasi: lokasi,
+      kodeMaterial: el.nKode.value.trim(),
+      uom: el.nUom.value.trim(),
+      qty: qtyNum.value,
+      description: el.nDesc.value.trim(),
+      by: by,
+      txnId: 'new-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10),
+      photo: state.newPhoto ? state.newPhoto.base64 : '',
+      photoMime: state.newPhoto ? state.newPhoto.mime : ''
+    };
+
+    setBusy(true, 'Menyimpan item baru…');
+
+    serverCall('apiAddItem', [payload]).then(function (res) {
+      if (!res || !res.success) {
+        setBusy(false);
+        var err = (res && res.error) || {};
+        toast(err.message || 'Gagal menyimpan item.', 'error');
+        return;
+      }
+
+      toast('Item baru tersimpan: ' + res.data.item.spesification, 'ok');
+      if (res.data.photoWarning) toast(res.data.photoWarning, 'warn');
+
+      resetNewItemForm();
+      state.selected = res.data.item;
+      refreshOperators(by);
+
+      // Reload the list so the new row appears in its sorted position.
+      reloadItems().then(function () {
+        var match = findResultByKey(res.data.item.key);
+        state.selected = match || res.data.item;
+        renderResults();
+        renderDetail();
+        setBusy(false);
+        updateFooter();
+      });
+    }).catch(function (err) {
+      setBusy(false);
+      toast(err.message, 'error');
+    });
+  }
+
+  function resetNewItemForm() {
+    el.nSpec.value = '';
+    el.nLokasi.value = '';
+    el.nKode.value = '';
+    el.nUom.value = '';
+    el.nQty.value = '';
+    el.nDesc.value = '';
+    state.newPhoto = null;
+    paintPhoto('new', null);
+  }
+
+  // ── Bad flag ──────────────────────────────────────────────────────────
+  function toggleBadFlag() {
+    var it = state.selected;
+    if (!it || state.busy) return;
+
+    var by = el.byInput.value.trim();
+    if (!by) { toast('Isi nama penginput dulu.', 'error'); el.byInput.focus(); return; }
+
+    var makeBad = String(it.status || '').toLowerCase() !== 'bad';
+
+    setBusy(true, makeBad ? 'Menandai rusak…' : 'Menghapus tanda rusak…');
+
+    serverCall('apiSetBadFlag', [{ key: it.key, by: by, bad: makeBad }]).then(function (res) {
+      setBusy(false);
+      if (!res || !res.success) {
+        toast(((res && res.error) || {}).message || 'Gagal mengubah status.', 'error');
+        return;
+      }
+      toast(res.data.message || 'Status diperbarui.', 'ok');
+      state.selected = res.data.item;
+      renderResults();
+      renderDetail();
+    }).catch(function (err) {
+      setBusy(false);
+      toast(err.message, 'error');
+    });
+  }
+
+  // ── Data loading ──────────────────────────────────────────────────────
+  function reloadItems() {
+    return serverCall('apiListItems', []).then(function (res) {
+      if (!res || !res.success) {
+        toast(((res && res.error) || {}).message || 'Gagal memuat item.', 'error');
+        return;
+      }
+      state.results = res.data.items || [];
+      state.sortMode = res.data.sortMode || state.sortMode;
+      updateFooter();
+    }).catch(function (err) {
+      toast(err.message, 'error');
+    });
+  }
+
+  function doSearch() {
+    var q = el.searchInput.value.trim();
+
+    if (q === '') {
+      reloadItems().then(function () {
+        renderResults();
+      });
+      return;
+    }
+
+    serverCall('apiSearch', [q, 60]).then(function (res) {
+      if (!res || !res.success) {
+        toast(((res && res.error) || {}).message || 'Pencarian gagal.', 'error');
+        return;
+      }
+      state.results = res.data.items || [];
+      renderResults();
+    }).catch(function (err) {
+      toast(err.message, 'error');
+    });
+  }
+
+  function refreshOperators(name) {
+    if (!name) return;
+    serverCall('apiRememberOperator', [name]).then(function (res) {
+      if (res && res.success && res.data && res.data.recentOperators) {
+        state.operators = res.data.recentOperators;
+        renderOperators();
+      }
+    }).catch(function () { /* non-critical */ });
+  }
+
+  function updateFooter() {
+    var total = (BOOT && BOOT.totalItems) || 0;
+    el.footerInfo.textContent =
+      'Urutan: ' + (state.sortMode === 'INSERTION' ? 'Urutan input' : 'A–Z (Spesification)') +
+      ' · Low < ' + state.lowThreshold;
+    el.headerSub.textContent = (BOOT && BOOT.about)
+      ? BOOT.about.appName + ' v' + BOOT.about.version
+      : 'Opname';
+  }
+
+  // ── Debounce for search ───────────────────────────────────────────────
+  var searchTimer = null;
+  function scheduleSearch() {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(doSearch, 260);
+  }
+
+  // ── Wiring ────────────────────────────────────────────────────────────
+  function wire() {
+    // Search
+    el.searchInput.addEventListener('input', function () {
+      el.searchClear.classList.toggle('visible', el.searchInput.value !== '');
+      scheduleSearch();
+    });
+    el.searchClear.addEventListener('click', function () {
+      el.searchInput.value = '';
+      el.searchClear.classList.remove('visible');
+      doSearch();
+      el.searchInput.focus();
+    });
+
+    // Result list (event delegation — no per-item listeners)
+    el.resultList.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('.result-item') : null;
+      if (!btn) return;
+      var key = btn.getAttribute('data-key');
+      var item = findResultByKey(key);
+      if (item) selectItem(item);
+    });
+
+    // Mode buttons: they only set a prefix hint; the server reads the sign.
+    el.modeToggle.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('.mode-btn') : null;
+      if (!btn) return;
+      var mode = btn.getAttribute('data-mode');
+      applyModeSelection(mode, true);
+    });
+
+    // Qty input
+    el.qtyInput.addEventListener('input', function () {
+      updatePreview();
+      checkModeConsistency();
+    });
+    el.qtyInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); submitMovement(); }
+    });
+    el.byInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); submitMovement(); }
+    });
+
+    el.btnSubmit.addEventListener('click', submitMovement);
+    el.btnBadFlag.addEventListener('click', toggleBadFlag);
+
+    // Photo
+    el.btnPhoto.addEventListener('click', function () { el.photoFile.click(); });
+    el.photoFile.addEventListener('change', function () { handlePhotoPick(el.photoFile, 'current'); });
+    el.btnPhotoClear.addEventListener('click', function () {
+      state.photo = null;
+      paintPhoto('current', null);
+    });
+
+    el.nBtnPhoto.addEventListener('click', function () { el.nPhotoFile.click(); });
+    el.nPhotoFile.addEventListener('change', function () { handlePhotoPick(el.nPhotoFile, 'new'); });
+    el.nBtnPhotoClear.addEventListener('click', function () {
+      state.newPhoto = null;
+      paintPhoto('new', null);
+    });
+
+    // New item
+    el.btnNewItem.addEventListener('click', showNewItemForm);
+    el.btnCancelNew.addEventListener('click', hideNewItemForm);
+    el.btnSaveNew.addEventListener('click', submitNewItem);
+    el.nQty.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); submitNewItem(); }
+    });
+
+    // Footer actions
+    el.btnSort.addEventListener('click', function () {
+      if (state.busy) return;
+      setBusy(true, 'Mengurutkan…');
+      serverCall('apiSortMain', []).then(function (res) {
+        setBusy(false);
+        if (!res || !res.success) {
+          toast(((res && res.error) || {}).message || 'Gagal mengurutkan.', 'error');
+          return;
+        }
+        toast(res.data.message || 'Diurutkan.', 'ok');
+        return reloadItems().then(function () {
+          if (state.selected) {
+            var again = findResultByKey(state.selected.key);
+            if (again) state.selected = again;
+          }
+          renderResults();
+          renderDetail();
+        });
+      }).catch(function (err) { setBusy(false); toast(err.message, 'error'); });
+    });
+
+    el.btnStatus.addEventListener('click', function () {
+      if (state.busy) return;
+      setBusy(true, 'Menghitung ulang status…');
+      serverCall('apiRefreshStatus', []).then(function (res) {
+        setBusy(false);
+        if (!res || !res.success) {
+          toast(((res && res.error) || {}).message || 'Gagal memperbarui status.', 'error');
+          return;
+        }
+        toast(res.data.message || 'Status diperbarui.', 'ok');
+        return reloadItems().then(function () {
+          if (state.selected) {
+            var again = findResultByKey(state.selected.key);
+            if (again) state.selected = again;
+          }
+          renderResults();
+          renderDetail();
+        });
+      }).catch(function (err) { setBusy(false); toast(err.message, 'error'); });
+    });
+
+    el.btnRefresh.addEventListener('click', function () {
+      if (state.busy) return;
+      setBusy(true, 'Memuat ulang…');
+      reloadItems().then(function () {
+        renderResults();
+        if (state.selected) {
+          var again = findResultByKey(state.selected.key);
+          if (again) { state.selected = again; renderDetail(); }
+        }
+        setBusy(false);
+        toast('Daftar dimuat ulang.', 'info');
+      });
+    });
+
+    // Keyboard: Escape closes the dialog.
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !state.busy) {
+        google.script.host.close();
+      }
+    });
+  }
+
+  function showNewItemForm() {
+    state.selected = null;
+    el.detailEmpty.classList.add('hidden');
+    el.detailBody.classList.add('hidden');
+    el.newItemBody.classList.remove('hidden');
+
+    // Prefill the location from the currently selected item, if any — warehouse
+    // operators usually register several items on the same shelf in a row.
+    if (!el.nLokasi.value && state.results.length > 0) {
+      var anyWithLokasi = state.results.filter(function (r) { return r.lokasi; })[0];
+      if (anyWithLokasi) el.nLokasi.value = anyWithLokasi.lokasi;
+    }
+    if (!el.nUom.value) el.nUom.value = 'Pcs';
+
+    el.nSpec.focus();
+    renderResults();
+  }
+
+  function hideNewItemForm() {
+    el.newItemBody.classList.add('hidden');
+    resetNewItemForm();
+    if (state.selected) renderDetail();
+    else el.detailEmpty.classList.remove('hidden');
+  }
+
+  // ── Init ──────────────────────────────────────────────────────────────
+  function init() {
+    if (!BOOT) {
+      document.body.innerHTML =
+        '<div style="padding:40px;text-align:center;color:var(--red);">' +
+        'Bootstrap data tidak tersedia. Tutup dan buka ulang dialog.</div>';
+      return;
+    }
+
+    if (!BOOT.schemaOk) {
+      el.schemaNotice.innerHTML =
+        '<div class="notice notice-warn" style="margin-top:10px;">' +
+        '<span class="ico">⚠️</span><span>' + escapeHtml(BOOT.schemaNote) + '</span></div>';
+    }
+
+    if (BOOT.totalItems === 0) {
+      el.schemaNotice.innerHTML +=
+        '<div class="notice notice-info" style="margin-top:10px;">' +
+        '<span class="ico">ℹ️</span><span>Belum ada item. Klik <b>➕ Item Baru</b> di bawah ' +
+        'untuk mendaftarkan barang pertama.</span></div>';
+    }
+
+    state.results = BOOT.results || [];
+    renderOperators();
+    renderResults();
+    updateFooter();
+    wire();
+
+    if (BOOT.prefill) {
+      el.searchInput.value = BOOT.prefill;
+      el.searchClear.classList.add('visible');
+    }
+
+    // Opened in "register a new item" mode.
+    if (BOOT.startInNewItem) {
+      showNewItemForm();
+      return;
+    }
+
+    if (state.presetMode === 'ADD') {
+      el.detailEmpty.innerHTML = '<span class="big">➕</span>Pilih item di sebelah kiri untuk mencatat stok masuk (+).';
+    } else if (state.presetMode === 'REMOVE') {
+      el.detailEmpty.innerHTML = '<span class="big">➖</span>Pilih item di sebelah kiri untuk mencatat stok keluar (-).';
+    } else if (state.presetMode === 'SET') {
+      el.detailEmpty.innerHTML = '<span class="big">✏️</span>Pilih item di sebelah kiri untuk koreksi jumlah fisik (Set Qty).';
+    }
+
+    // Auto-select when the search produced exactly one match.
+    if (state.results.length === 1) {
+      selectItem(state.results[0]);
+    } else {
+      el.searchInput.focus();
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
+

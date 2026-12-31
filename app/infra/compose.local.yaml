@@ -1,0 +1,29 @@
+# Override lokal untuk Windows / PC tanpa domain pribadi (kompatibel Docker & Podman).
+# Cara pakai:
+#   Mode lokal standar (buka di http://localhost:8080):
+#     docker compose -f infra/compose.yaml -f infra/compose.local.yaml up -d --build
+#     (atau Podman: podman compose -f infra/compose.yaml -f infra/compose.local.yaml up -d --build)
+#
+#   Mode opsional + link HTTPS gratis sementara untuk HP (tanpa beli domain):
+#     docker compose -f infra/compose.yaml -f infra/compose.local.yaml --profile quicktunnel up -d --build
+#     (atau Podman: podman compose -f infra/compose.yaml -f infra/compose.local.yaml --profile quicktunnel up -d --build)
+
+services:
+  web:
+    # Dibuka untuk akses LAN / loopback (port 80 & 8080); waha, api, bot tetap tertutup.
+    ports:
+      - "80:8080"
+      - "8080:8080"
+
+  cloudflared:
+    # Nonaktifkan tunnel ber-domain secara default agar tidak error saat CLOUDFLARED_TOKEN kosong.
+    profiles: ["custom-domain"]
+
+  quicktunnel:
+    image: docker.io/cloudflare/cloudflared:latest
+    restart: unless-stopped
+    profiles: ["quicktunnel"]
+    command: tunnel --no-autoupdate --url http://web:8080
+    depends_on:
+      - web
+    networks: [app_net]

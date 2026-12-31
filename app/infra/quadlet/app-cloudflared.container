@@ -1,0 +1,18 @@
+[Unit]
+Description=Cloudflare Tunnel Outbound Ingress (cloudflared)
+After=network-online.target app-web.service
+Requires=app-web.service
+
+[Container]
+Image=docker.io/cloudflare/cloudflared:latest
+ContainerName=opname-cloudflared
+Network=app.network
+EnvironmentFile=%h/.config/opname-app/.env
+Exec=tunnel --no-autoupdate run --token ${CLOUDFLARED_TOKEN}
+
+[Service]
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

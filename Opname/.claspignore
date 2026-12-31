@@ -1,0 +1,7 @@
+# .claspignore is applied relative to rootDir ("src").
+# Everything under src/ is pushed; this file only guards against stray junk.
+**/*.md
+**/*.ps1
+**/*.log
+**/.DS_Store
+**/Thumbs.db

@@ -1,0 +1,96 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Pure WhatsApp View Snapshots > matches menuView snapshots > help 1`] = `
+"*Panduan Cepat Bot* (Budi Santoso)
+
+1. Ketik \`!batal\` atau \`!menu\` kapan saja untuk keluar dari wizard.
+2. Untuk angka pilihan di daftar bernomor, cukup balas angkanya (\`1\`, \`2\`, dst).
+3. Di Stock Opname: \`+5\` (masuk), \`-2\` (keluar), \`10\` (set fisik), \`rusak\`/\`normal\`.
+4. Di WPL: progres bisa diisi persen (\`75\`) atau volume selesai jika titik memiliki Target."
+`;
+
+exports[`Pure WhatsApp View Snapshots > matches menuView snapshots > main-menu 1`] = `
+"*Menu Utama Bot Opname & WPL*
+Operator: *Budi Santoso* (admin)
+
+*Modul Stock Opname:*
+• \`!cari <kata/id>\` — Cari material
+• \`!opname\` — Hitung / mutasi stok interaktif
+• \`!opname <id> <+N|-N|N>\` — Jalur cepat mutasi
+• \`!tambah\` — Registrasi item baru
+• Kirim *foto label/barcode* — Scan otomatis
+
+*Modul Progres Kerja (WPL):*
+• \`!lapor\` — Lapor progres pekerjaan baru
+• \`!lanjut\` — Lanjutkan pekerjaan terbuka (WI-xxxx)
+• \`!rekap [gedung]\` — Ringkasan progres gedung
+
+*Perintah Global:*
+• \`!menu\` · \`!batal\` · \`!status\` · \`!help\`"
+`;
+
+exports[`Pure WhatsApp View Snapshots > matches menuView snapshots > status 1`] = `
+"*Status Akun & Koneksi*
+Operator : Budi Santoso
+Nomor WA : 6281234567890
+Role     : admin
+Izin     : Opname, WPL
+GAS Opname: Terhubung
+GAS WPL   : Terhubung
+Wizard    : wpl (WPL_PROGRES)"
+`;
+
+exports[`Pure WhatsApp View Snapshots > matches menuView snapshots > unauthorized-lid 1`] = `
+"⛔ *Akses Belum Diotorisasi*
+ID perangkat terdeteksi: *11459258007709@lid* (LID belum tertaut ke nomor)
+
+Hubungi Admin untuk mendaftarkan nomor Anda di menu *Admin ▸ Binding Nomor Operator* sebelum menggunakan bot."
+`;
+
+exports[`Pure WhatsApp View Snapshots > matches opnameView snapshots > opname-confirm 1`] = `
+"📝 *Konfirmasi Mutasi Stok:*
+Item     : [00042] MCB ABB S201 MT C6
+Aksi     : Tambah (+5)
+Stok Skr : 12 Pcs → Perkiraan *17 Pcs*
+Catatan  : Restock panel GSG
+Petugas  : Budi Santoso
+
+Kirim *foto bukti* (opsional) atau balas *YA* untuk simpan, *!batal* untuk batal."
+`;
+
+exports[`Pure WhatsApp View Snapshots > matches opnameView snapshots > opname-result 1`] = `
+"✅ *Tersimpan ke OpName Sheet!*
+Item   : [00042] MCB ABB S201 MT C6
+Sebelum: 12 Pcs → Sesudah: *17 Pcs* (+5)
+Status : Tersedia
+Txn ID : WA_3EB09A2F"
+`;
+
+exports[`Pure WhatsApp View Snapshots > matches opnameView snapshots > opname-search 1`] = `
+"🔎 Ditemukan 1 barang untuk *"MCB ABB"*:
+1. [00042] MCB ABB S201 MT C6
+   Rak: R-A2 · Stok: 12 Pcs (Tersedia)
+
+Balas angka *(1-1)* untuk memilih, atau \`!batal\`."
+`;
+
+exports[`Pure WhatsApp View Snapshots > matches wplView snapshots > wpl-open-jobs 1`] = `
+"🔄 *Daftar Pekerjaan Terbuka (\`!lanjut\`):*
+1. *[WI-0001]* Panel MDP (G.GSG · Elektrikal) — 50% (InProgress)
+
+Balas angka *(1-1)* untuk melanjutkan, atau \`!batal\`."
+`;
+
+exports[`Pure WhatsApp View Snapshots > matches wplView snapshots > wpl-rekap 1`] = `
+"📊 *Rekap Progres WPL per Gedung:*
+• *G.GSG*: 4/10 titik · 8 laporan · Avg terbaru: *75%*"
+`;
+
+exports[`Pure WhatsApp View Snapshots > matches wplView snapshots > wpl-submit-success 1`] = `
+"✅ *Laporan WPL Tersimpan!*
+ID Laporan  : #45
+ID Pekerjaan: *WI-0001*
+Progres     : 75%
+Foto Mulai  : Tersimpan di Drive
+Foto Selesai: Tidak ada"
+`;

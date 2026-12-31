@@ -1,0 +1,28 @@
+[Unit]
+Description=WAHA WhatsApp Gateway (GOWS, headless internal)
+After=network-online.target app-network.service
+Wants=network-online.target
+
+[Container]
+Image=docker.io/devlikeapro/waha:latest
+ContainerName=opname-waha
+Network=app.network:alias=waha
+UserNS=keep-id
+EnvironmentFile=%h/.config/opname-app/.env
+Environment=WHATSAPP_DEFAULT_ENGINE=GOWS
+Environment=WHATSAPP_HOOK_URL=http://bot:4100/webhook/waha
+Environment=WHATSAPP_HOOK_EVENTS=message,session.status
+Environment=WAHA_DASHBOARD_ENABLED=false
+Environment=WAHA_SWAGGER_ENABLED=false
+Volume=waha-sessions.volume:/app/.sessions
+HealthCmd=wget -qO- --header="X-Api-Key: $${WAHA_API_KEY}" http://127.0.0.1:3000/api/server/status >/dev/null || exit 1
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=5
+
+[Service]
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target
